@@ -6,8 +6,8 @@ extends RefCounted
 const CONTENT := "res://content/art.json"
 const SHEET_FOLDER := "res://assets/art/"
 
-## Who made a picture: yours for sure, a recolour or small change, or not known.
-const MADE_BY: Array[String] = ["yours", "changed", "unsure"]
+## Who made a picture: drawn by Dennis, or a recolour or small change of one of his.
+const MADE_BY: Array[String] = ["yours", "changed"]
 
 static var _sheets: Array = []
 static var _pictures: Dictionary[String, AtlasTexture] = {}

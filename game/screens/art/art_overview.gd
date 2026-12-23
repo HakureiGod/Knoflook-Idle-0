@@ -9,7 +9,6 @@ const ART_WIDTH := 204
 const MADE_BY_TEXT: Dictionary[String, String] = {
 	"yours": "drawn by you",
 	"changed": "recoloured or changed",
-	"unsure": "not sure who drew it",
 }
 const HINT := "Tap a picture for its name"
 
@@ -28,9 +27,8 @@ func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	_board.picture_tapped.connect(_show_picture)
 	_back.pressed.connect(_go_back)
-	_legend.text = "[color=#%s]Green[/color] yours   [color=#%s]Blue[/color] recoloured   [color=#%s]Yellow[/color] not sure" % [
-		ArtBoard.LINE_COLORS.yours.to_html(false), ArtBoard.LINE_COLORS.changed.to_html(false),
-		ArtBoard.LINE_COLORS.unsure.to_html(false)]
+	_legend.text = "[color=#%s]Green[/color] yours   [color=#%s]Blue[/color] recoloured" % [
+		ArtBoard.LINE_COLORS.yours.to_html(false), ArtBoard.LINE_COLORS.changed.to_html(false)]
 	_info.text = HINT
 	resized.connect(_fit)
 	_fit()

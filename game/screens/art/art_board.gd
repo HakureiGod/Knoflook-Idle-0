@@ -8,7 +8,6 @@ signal picture_tapped(name: String, entry: Dictionary)
 const LINE_COLORS: Dictionary[String, Color] = {
 	"yours": Color(0.39, 0.78, 0.3),
 	"changed": Color(0.17, 0.62, 0.96),
-	"unsure": Color(1.0, 0.79, 0.3),
 }
 const TITLE_COLOR := Color(0.957, 0.925, 0.847)
 const FONT_SIZE := 9
