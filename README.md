@@ -3,7 +3,7 @@
 An idle mining game for Android, upright and played with one thumb, made with Godot 4.8. This is the
 rebuild; the first version is at https://github.com/HakureiGod/Knoflook-Idle.
 
-Status: **Milestone 0 (foundation and look)**, step 2 of 6. The whole plan is in `docs/plan.md`.
+Status: **Milestone 0 (foundation and look)**, step 3 of 6. The whole plan is in `docs/plan.md`.
 
 ## Testing on a phone
 
@@ -37,3 +37,9 @@ godot --headless --path . -s res://tests/run_tests.gd
 ```
 
 See `docs/conventions.md` before writing code.
+
+## Art
+
+The pictures sit on sheets in `game/assets/art/`, and `game/content/art.json` gives each one its name and place. Change
+a picture on its sheet and it shows up in the game at the next build. In the game, **Your art** on the start screen
+shows them all. What still has to be drawn is in `docs/missing-art.md`.

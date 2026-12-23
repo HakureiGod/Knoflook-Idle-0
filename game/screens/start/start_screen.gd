@@ -2,12 +2,16 @@ class_name StartScreen
 extends Control
 ## The start screen. For now it only proves that the game runs, and which version it is.
 
+const ART_SCENE := "res://screens/art/art_overview.tscn"
+
 @onready var _version: Label = %Version
 @onready var _details: Label = %Details
+@onready var _art_button: Button = %ArtButton
 
 
 func _ready() -> void:
 	_version.text = version_text()
+	_art_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(ART_SCENE))
 	_show_details()
 	get_viewport().size_changed.connect(_show_details)
 

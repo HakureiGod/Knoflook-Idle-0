@@ -46,3 +46,13 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.584, 0.624, 0.741, 1)
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
+
+[node name="Gap" type="Control" parent="Lines"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="ArtButton" type="Button" parent="Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Your art"

@@ -1,0 +1,91 @@
+# Missing art
+
+What the plan needs and the old game has no drawing for, by milestone. Until Dennis draws one, the game
+uses a simple placeholder. Cross a line out when its drawing is in.
+
+Every picture that does exist is on a sheet in `game/assets/art/`, with its name in `game/content/art.json`.
+In the game: **Your art** on the start screen.
+
+"Only a placeholder" means the old game had a small picture made in code, not a drawing.
+
+## Milestone 1: the mine
+
+| What | Now |
+| --- | --- |
+| Pickaxe on its own, and in copper | Only a small grey one (`prof_mining`) and the one on the Mine button |
+| Pickaxe parts: 2 heads, 2 handles (later 3 and 3) | Nothing |
+| You, digging: swinging the pickaxe | The Worker stands and faces left or right, but has no digging pictures |
+| Side cave: hollow-sounding wall, the room inside | Nothing |
+| Old gate handle | Nothing |
+| The sealed gate | The mine door (`door_frame`, `door_bars`) can start it |
+| Events: gold rush, gas leak, cave-in | Nothing |
+| Secrets: shell, fish and tooth fossils, old notes | Only a placeholder, except the skull; the notes have nothing |
+| Second phase of the first boss | The boss block has a calm and an attacking face |
+
+## Milestone 2: Workers and Workshop
+
+| What | Now |
+| --- | --- |
+| Bars, in every metal | Only a placeholder |
+| Anvil, and its button | Nothing |
+| Drill upgrades: Engine, Tank, Cart | Nothing; the bits exist in four metals |
+| Talents and traits | Only a placeholder |
+| Helmet and chestplate as items | Only a placeholder; worn on a Worker they do exist |
+| Buttons for Mine, Workers, Workshop, Surface and More | Only the Upgrades, Inventory and Shop buttons |
+| The Caverns: its own blocks | The mine's blocks, recoloured |
+
+## Milestone 3: Forest
+
+| What | Now |
+| --- | --- |
+| Willow marsh: its own tree | The oak, recoloured |
+| Logs, planks and beams | Only a placeholder |
+| Region bosses | Only a placeholder |
+| Sawmill and Crafting buttons | Only the small saw (`prof_sawmill`) |
+| Storehouse and Barracks | Nothing |
+| Crystal Caves: blocks and the mirror boss | Nothing |
+
+## Milestone 4: Fishing
+
+| What | Now |
+| --- | --- |
+| The Pale One, and the boss fish of each water | Nothing drawn |
+| Large pictures of carp, eel, golden carp and glowfin | Only the small fish, recoloured |
+| Fishing rod, bobber, hook and lines | Only a placeholder |
+| Cooking and Aquarium | Nothing |
+| Deep lantern, and fish oil | Only a placeholder for the oil |
+| The Deep Dark: blocks and the boss that puts out your lantern | Nothing |
+
+## Milestone 5: Farm and pens
+
+| What | Now |
+| --- | --- |
+| Crops as items: all but carrot and tomato | Only a placeholder |
+| Crops growing on the field, in 4 stages | Only a placeholder |
+| Chicken and cow | Only a placeholder |
+| Egg and milk | Only a placeholder |
+| Meals, with the cooling meal | Only a placeholder |
+| Herbalist and Canteen | Nothing |
+| Heat suit | Nothing |
+| Magma Depths: blocks and boss | Nothing |
+
+## Milestone 6: Dungeon
+
+| What | Now |
+| --- | --- |
+| Three floor bosses, and enemies besides slimes | Only a placeholder |
+| Two more floor themes | One set of dungeon tiles |
+| Vault key, relics and charms | Only a placeholder; the key has nothing |
+| Training hall | Nothing |
+| Climbing gear | Nothing |
+| The Abyss: blocks and boss | Nothing |
+
+## Milestone 7: Raid
+
+| What | Now |
+| --- | --- |
+| Stone colossus and Ancient wyrm | Only a placeholder for a raid boss |
+| Titan heart | Nothing |
+| Stone keep | Nothing |
+| Core drill | Nothing |
+| The Core: blocks and boss | Nothing |
