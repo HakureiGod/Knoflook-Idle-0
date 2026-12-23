@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/small_font.ttf-7bd8c85b12c242865bf08361829134
 [params]
 
 Rendering=null
-antialiasing=1
+antialiasing=0
 generate_mipmaps=false
 disable_embedded_bitmaps=true
 multichannel_signed_distance_field=false

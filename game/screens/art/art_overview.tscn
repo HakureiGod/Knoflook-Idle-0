@@ -56,7 +56,6 @@ horizontal_alignment = 1
 [node name="Info" type="Label" parent="Lines/Bottom/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/outline_size = 0
 horizontal_alignment = 1
 autowrap_mode = 3
 
