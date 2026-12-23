@@ -1,0 +1,380 @@
+# Knoflook Idle rebuild plan
+
+Dec 23, 2026 · @Dennis
+
+Knoflook Idle gets rebuilt from zero in Godot, for Android phones, in parts that are each finished before the next one starts. The look stays; the code, the balance and the clutter do not.
+
+## Summary
+
+The mine is the heart of the game, and the way down is locked. Each new area gives you what you need to open the next layer, so everything you build pulls you deeper. The first real test is small: is digging fun on its own, with nothing else in the game?
+
+| Topic | Plan | Where it comes from |
+| --- | --- | --- |
+| Goal | Finished areas, more fun mining, less clutter, smooth on the phone, clean code | You chose it |
+| Platform | Android phones only, upright, Godot 4.8 and GDScript, like Knoflook Nights | You chose it |
+| Look | Same graphical style: a flat 2D mine, and sprites in small 3D worlds for the areas | You chose it |
+| Mine | Discoveries, tool builds, better bosses, and depths locked behind requirements | You chose it |
+| Workers | Each one levels up individually, and some gates need Workers of a certain level | You chose it |
+| Areas | Forest, Fishing, Farm and pens, Dungeon, Raid | You chose it |
+| Removed | Hunting grounds and Mountain quarry | You chose it |
+| Fishing | Workers fish while you are away; you walk, row and fill your own fishing log | You chose it |
+| Idle or active | Balanced: Workers earn a solid part, playing yourself is faster and finds the rare things | You chose it |
+| Online | Offline first; sign-in, online saves and leaderboards in the last milestone | You chose it |
+| Ascension | Returns, in a late milestone | You chose it |
+| Old saves | Everyone starts fresh; old players get a small cosmetic thank-you | You chose it |
+| Growing | A foundation where a new area plugs in without changing the old ones | You chose it |
+| Order and numbers | The milestones, gates and amounts below | Proposal |
+
+The current HTML game stays online and untouched until the new one is better.
+
+## What the rebuild fixes
+
+Most of these were found while playing and reading the current game for the Forest, Workshop, Dungeon and Farm plans.
+
+| Problem in the current game | Answer in the new one |
+| --- | --- |
+| Areas were started before the last one was finished | One area per milestone, and nothing new until its gate is met |
+| Each area has its own code for walking, crews and time away | One shared system for each, used by every area |
+| Stations catch up one after another, so the Anvil misses planks the Sawmill made that same night | Time away is replayed in time order for the whole game at once |
+| Forest Workers spent about 8% of their time chopping | Workers go straight to the next job, and a test measures it |
+| Areas feel separate from the mine | Every area makes something a mine gate needs |
+| Six kinds of currency | Gold for everything, plus ascension points later |
+| Much on screen from early on | A tab, button or number only appears once you can use it |
+| Checks are run by hand | GitHub runs them at every change; a failing build is not published |
+
+### What replaces Hunting and the Quarry
+
+They also supplied materials, so those move:
+
+- **Stone and granite** come from the mine, as blocks in the deeper layers.
+- **Meat** is dropped. Fish and Farm food do all the healing.
+- **The hunter’s place in the Raid** goes to the fishing crew.
+
+Both could return one day as a new area, because the foundation allows it.
+
+## The core loop
+
+1. **The mine** gives ore, stone, gems and gold, which pay for Workers.
+2. **Workers** gather and make things in the areas and the Workshop, also while you are away.
+3. **Areas and Workshop** turn wood, fish, crops and relics into gear, food and beams.
+4. **The gate** asks for that gear, a key item and levels. Then its boss wakes up.
+5. Behind it are a deeper layer with better ore, and something new to do.
+
+A line at the top of the screen always shows the next gate and what it still needs. Tap a missing thing and the game takes you to where it comes from.
+
+## The mine
+
+You tap or hold to dig, straight down through seven layers you already know. Each layer ends at a sealed gate, so depth is something you earn.
+
+### Gates
+
+Every gate needs all four of its requirements before the boss appears. The depths and amounts are first proposals, to be tuned by playing.
+
+| Gate to | Depth | Gear from the Workshop | Key item | Skill | Workers |
+| --- | --- | --- | --- | --- | --- |
+| The Caverns | 100 m | Copper pickaxe | Old gate handle, found in a side cave | Mining 10 | 1 at level 5 |
+| Crystal Caves | 250 m | Iron pickaxe | 20 oak beams, from the Forest | Woodcutting 10 | 2 at level 10 |
+| The Deep Dark | 450 m | Deep lantern, burning fish oil | The Pale One, caught in the Cave pool | Fishing 20 | 3 at level 15 |
+| Magma Depths | 700 m | Heat suit | 10 cooling meals, from the Farm | Farming 15 | 4 at level 25 |
+| The Abyss | 1,000 m | Climbing gear | Vault key, from the Dungeon | Smithing 35 | 5 at level 35 |
+| The Core | 1,400 m | Core drill | Titan heart, from the Raid | Mining 60 | 6 at level 45 |
+
+- **Always clear:** a gate lists what it needs from the first time you see it, with progress such as 12/20.
+- **Never stuck:** each requirement can be met with what is open at that point. An automatic test proves it.
+- **Stays open:** once opened, a gate never closes again, even if you lose a Worker.
+
+### Discoveries
+
+The goal is something unexpected about every two minutes of digging.
+
+| Discovery | What happens |
+| --- | --- |
+| Side caves | Break a hollow-sounding wall and a small room opens: ore veins, a chest, a trapped Worker |
+| Mystery doors | A choice with a price, such as health for a rare gem |
+| Events | A cave-in, a gold rush or a gas leak changes the next minute |
+| Secrets | Fossils, relics and old notes that fill the collection book and tell the story of the mine |
+
+Each layer has its own set, and only digging yourself can find them.
+
+### Tool builds
+
+Your pickaxe has three parts, and you can swap them at any time. The metal sets its strength; the parts decide how it plays.
+
+| Part | Examples |
+| --- | --- |
+| Head | Point (strong critical hits), Hammer (breaks blocks around it), Chisel (cracks a whole column) |
+| Handle | Long (reaches further), Light (faster), Heavy (more damage to bosses) |
+| Gem | One of the nine gems, each with its own effect, such as fire that spreads through coal |
+
+That gives 81 combinations from only 15 parts. A good test of a new part is whether it makes you dig differently.
+
+### Drills
+
+Drills dig by themselves, each with a Worker riding it. The first one is built at the Anvil once you reach The Caverns, and the rider’s level decides how strong a Drill you can give them.
+
+Each Drill has its own upgrades:
+
+| Upgrade | What it does |
+| --- | --- |
+| Bit | Breaks harder rock; made from bars |
+| Engine | Digs faster, burns more coal |
+| Tank | Runs longer while you are away |
+| Cart | Carries more ore before it has to go up |
+
+Other upgrades need Drills before you can get them:
+
+| Upgrade | Needs | Gives |
+| --- | --- | --- |
+| Hard rock seams | 1 Drill with an iron bit | Rich ore that no pickaxe can break |
+| Rail line | 2 Drills | All ore reaches the surface faster |
+| Side shafts | 3 Drills | Drills open side caves for you to explore |
+| Pump station | 4 Drills with a big Tank | Drains flooded rooms with their own secrets |
+| Core drill | 5 Drills and the best bars | The gear for the gate to The Core |
+
+Drills bring in the bulk. Your pickaxe stays the tool for discoveries, rare gems and bosses.
+
+### Bosses
+
+One memorable boss at each gate replaces a boss every 100 m. Holding a finger to block and parry stays.
+
+- Each boss has two phases, clear warnings before every attack, and one trick of its own.
+- The trick fits the layer: the Crystal Caves boss hides behind mirrors, and the Deep Dark boss puts out your lantern.
+- Gear and food make a fight easier, but good timing can win one early.
+- Beaten bosses can be fought again for their materials. Workers can’t do this for you.
+
+## Workers and time away
+
+Workers are people you raise, not numbers you buy. A handful of strong ones you know by name should matter more than a crowd.
+
+- **Own level:** every Worker gains experience from the job they do, from level 1 to 50.
+- **Choices:** at levels 10, 20, 30 and 40 you pick one of two talents, so two miners can end up different.
+- **One home for all:** a single Workers tab shows who does what. Any Worker can do any job, and their traits make them better at some.
+- **Catching up:** new Workers level faster up to the level of your best one, so a late hire is never useless.
+- **Kept from the current game:** faces, rarities, gear, traits and one shared pantry.
+
+|  | Workers while you are away | You, playing |
+| --- | --- | --- |
+| Speed | Half of their normal pace | Full pace, plus your own digging |
+| Limit | 8 hours, longer with a bigger Storehouse | None |
+| Finds | Ore, logs, common fish, crops | Also rare finds, side caves, bosses and new log entries |
+| Needs | Food in the pantry | Nothing |
+
+When you return, one screen shows what was made, who gained levels and what ran out. Half pace and 8 hours are starting points for balance.
+
+## The areas
+
+Five areas, each with something for Workers to do while you are away and something only you can do.
+
+| Area | Workers do | You do | First version | Added later |
+| --- | --- | --- | --- | --- |
+| Forest | Chop the trees you choose | Chop with good timing, find rare plants, fight region bosses | Greenwood, Willow marsh | Maple hills, Yew vale, Elder grove |
+| Fishing | Fish from boats, day and night | Walk, row, cast, fight the fish, fill the log | The lake, Willow river, Cave pool | Mountain lake, Misty marsh, Sunken quarry, Storm bay |
+| Farm and pens | Plant, water, harvest, collect | Swipe to farm, breed animals, find hybrids | 3 fields, 6 crops, chickens and cows | More crops, sheep, orchard, slimes, season events |
+| Dungeon | Fight in your party | Choose the party, rooms and fight moves | 3 floor themes with bosses | 4 more themes, daily run, curses |
+| Raid | Every crew fights together | Prepare supplies, lead the phases | Stone colossus, Ancient wyrm | Hollow king, Deep titan |
+
+### Fishing
+
+The Workers’ boats are the point of this area, and your own fishing decides what they are allowed to catch.
+
+1. You catch a new kind of fish yourself. It goes in your fishing log.
+2. From then on, Workers can bring that kind home.
+3. You catch the boss fish of a water. Workers can now fish there, and the next water opens for you. The lake is the exception: Workers fish there from the start.
+4. A full page in the log gives a lasting bonus. Some fish unlock recipes and gear, and one opens a mine gate.
+
+Walking, rowing, casting and the line tension fight return. Code from Knoflook Pond can be copied where it fits, which should save work on water, walking and casting.
+
+### Workshop and Base
+
+Stations arrive with the area that needs them, already with the fixes from the Workshop plan: repeats that wait, one way to start, and have/need numbers.
+
+| Opens with | Station or building |
+| --- | --- |
+| Workers and Workshop | Furnace, Anvil |
+| Forest | Sawmill, Crafting, the Base with Storehouse and Barracks |
+| Fishing | Cooking, Aquarium |
+| Farm | Herbalist, Canteen |
+| Dungeon | Training hall |
+| Raid | Stone keep |
+
+### When an area is finished
+
+An area is only done when every line is true. This list is what stops half-finished areas from coming back.
+
+- [ ] A new player understands it without being told anything
+- [ ] Workers have a job there, and time away counts
+- [ ] You have something fun to do there yourself
+- [ ] It gives something the mine needs
+- [ ] It has its sounds, animations and a boss
+- [ ] Its art is yours, or a placeholder you approved
+- [ ] 60 fps on your phone, and its tests pass
+
+## Look and screens
+
+It should look like Knoflook Idle at first sight, only calmer. The rules are the ones you already set for the other games.
+
+- **One pixel size:** large pixels, flat colours, outlines of exactly one pixel, no smoothing.
+- **The mine is flat 2D.** The forest, lake, Farm and Dungeon are small 3D worlds with flat sprites in them.
+- **Workers keep their pixel size** in 3D views, whatever the distance.
+- **Your sprites first:** they are copied from the current game. Anything missing gets a placeholder.
+
+The screen is upright and works with one thumb:
+
+| Part of the screen | What is there |
+| --- | --- |
+| Top | Gold, depth, and the line with the next gate |
+| Middle | The mine or the area you are in, as large as possible |
+| Bottom | Five tabs at most: Mine, Workers, Workshop, Surface, More |
+
+Four rules against clutter:
+
+1. A tab, button or number stays hidden until you can use it. A new game starts with only the mine.
+2. One window at a time, never a window on a window.
+3. At most one red dot per tab, and only when there is something to do.
+4. Every window answers one question. If it needs two, it becomes two windows or loses one.
+
+## How it is built
+
+You guessed the old code is messy because of how it grew. This time the foundation comes first, and every area is a separate block on top of it.
+
+- **Screens** (top): tabs, windows, buttons and lists, made once and used by every area.
+- **Areas** (middle): Mine, Forest, Fishing, Farm, Dungeon, Raid, and any next idea.
+- **Core** (below): items and gold, skills, Workers and crews, gates and unlocks, one clock for playing and time away, one save file.
+- **Content files** (bottom): ores, recipes, fish, crops, bosses, gates and all numbers.
+
+Areas never talk to each other, only to the core. So a bug in the Farm can’t break the Dungeon, and an area can be added or taken out whole.
+
+### The rules that keep it clean
+
+| Rule | Why |
+| --- | --- |
+| Every area has the same five parts: content, rules, view, window, tests | You always know where something is, and so does Claude |
+| Rules run without a screen | The same code plays live, catches up time away and runs the tests |
+| Time away is replayed in time order for all areas together | Planks sawn in hour one can become swords in hour two |
+| All numbers live in content files | Balance changes need no code |
+| Areas are listed in one place | Adding one is a new folder plus one line |
+| Saves have a version number, a backup and a part per area | Updates keep progress, and an unknown part is kept, not deleted |
+| A file over 400 lines gets split | The old Forest had about 1,800 lines in two files |
+| New idea halfway? It goes to Later ideas | The current milestone gets finished |
+
+### Adding something later
+
+This is the test of the foundation, and it is tried in Milestone 0 with a fake area.
+
+1. Copy the empty example area and give it a name.
+2. Fill in its content: what it makes, what unlocks it.
+3. Write its rules and its view.
+4. Add its line to the list. The tab, Workers, saving and time away then work by themselves.
+
+### Targets on your phone
+
+These are goals to measure, not results.
+
+| What | Target |
+| --- | --- |
+| Frame rate | 60 fps in the mine and in every 3D area |
+| Starting the game | Under 5 seconds to digging |
+| Catching up 8 hours away | Under 2 seconds |
+| Battery | No heat after 20 minutes in the mine; the game draws less when nothing moves |
+
+## Testing on the go
+
+This works the same as in the Knoflook Nights plan, so your PC can stay off. You ask for a change from your phone, Claude pushes it to GitHub, GitHub builds it, and you open the new version.
+
+|  | Test link | Test app |
+| --- | --- | --- |
+| What it is | A web page with the newest version | An Android app (APK) from the same build |
+| Good for | Quick checks of every change | Speed, heat, sound, saves and time away |
+| Watch out | Slower than the app, so never judge speed here | Your phone asks once to allow the install |
+
+The finished game is the app; the web page is only a testing tool.
+
+- **Test menu:** jump to a depth, give items, level a Worker, start a boss, or skip 8 hours to test time away.
+- **Report button:** copies the version, your progress and the fps. Paste it in the chat and Claude can load the same situation.
+- **Robot player:** plays the rules for weeks of game time without pictures. It finds dead ends and boring stretches before you do.
+- **Own repository:** the new game gets its own, so the old one keeps working.
+
+Versions follow the milestones: 0.4.2-alpha is the second fix in Milestone 4. The test link, test app and automatic tests already work in Knoflook Nights, so they are copied from there.
+
+## Milestones
+
+Ten parts, each ending in a game you can play. From Milestone 2 on, each one adds an area or system and opens the next layer of the mine. The next part starts only when the gate is met. No dates are set; the pace is yours.
+
+| Milestone | What it delivers | Mine opens to | Gate |
+| --- | --- | --- | --- |
+| 0. Foundation and look | The core, saving, the pixel screen, testing on the go, a fake area | A test wall | The fake area is added without changing another file, at 60 fps on your phone |
+| 1. The mine | Digging, ores, tool builds, discoveries, the first boss | 100 m | You play 15 minutes with only the mine and want to go on |
+| 2. Workers and Workshop | Workers with their own levels, time away, Furnace, Anvil, the first Drill and its upgrades | The Caverns, 250 m | After a night away you understand at once what happened |
+| 3. Forest | 2 regions, Sawmill, Crafting, the Base | Crystal Caves, 450 m | The Forest passes the finished list |
+| 4. Fishing | 3 waters, walking and rowing, the log, boats, Cooking, Aquarium | The Deep Dark, 700 m | You choose to fish yourself while Workers already do |
+| 5. Farm and pens | 3 fields, 2 animals, Herbalist, Canteen, plus one new water and region | Magma Depths, 1,000 m | The Farm passes the finished list |
+| 6. Dungeon | 3 floor themes, party, loadouts, Training hall, plus one new water and region | The Abyss, 1,400 m | From opening the game to fighting in 2 taps |
+| 7. Raid | 2 raid bosses, Stone keep, plus the last region and 2 waters | The Core | All five areas matter in one raid |
+| 8. The long game | Ascension with perks, collection book, orders, Worker bonds, the remaining content | Deeper after each restart | A second run plays differently from the first |
+| 9. Online and alpha for others | Google sign-in, online saves, leaderboards, friends, dig race, the thank-you code |  | A friend plays for a week without help from you |
+
+Each area milestone goes through the same four stages:
+
+1. **Questions.** Claude asks you what the area must feel like, and the step list is written from your answers.
+2. **Rough version.** Playable with placeholders, so you can judge the fun early.
+3. **Your verdict.** Keep, change or drop, before any polish is made.
+4. **Finish.** Art, sound, balance and tests, until the finished list is complete.
+
+## Milestones 0 and 1 in steps
+
+Later milestones get their own step list when they start, from your answers at that moment.
+
+### Milestone 0: foundation and look
+
+| Step | What it delivers | How we test it |
+| --- | --- | --- |
+| 1. Project | Godot project, folders, GitHub repository, version 0.0.1-alpha | It opens and runs |
+| 2. Testing on the go | The test link and test app, copied from Knoflook Nights and built by GitHub at every change | With your PC off, a colour change reaches your phone in both |
+| 3. Your sprites | Everything you drew, copied from the current game into sorted sheets, with a list of what is missing | You recognise all your art in one overview |
+| 4. Pixel screen | Upright screen, one pixel size, a wall of dirt and a small 3D test scene | Side by side, it looks like Knoflook Idle |
+| 5. Core | Items, gold, skills, unlocks, the clock and saving | Close the app halfway, and everything is still there |
+| 6. Fake area | A test area where a counter goes up, also while you are away | Added with one folder and one line |
+
+### Milestone 1: the mine
+
+| Step | What it delivers | How we test it |
+| --- | --- | --- |
+| 1. Digging | Tap or hold, blocks crack and burst, the view follows you down | Digging feels good with only dirt |
+| 2. Ores and gold | Copper, coal, stone and the first gems; selling | A new player knows what to do without text |
+| 3. Tool builds | The pickaxe with three parts, 2 heads, 2 handles and 2 gems | Two builds make you dig differently |
+| 4. Discoveries | Side caves, one mystery door, two events, the first secrets | Something unexpected about every 2 minutes |
+| 5. First boss | Attacks with warnings, block and parry, two phases | You lose once, know why, and win later |
+| 6. First gate | The gate line, its requirements and the opening show | You always know what to do next |
+
+In Milestone 1 the first gate only asks for the handle and Mining 10. The copper pickaxe and the Worker join in Milestone 2, when both exist.
+
+## Risks
+
+| Risk | What goes wrong | What we do |
+| --- | --- | --- |
+| It is a very big game | The rebuild takes so long that it never feels finished | Every milestone is a complete small game; you can stop after any of them |
+| Three games at once | Nights, Pond and Idle slow each other down | This rebuild goes first; Nights pauses at a finished step, in Milestone 1 |
+| Locked gates feel like a wall | Players stop at a requirement | Always show progress and the way there; the robot player measures the waiting time |
+| Full fishing is almost a game of its own | Milestone 4 grows and grows | Three waters first; copy from Knoflook Pond where it fits |
+| The old game feels richer for a long time | You miss things and add them too early | The old game stays online; missed things go to Later ideas |
+| Levels per Worker get complicated | You spend your time managing instead of playing | One level per Worker, one tab, and a button that picks the best one |
+| 3D areas are slow on a phone | Stutter in the forest or on the lake | Measure in the app from the rough version on, not at the end |
+
+## Your choices
+
+Decided on 23 December 2026: this rebuild goes before Knoflook Nights and is built in Claude Code, Workers have one level each, every gate has one big boss, and Drills return with more upgrades. Nothing below blocks Milestone 0; the plan assumes the first answer to each.
+
+- [ ] Money: only gold, or keep fish tickets for the fishing shop?
+- [ ] Name: keep Knoflook Idle, or give the new game its own name?
+- [ ] Which missing sprites do you want to draw first? The list comes out of Milestone 0, step 3.
+
+## Later ideas
+
+A parking spot. Nothing here is in a milestone, so add freely.
+
+- Hunting or the Quarry back as a new area
+- Seasonal events across all areas, such as a harvest festival
+- A museum where visitors pay to see your fossils and trophies
+- Characters from Knoflook Nights and Knoflook Pond as rare Workers
+- Forest jobs per season: maple syrup, beehives, log sleds
+- An eighth layer below The Core

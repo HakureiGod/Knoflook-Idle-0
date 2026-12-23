@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://screens/start/start_screen.gd" id="1"]
+
+[node name="StartScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.169, 0.114, 0.078, 1)
+
+[node name="Lines" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Title" type="Label" parent="Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.847, 1)
+theme_override_font_sizes/font_size = 60
+text = "Knoflook Idle"
+horizontal_alignment = 1
+
+[node name="Version" type="Label" parent="Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
+theme_override_font_sizes/font_size = 40
+text = "v?"
+horizontal_alignment = 1
+
+[node name="Details" type="Label" parent="Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.584, 0.624, 0.741, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
