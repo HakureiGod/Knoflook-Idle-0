@@ -13,16 +13,13 @@ var _since_speed := 0.0
 
 @onready var _speed: Label = %Speed
 @onready var _back: Button = %Back
-@onready var _look: Button = %Look
 
 
 func _ready() -> void:
 	add_child(view)
 	move_child(view, 0)
 	_back.pressed.connect(go_back)
-	_look.pressed.connect(_next_look)
 	view.add_world(_make_world())
-	_show_look()
 	super()
 
 
@@ -35,11 +32,6 @@ func _make_world() -> Node:
 	return Node.new()
 
 
-## Shows the world in this look. Override it.
-func _set_look(_settings: Dictionary) -> void:
-	pass
-
-
 ## The finger moved this many art pixels. Override it.
 func _pull(_pixels: Vector2) -> void:
 	pass
@@ -47,17 +39,6 @@ func _pull(_pixels: Vector2) -> void:
 
 func _fit() -> void:
 	view.fit(Vector2i(size), pixel)
-
-
-func _next_look() -> void:
-	Looks.next()
-	_show_look()
-
-
-func _show_look() -> void:
-	var look := Looks.current()
-	_look.text = look.name
-	_set_look(look)
 
 
 func _gui_input(event: InputEvent) -> void:

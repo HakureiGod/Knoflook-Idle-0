@@ -15,9 +15,5 @@ func _fit() -> void:
 	_clearing.fit(view.world_size())
 
 
-func _set_look(settings: Dictionary) -> void:
-	_clearing.set_look(settings)
-
-
 func _pull(pixels: Vector2) -> void:
 	_clearing.drag(pixels)

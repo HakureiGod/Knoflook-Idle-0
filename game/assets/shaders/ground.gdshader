@@ -2,12 +2,13 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 // The ground and the banks: one picture, with the shadows of what stands on it. From Knoflook Nights.
 
-#include "res://assets/shaders/look.gdshaderinc"
+const int MOST_WORKERS = 16;
 
 uniform sampler2D picture : filter_nearest, repeat_disable;
 uniform sampler2D shadows : filter_nearest, repeat_disable;  // red: something's shadow
 uniform vec4 shadow_area;  // where that picture lies on the ground: corner and size, in metres
-uniform vec2 feet[MOST_LIGHTS];  // where the Workers stand, in metres
+uniform vec2 feet[MOST_WORKERS];  // where the Workers stand, in metres
+uniform int feet_count = 0;
 
 const float PIXELS_PER_METRE = 16.0;
 const vec3 SHADE = vec3(0.66, 0.76, 0.82);
@@ -21,15 +22,15 @@ void vertex() {
 
 void fragment() {
 	vec3 color = texture(picture, UV).rgb;
-	if (depth > 0.5 && place.y > -0.01) {
+	if (place.y > -0.01) {
 		bool shaded = texture(shadows, (place.xz - shadow_area.xy) / shadow_area.zw).r > 0.5;
 		vec2 spot = (floor(place.xz * PIXELS_PER_METRE) + 0.5) / PIXELS_PER_METRE;
-		for (int i = 0; i < light_count; i++) {
+		for (int i = 0; i < feet_count; i++) {
 			shaded = shaded || length((spot - feet[i] - vec2(0.2, 0.0)) / FOOT_SHADOW) < 1.0;
 		}
 		if (shaded) {
 			color *= SHADE;
 		}
 	}
-	ALBEDO = look(color, floor(FRAGCOORD.xy) + scroll);
+	ALBEDO = color;
 }

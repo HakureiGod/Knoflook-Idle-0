@@ -3,7 +3,7 @@
 An idle mining game for Android phones, upright and played with one thumb. Rebuilt from zero in
 Godot 4.8 with GDScript. The full plan is `docs/plan.md`: read it before starting any work.
 
-**Now:** Milestone 0, step 4: the pixel screen, the mine wall and the 3D clearing are built in the old look. Five other looks (`game/content/looks.json`) can be switched on the mine and forest pages, and Dennis is choosing one. Steps 1 to 3 are done. Update this line whenever a step is finished.
+**Now:** Milestone 0, step 4: the pixel screen, the mine wall and the 3D clearing are built, in the look Dennis chose ("Mix"). Waiting for his verdict and the fps on his phone. Steps 1 to 3 are done. Update this line whenever a step is finished.
 
 ## Working with Dennis
 
@@ -53,6 +53,8 @@ Clone these outside this repository, only to read. Never push to them from here.
 ## Look
 
 - One pixel size, flat colours, outlines of exactly one solid pixel, no smoothing or anti-aliasing.
+- The chosen look ("Mix"): the old art with light on dug edges, flat shadows, a light and a dark side on
+  trees, and in the mine darkness with flat rings of warm light around Workers. No soft gradients.
 - The mine is flat 2D. The areas are small 3D worlds with flat sprites in them.
 - In 3D views items may scale with distance, but Workers always keep their own pixel size.
 - His sprites come first. Anything missing gets a simple placeholder and goes on the list in `docs/missing-art.md`.

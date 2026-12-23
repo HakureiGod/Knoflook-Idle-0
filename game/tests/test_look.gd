@@ -65,26 +65,6 @@ func test_finger_glide_stops() -> void:
 	check(drag.take(0.016) == Vector2.ZERO, "and stops")
 
 
-func test_looks_only_change_known_settings() -> void:
-	check(Looks.all().size() == 6, "the old look and five new ones")
-	for look: Dictionary in Looks.all():
-		for part: String in look:
-			if part == "name":
-				continue
-			check(part in ["mine", "back", "forest"], "%s: %s is a place" % [look.name, part])
-			for setting: String in look[part]:
-				check(Looks.PLAIN.has(setting), "%s: %s is a setting" % [look.name, setting])
-
-
-func test_next_look_goes_round() -> void:
-	var before := Looks.chosen
-	Looks.chosen = 0
-	for look: int in Looks.all().size():
-		Looks.next()
-	check(Looks.chosen == 0, "after the last look comes the first")
-	Looks.chosen = before
-
-
 func test_lit_trees_keep_their_shape() -> void:
 	for picture: String in TreeLight.LEAVES:
 		var plain := Art.picture(picture).get_image()

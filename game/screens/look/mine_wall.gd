@@ -19,6 +19,7 @@ const SIDE_EDGE := Color(0.05, 0.04, 0.07)
 const WORKER_FEET := 21
 ## From the top left of a Worker's picture to their middle.
 const WORKER_MIDDLE := Vector2(10.0, 11.0)
+const MOST_LIGHTS := 16
 
 const BACK_SHADER := preload("res://assets/shaders/mine_back.gdshader")
 const BLOCKS_SHADER := preload("res://assets/shaders/mine_blocks.gdshader")
@@ -68,14 +69,6 @@ func _init(data: Dictionary) -> void:
 	_back.draw.connect(_draw_back)
 	_blocks.draw.connect(_draw_blocks)
 	_front.draw.connect(_draw_workers)
-
-
-func set_look(look: Dictionary) -> void:
-	var mine: Dictionary = look.get("mine", {})
-	Looks.put_on(_shown_blocks.material, mine)
-	Looks.put_on(_back.material, look.get("back", mine))
-	var tint: Array = mine.get("worker_tint", [1, 1, 1])
-	_front.modulate = Color(tint[0], tint[1], tint[2])
 
 
 func _material(shader: Shader) -> ShaderMaterial:
@@ -130,8 +123,13 @@ func _process(_delta: float) -> void:
 	var middles := PackedVector2Array()
 	for worker: Dictionary in _workers:
 		middles.append(Vector2(_worker_at(worker)) + WORKER_MIDDLE)
+	var count := mini(middles.size(), MOST_LIGHTS)
+	middles.resize(MOST_LIGHTS)
 	for layer: CanvasItem in [_back, _shown_blocks]:
-		Looks.set_lights(layer.material, middles, Vector2(0.0, top))
+		var material: ShaderMaterial = layer.material
+		material.set_shader_parameter("lights", middles)
+		material.set_shader_parameter("light_count", count)
+		material.set_shader_parameter("scroll", Vector2(0.0, top))
 
 
 func _redraw() -> void:

@@ -12,7 +12,7 @@ The mine is the heart of the game, and the way down is locked. Each new area giv
 | --- | --- | --- |
 | Goal | Finished areas, more fun mining, less clutter, smooth on the phone, clean code | You chose it |
 | Platform | Android phones only, upright, Godot 4.8 and GDScript, like Knoflook Nights | You chose it |
-| Look | Same graphical style: a flat 2D mine, and sprites in small 3D worlds for the areas | You chose it |
+| Look | The old graphical style with more depth and light: a flat 2D mine, and sprites in small 3D worlds for the areas | You chose it |
 | Mine | Discoveries, tool builds, better bosses, and depths locked behind requirements | You chose it |
 | Workers | Each one levels up individually, and some gates need Workers of a certain level | You chose it |
 | Areas | Forest, Fishing, Farm and pens, Dungeon, Raid | You chose it |
@@ -214,6 +214,7 @@ An area is only done when every line is true. This list is what stops half-finis
 It should look like Knoflook Idle at first sight, only calmer. The rules are the ones you already set for the other games.
 
 - **One pixel size:** large pixels, flat colours, outlines of exactly one pixel, no smoothing.
+- **Depth and light:** the old drawings, with light on dug edges, flat shadows, and a light and a dark side on trees. The mine is dark, with rings of warm light around the Workers. Chosen on 23 December 2026 from five examples.
 - **The mine is flat 2D.** The forest, lake, Farm and Dungeon are small 3D worlds with flat sprites in them.
 - **Workers keep their pixel size** in 3D views, whatever the distance.
 - **Your sprites first:** they are copied from the current game. Anything missing gets a placeholder.
@@ -331,7 +332,7 @@ Later milestones get their own step list when they start, from your answers at t
 | 1. Project | Godot project, folders, GitHub repository, version 0.0.1-alpha | It opens and runs |
 | 2. Testing on the go | The test link and test app, copied from Knoflook Nights and built by GitHub at every change | With your PC off, a colour change reaches your phone in both |
 | 3. Your sprites | Everything you drew, copied from the current game into sorted sheets, with a list of what is missing | You recognise all your art in one overview |
-| 4. Pixel screen | Upright screen, one pixel size, a wall of dirt and a small 3D test scene | Side by side, it looks like Knoflook Idle |
+| 4. Pixel screen | Upright screen, one pixel size, a wall of dirt and a small 3D test scene | Side by side, it is still Knoflook Idle, with the new depth and light |
 | 5. Core | Items, gold, skills, unlocks, the clock and saving | Close the app halfway, and everything is still there |
 | 6. Fake area | A test area where a counter goes up, also while you are away | Added with one folder and one line |
 

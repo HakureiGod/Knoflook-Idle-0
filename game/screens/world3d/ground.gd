@@ -12,8 +12,9 @@ const FIELD_AROUND := 60.0
 ## At this many squares from the shore the water is at its darkest.
 const DEEPEST := 5.0
 
-## The materials of the land and the water, for the looks.
-var materials: Array[ShaderMaterial] = []
+const MOST_WORKERS := 16
+
+var _land_look := ShaderMaterial.new()
 
 var _map: GroundMap
 var _picture: GroundPicture
@@ -27,6 +28,20 @@ func _init(map: GroundMap) -> void:
 	_add_water()
 
 
+## The shadows of everything that stands still.
+func set_shadows(shadows: GroundShadows) -> void:
+	_land_look.set_shader_parameter("shadows", shadows.texture)
+	_land_look.set_shader_parameter("shadow_area", shadows.area_for_shader())
+
+
+## Where the Workers stand, in metres, for the shadows under them.
+func set_feet(feet: PackedVector2Array) -> void:
+	var all := feet.duplicate()
+	all.resize(MOST_WORKERS)
+	_land_look.set_shader_parameter("feet", all)
+	_land_look.set_shader_parameter("feet_count", mini(feet.size(), MOST_WORKERS))
+
+
 func _add_land() -> void:
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for row: int in _map.rows:
@@ -37,10 +52,9 @@ func _add_land() -> void:
 				continue
 			_flat(Rect2(column, row, 1.0, 1.0), _picture.square(column, row))
 	_add_field_around()
-	var look := ShaderMaterial.new()
-	look.shader = GROUND_SHADER
-	look.set_shader_parameter("picture", ImageTexture.create_from_image(_picture.image))
-	_show(_tool.commit(), look, 0.0)
+	_land_look.shader = GROUND_SHADER
+	_land_look.set_shader_parameter("picture", ImageTexture.create_from_image(_picture.image))
+	_show(_tool.commit(), _land_look, 0.0)
 
 
 ## The banks of one water square: the ones you can see, so not the one nearest to you.
@@ -91,7 +105,6 @@ func _show(mesh: Mesh, look: ShaderMaterial, height: float) -> void:
 	var shown := MeshInstance3D.new()
 	shown.mesh = mesh
 	shown.material_override = look
-	materials.append(look)
 	shown.position.y = height
 	add_child(shown)
 
