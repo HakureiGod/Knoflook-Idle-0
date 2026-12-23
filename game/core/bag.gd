@@ -9,6 +9,10 @@ const GOLD := "gold"
 const MOST := 9_000_000_000_000_000
 
 var _amounts: Dictionary[String, int] = {}
+## Items you locked or unlocked yourself. The others follow "locked" in their content.
+var _locks: Dictionary[String, bool] = {}
+## Items that were in the bag when you last looked.
+var _seen: Array[String] = []
 
 
 func amount(item: String) -> int:
@@ -39,13 +43,72 @@ func take(items: Dictionary) -> bool:
 	return true
 
 
-## Sells everything of one item and returns the gold you got for it.
-func sell_all(item: String) -> int:
-	var gold := amount(item) * int(Content.item(item).get("sells_for", 0))
-	if gold > 0:
-		take({item: amount(item)})
-		add(GOLD, gold)
+## What you have now, without gold, in the order of the content files.
+func items() -> Array[String]:
+	var found: Array[String] = []
+	for item: String in Content.file("items"):
+		if item != GOLD and amount(item) > 0:
+			found.append(item)
+	return found
+
+
+static func price(item: String) -> int:
+	return int(Content.item(item).get("sells_for", 0))
+
+
+## Sells this many of one item, or what there is, and returns the gold you got. Locked items stay.
+func sell(item: String, count: int) -> int:
+	var selling := mini(count, amount(item))
+	var gold := selling * price(item)
+	if gold <= 0 or is_locked(item):
+		return 0
+	take({item: selling})
+	add(GOLD, gold)
 	return gold
+
+
+func sell_all(item: String) -> int:
+	return sell(item, amount(item))
+
+
+func sell_everything() -> int:
+	var gold := 0
+	for item: String in items():
+		gold += sell_all(item)
+	return gold
+
+
+## The gold for everything that isn't locked.
+func worth() -> int:
+	var gold := 0
+	for item: String in items():
+		if not is_locked(item):
+			gold += amount(item) * price(item)
+	return gold
+
+
+func is_locked(item: String) -> bool:
+	return _locks.get(item, Content.item(item).get("locked", false))
+
+
+func set_locked(item: String, locked: bool) -> void:
+	_locks[item] = locked
+
+
+## If you ever had an item. The bag button hides until then.
+func was_used() -> bool:
+	return not _seen.is_empty() or not items().is_empty()
+
+
+## If there is a kind of item in it that you haven't looked at.
+func has_new() -> bool:
+	return items().any(func(item: String) -> bool: return item not in _seen)
+
+
+func mark_seen() -> void:
+	for item: String in items():
+		if item not in _seen:
+			_seen.append(item)
 
 
 func to_data() -> Dictionary:
@@ -57,3 +120,12 @@ func from_data(data: Dictionary) -> void:
 	_amounts.clear()
 	for item: String in data:
 		_amounts[item] = clampi(int(data[item]), 0, MOST)
+
+
+func marks_to_data() -> Dictionary:
+	return {"locks": _locks.duplicate(), "seen": _seen.duplicate()}
+
+
+func marks_from_data(data: Dictionary) -> void:
+	_locks.assign(data.get("locks", {}))
+	_seen.assign(data.get("seen", []))

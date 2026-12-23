@@ -41,6 +41,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "+50 Mining"
 
+[node name="Rich" type="Button" parent="Middle/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "+100 gold"
+
 [node name="Speed" type="Button" parent="Middle/Lines"]
 unique_name_in_owner = true
 layout_mode = 2

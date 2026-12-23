@@ -4,6 +4,7 @@ extends GameScreen
 ## A tab stays hidden until you can use it.
 
 const NOTE_FOR := 5.0
+const GOLD_RUNS := 7.0  # higher counts up faster
 
 ## Turned on in the test menu.
 static var shows_speed := false
@@ -13,6 +14,8 @@ var _mine: AreaView
 var _area: AreaView
 var _area_window: GameWindow
 var _note_left := 0.0
+var _coins := CoinFlight.new()
+var _shown_gold := 0.0
 
 @onready var _gold: ItemLine = ItemLine.new(Bag.GOLD, false)
 @onready var _top: HBoxContainer = %Top
@@ -34,6 +37,8 @@ func _ready() -> void:
 		_put_in_middle(part)
 	for tab: TabButton in [_mine_tab, _surface_tab]:
 		_tabs.add_child(tab)
+	add_child(_coins)
+	_shown_gold = Session.game.bag.amount(Bag.GOLD)
 	_mine_tab.pressed.connect(_show_mine)
 	_surface_tab.pressed.connect(_show_surface)
 	_surface.area_chosen.connect(show_area)
@@ -49,6 +54,7 @@ func _ready() -> void:
 
 func _fit() -> void:
 	_gold.fit(pixel)
+	_coins.pixel = pixel
 	_mine.fit(pixel)
 	_surface.fit(pixel)
 	for tab: TabButton in [_mine_tab, _surface_tab]:
@@ -59,8 +65,13 @@ func _fit() -> void:
 
 func _process(delta: float) -> void:
 	var gold := Session.game.bag.amount(Bag.GOLD)
-	_gold.modulate.a = 1.0 if gold > 0 else 0.0  # hidden until you have some
-	_gold.show_number(NumberText.short(gold))
+	_gold.modulate.a = 1.0 if gold > 0 or _shown_gold > 0.0 else 0.0  # hidden until you have some
+	# The number runs to what you have, once the first coins arrive.
+	if gold < _shown_gold or not _coins.is_first_flying():
+		_shown_gold = lerpf(_shown_gold, gold, 1.0 - exp(-GOLD_RUNS * delta))
+		if absf(_shown_gold - gold) < 0.6:
+			_shown_gold = gold
+	_gold.show_number(NumberText.short(roundi(_shown_gold)))
 	%Status.text = (_area if _area else _mine).rules.status()
 	%Speed.visible = shows_speed
 	%Speed.text = "%d fps" % Engine.get_frames_per_second()
@@ -93,6 +104,7 @@ func _make_view(id: String) -> AreaView:
 	var area_view: AreaView = load(AreaList.file(id, "view.gd")).new()
 	area_view.set_rules(Session.game.area(id))
 	area_view.noted.connect(_show_note)
+	area_view.bag_wanted.connect(_show_bag)
 	return area_view
 
 
@@ -113,6 +125,18 @@ func _show_surface() -> void:
 func _show_area_window() -> void:
 	_area_window = load(AreaList.file(_area.rules.id, "window.gd")).new(_area.rules, pixel)
 	add_child(_area_window)
+
+
+func _show_bag() -> void:
+	var window := BagWindow.new(Session.game.bag, pixel)
+	window.sold.connect(func(gold: int, from: Vector2) -> void:
+		Sounds.play("coins")
+		_coins.fly(gold, from, _gold.global_position + Vector2(0.0, _gold.size.y / 2.0) + Vector2(7, 0) * pixel))
+	_area_window = window
+	add_child(window)
+	window.offset_top = %TopBox.size.y  # your gold stays in sight
+	move_child(_coins, -1)
+	Session.game.bag.mark_seen()
 
 
 func _leave_area() -> void:

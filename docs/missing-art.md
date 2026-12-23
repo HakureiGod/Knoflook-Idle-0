@@ -99,3 +99,8 @@ Blocks that hold up other blocks show cracks instead of a lower top. I made thes
 
 The floor under a room uses the top and bottom of your boss block. Wanted, if you want your own:
 1 picture of 192 x 32. The cracks over it are the ones above.
+
+## Ores and gold (Milestone 1)
+
+Made in code for now: the hand that shows the first tap (`game/areas/mine/hand.gd`, 12 x 14) and the
+small lock in the bag (`game/screens/play/bag_window.gd`, 7 x 8).

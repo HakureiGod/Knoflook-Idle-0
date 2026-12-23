@@ -1,0 +1,80 @@
+class_name MineOres
+extends RefCounted
+## What is hidden in the dirt. Ores lie in veins: a few blocks of the same kind that touch each other.
+## The same seed always gives the same mine, so only the seed is saved.
+
+const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
+
+var _content: Dictionary = AreaList.content("mine")
+## 0 is a mine without ores.
+var _seed: int
+var _room_rows: int
+## The rooms that were asked for: {cell: ore}
+var _rooms: Dictionary[int, Dictionary] = {}
+
+
+func _init(seed_number: int, room_rows: int) -> void:
+	_seed = seed_number
+	_room_rows = room_rows
+
+
+## The ore in the block that started in this cell, or "" for plain dirt.
+func ore_at(cell: Vector2i) -> String:
+	if _seed == 0 or cell.y < 0:
+		return ""
+	var room := cell.y / (_room_rows + 1)
+	if not _rooms.has(room):
+		_rooms[room] = _fill(room)
+	return _rooms[room].get(cell, "")
+
+
+func extra_hits(cell: Vector2i) -> int:
+	var ore := ore_at(cell)
+	return 0 if ore.is_empty() else int(_content.ores[ore].extra_hits)
+
+
+func _fill(room: int) -> Dictionary:
+	var luck := RandomNumberGenerator.new()
+	luck.seed = hash(Vector2i(_seed, room))
+	var top := room * (_room_rows + 1)
+	var free: Array[Vector2i] = []
+	for row: int in _room_rows:
+		for column: int in MineGround.COLUMNS:
+			free.append(Vector2i(column, top + row))
+	var found: Dictionary = {}
+	if room == 0:
+		# Everyone's first find is close to where they start.
+		var first: Dictionary = _content.first_vein
+		_add_vein(first.ore, Vector2i(int(first.at[0]), int(first.at[1])), free, found, luck)
+	for number: int in luck.randi_range(int(_content.veins[0]), int(_content.veins[1])):
+		_add_vein(_pick_ore(luck), free[luck.randi_range(0, free.size() - 1)], free, found, luck)
+	return found
+
+
+func _pick_ore(luck: RandomNumberGenerator) -> String:
+	var ores: Dictionary = _content.ores
+	var names: Array = ores.keys()
+	var chances := PackedFloat32Array(names.map(func(ore: String) -> float: return ores[ore].chance))
+	return names[luck.rand_weighted(chances)]
+
+
+## Grows from the start to blocks beside it. A vein with too little room is left out.
+func _add_vein(
+		ore: String, start: Vector2i, free: Array[Vector2i], found: Dictionary, luck: RandomNumberGenerator) -> void:
+	var sizes: Array = _content.ores[ore].vein
+	var size := luck.randi_range(int(sizes[0]), int(sizes[1]))
+	var vein: Array[Vector2i] = [start]
+	while vein.size() < size:
+		var beside: Array[Vector2i] = []
+		for cell: Vector2i in vein:
+			for side: Vector2i in SIDES:
+				if cell + side in free and cell + side not in vein:
+					beside.append(cell + side)
+		if beside.is_empty():
+			break
+		vein.append(beside[luck.randi_range(0, beside.size() - 1)])
+	if vein.size() < int(sizes[0]):
+		return
+	for cell: Vector2i in vein:
+		found[cell] = ore
+		free.erase(cell)

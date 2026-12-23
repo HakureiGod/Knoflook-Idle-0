@@ -57,6 +57,7 @@ func to_data() -> Dictionary:
 		"version": SAVE_VERSION,
 		"seen": seen,
 		"bag": bag.to_data(),
+		"bag_marks": bag.marks_to_data(),
 		"skills": skills.to_data(),
 		"unlocks": unlocks.to_data(),
 		"new": unlocks.new_to_data(),
@@ -68,6 +69,7 @@ func to_data() -> Dictionary:
 func from_data(data: Dictionary) -> void:
 	seen = float(data.get("seen", 0.0))
 	bag.from_data(data.get("bag", {}))
+	bag.marks_from_data(data.get("bag_marks", {}))
 	skills.from_data(data.get("skills", {}))
 	unlocks.from_data(data.get("unlocks", []), data.get("new", []))
 	_unknown_areas = data.get("areas", {}).duplicate(true)

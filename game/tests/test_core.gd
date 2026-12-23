@@ -65,12 +65,36 @@ func test_short_numbers() -> void:
 	check_equal(NumberText.time(28_801), "8h", "whole hours")
 
 
+func test_locked_items_are_never_sold() -> void:
+	var game := Game.new()
+	var bag := game.bag
+	check(not bag.was_used(), "never used")
+	bag.add("copper_ore", 4)
+	bag.add("coal", 3)
+	bag.add("ruby_from_the_future", 1)
+	bag.add("amethyst", 2)
+	check(bag.has_new(), "something new")
+	bag.mark_seen()
+	check(not bag.has_new(), "seen")
+	check(bag.is_locked("amethyst"), "gems are locked from the start")
+	check_equal(bag.sell("amethyst", 1), 0, "a locked item stays")
+	bag.set_locked("coal", true)
+	check_equal(bag.sell("copper_ore", 1), 5, "one")
+	check_equal(bag.worth(), 15, "the rest of the copper")
+	var loaded := Game.new()
+	loaded.from_data(JSON.parse_string(JSON.stringify(game.to_data())))
+	check(not loaded.bag.has_new(), "seen, after loading")
+	check_equal(loaded.bag.sell_everything(), 15, "only what isn't locked")
+	check_equal(loaded.bag.amount("coal"), 3, "the lock is saved")
+	check_equal(loaded.bag.amount("gold"), 20, "gold")
+
+
 func test_bag_takes_all_or_nothing() -> void:
 	var bag := Bag.new()
 	bag.add("copper_ore", 5)
 	check(not bag.take({"copper_ore": 3, "gold": 1}), "no gold, so nothing is taken")
 	check_equal(bag.amount("copper_ore"), 5, "the ore is still there")
-	check_equal(bag.sell_all("copper_ore"), 10, "gold for 5 ore")
+	check_equal(bag.sell_all("copper_ore"), 25, "gold for 5 ore")
 	check_equal(bag.amount("copper_ore"), 0, "the ore is gone")
 
 

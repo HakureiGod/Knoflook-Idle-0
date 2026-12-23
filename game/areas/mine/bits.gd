@@ -46,9 +46,15 @@ func hit(cell: Vector2i, picture: Texture2D, from: Vector2i, result: Dictionary)
 		for number: int in 6:
 			_dust.append({"at": middle + Vector2.from_angle(number * TAU / 6.0) * 7.0,
 				"away": Vector2.from_angle(number * TAU / 6.0) * randf_range(16, 34), "age": randf_range(0.0, 0.1)})
-	_numbers.append({"at": edge + Vector2(randf_range(-6, 6), -4), "text": NumberText.short(result.damage), "age": 0.0})
+	_numbers.append({"at": edge + Vector2(randf_range(-6, 6), -4), "text": NumberText.short(result.damage), "age": 0.0,
+		"color": Color.WHITE})
 	if _pieces.size() > MOST:
 		_pieces = _pieces.slice(-MOST)
+
+
+## A short text that rises from here.
+func say(at: Vector2, text: String, color: Color) -> void:
+	_numbers.append({"at": at, "text": text, "age": 0.0, "color": color})
 
 
 ## A few crumbs and some dust from under a loose block.
@@ -85,11 +91,11 @@ func pass_time(delta: float) -> void:
 		piece.age += delta
 		piece.speed.y += GRAVITY * delta
 		var next: Vector2 = piece.at + piece.speed * delta
-		if _is_free(Vector2(next.x, piece.at.y)):
+		if is_free(Vector2(next.x, piece.at.y)):
 			piece.at.x = next.x
 		else:
 			piece.speed.x *= -BOUNCE
-		if _is_free(Vector2(piece.at.x, next.y)):
+		if is_free(Vector2(piece.at.x, next.y)):
 			piece.at.y = next.y
 		else:
 			piece.speed = Vector2(piece.speed.x * 0.6, -piece.speed.y * BOUNCE)
@@ -119,10 +125,11 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 		var at: Vector2 = (number.at - Vector2(corner) - Vector2(2.0, rise)).round()
 		for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 			on.draw_string(FONT, at + side, number.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
-		on.draw_string(FONT, at, number.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+		on.draw_string(FONT, at, number.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, number.color)
 
 
-func _is_free(at: Vector2) -> bool:
+## Nothing solid here, for things that fly around.
+func is_free(at: Vector2) -> bool:
 	var cell := Vector2i((at / BLOCK).floor())
 	if cell.x < 0 or cell.x >= MineRules.COLUMNS:
 		return false

@@ -5,7 +5,8 @@ extends AreaRules
 
 ## This column lost its support and will fall in a moment, from this row up.
 signal loosened(column: int, bottom: int)
-## {column, by, rows: the new rows from the lowest up, burst: the cell of a block that broke on your head}
+## {column, by, rows: the new rows from the lowest up, burst: the cell of a block that broke on your head,
+## ore: what was in it}
 signal fell(fall: Dictionary)
 ## The room is cleared, and its floor starts to crack.
 signal floor_cracked
@@ -25,9 +26,13 @@ const NOWHERE := Vector2i(-1, -100)
 ## Where you are: always an open cell.
 var digger := START
 var broken := 0
+## How many times you made your pickaxe sharper.
+var sharpened := 0
 var ground: MineGround
 
 var _content: Dictionary = AreaList.content("mine")
+## Decides what lies where. 0 is a mine without ores.
+var _seed := 0
 var _rests_for := 0.0
 ## Seconds until each loose column falls.
 var _loose: Dictionary[int, float] = {}
@@ -37,10 +42,21 @@ var _opens_in := INF
 
 func _init() -> void:
 	ground = MineGround.new(int(_content.hits), int(_content.tougher_every), int(_content.room_rows))
+	set_seed(randi_range(1, 2_000_000_000))
+
+
+func set_seed(number: int) -> void:
+	_seed = number
+	ground.ores = MineOres.new(number, int(_content.room_rows))
 
 
 func is_open_cell(cell: Vector2i) -> bool:
 	return ground.is_open(cell)
+
+
+## Which sound an ore makes when you hit it.
+func ore_sound(ore: String) -> String:
+	return _content.ores[ore].sound
 
 
 ## How far a block is dug: 0 for whole, 1 to 3 for part of it, 4 for gone.
@@ -48,7 +64,7 @@ func stage(cell: Vector2i) -> int:
 	var left := ground.hits_left(cell)
 	if left == 0:
 		return 4
-	var whole := ground.toughness(ground.origin(cell).y)
+	var whole := ground.whole_hits(ground.origin(cell))
 	return ceili(3.0 * (whole - left) / whole)
 
 
@@ -155,18 +171,18 @@ func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 	return way
 
 
-## Goes to the block and hits it once. Returns {damage, broke, experience}, or {} if it can't be dug.
+## Goes to the block and hits it once. Returns {damage, broke, experience, ore}, or {} if it can't be dug.
 func dig(block: Vector2i) -> Dictionary:
 	if not can_dig(block):
 		return {}
 	move_to(stand_for(block))
-	var tough := ground.toughness(ground.origin(block).y)
-	var damage := mini(power(), ground.hits_left(block))
-	ground.take_hits(block, damage)
+	var tough := ground.whole_hits(ground.origin(block))
+	var ore := ground.ore_at(block)
+	ground.take_hits(block, power())
 	var broke := is_open_cell(block)
 	var experience := 0
 	if broke:
-		experience = _break_open(tough)
+		experience = _break_open(tough, ore)
 	# You drop when there is nothing under you: a high block is hit in the middle of a jump.
 	var stood := digger
 	_fall()
@@ -174,7 +190,7 @@ func dig(block: Vector2i) -> Dictionary:
 		_find_loose()
 	if broke:
 		_check_cleared()
-	return {"damage": damage, "broke": broke, "experience": experience}
+	return {"damage": power(), "broke": broke, "experience": experience, "ore": ore}
 
 
 ## Goes to an open cell. What you held up there can come down.
@@ -185,9 +201,21 @@ func move_to(cell: Vector2i) -> void:
 		_find_loose()
 
 
-## Damage of one hit. The pickaxe will decide this in step 3.
+## Damage of one hit.
 func power() -> int:
-	return 1
+	return 1 + sharpened
+
+
+## Gold for the next point of damage.
+func sharpen_cost() -> int:
+	return roundi(float(_content.sharpen_cost) * pow(float(_content.sharpen_growth), sharpened))
+
+
+func sharpen() -> bool:
+	if not spend({Bag.GOLD: sharpen_cost()}):
+		return false
+	sharpened += 1
+	return true
 
 
 ## Metres under the surface.
@@ -248,14 +276,19 @@ func is_loose(column: int) -> bool:
 
 
 func to_data() -> Dictionary:
-	return {"digger": [digger.x, digger.y], "room": ground.room, "broken": broken, "rows": ground.to_data()}
+	return {"digger": [digger.x, digger.y], "room": ground.room, "broken": broken,
+		"sharpened": sharpened, "seed": _seed, "rows": ground.to_data()}
 
 
 func from_data(data: Dictionary) -> void:
 	broken = int(data.get("broken", 0))
+	sharpened = int(data.get("sharpened", 0))
+	if data.has("seed"):
+		set_seed(int(data.seed))
 	if data.has("room"):
 		ground.go_to_room(int(data.room))
-		ground.from_data(data.rows)
+		# A save from before there were ores: the same room, but fresh.
+		ground.from_data(data.rows if data.has("seed") else {})
 	else:
 		# A save from before there were rooms: a fresh room, about as deep as you were.
 		ground.go_to_room(ground.room_of(maxi(0, int(data.get("deepest", 0)))))
@@ -295,8 +328,10 @@ func _open_floor() -> void:
 
 
 ## Counts a broken block and returns the experience for it.
-func _break_open(tough: int) -> int:
+func _break_open(tough: int, ore: String) -> int:
 	broken += 1
+	if not ore.is_empty():
+		earn(ore, 1)
 	var experience := _experience_for(tough)
 	skills.add(SKILL, experience)
 	return experience
@@ -325,16 +360,18 @@ func _drop_column(column: int) -> void:
 	while is_open_cell(Vector2i(column, bottom + by + 1)):
 		by += 1
 	var burst := NOWHERE
+	var ore := ""
 	if digger.x == column and digger.y > bottom and digger.y <= bottom + by and not _hop_aside():
 		# Nowhere to go: the lowest one breaks on your head, and you hold up the rest.
 		burst = Vector2i(column, bottom)
-		var tough := ground.toughness(ground.origin(burst).y)
+		var tough := ground.whole_hits(ground.origin(burst))
+		ore = ground.ore_at(burst)
 		ground.take_hits(burst, 1_000_000)
-		_break_open(tough)
+		_break_open(tough, ore)
 		by = digger.y - bottom
 		bottom -= 1
 	var rows := ground.drop(column, bottom, by)
-	fell.emit({"column": column, "by": by, "rows": rows, "burst": burst})
+	fell.emit({"column": column, "by": by, "rows": rows, "burst": burst, "ore": ore})
 	_fall()
 	_find_loose()
 	_check_cleared()

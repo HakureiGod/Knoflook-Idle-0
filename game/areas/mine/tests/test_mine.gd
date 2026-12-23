@@ -212,6 +212,87 @@ func test_a_save_from_before_rooms() -> void:
 	check_equal(mine.ground.blocks_left(), 30, "in a fresh room")
 
 
+func test_ores_lie_in_veins() -> void:
+	var ores := MineOres.new(77, 5)
+	var again := MineOres.new(77, 5)
+	var count: Dictionary = {}
+	for row: int in 6 * 300:
+		for column: int in MineGround.COLUMNS:
+			var cell := Vector2i(column, row)
+			var ore := ores.ore_at(cell)
+			check(again.ore_at(cell) == ore, "the same seed gives the same mine")
+			if ore.is_empty():
+				continue
+			count[ore] = count.get(ore, 0) + 1
+			check(row % 6 != 5, "no ore in a stone floor")
+			var has_friend := MineOres.SIDES.any(func(side: Vector2i) -> bool: return ores.ore_at(cell + side) == ore)
+			check(has_friend or ore in ["amethyst", "topaz"], "%s at %s is alone" % [ore, cell])
+	var all := 0
+	for ore: String in count:
+		all += count[ore]
+	print("  ores per room: %.1f  %s" % [all / 300.0, count])
+	check(all > 300 * 5 and all < 300 * 12, "between 5 and 12 per room")
+	check(count.amethyst > 10 and count.topaz > 10 and count.amethyst < count.coal / 5, "gems are rare")
+
+
+func test_the_first_find_is_close() -> void:
+	for number: int in range(1, 40):
+		var mine := _mine(number)
+		_shaft(mine, 2)
+		check(mine.bag.amount("copper_ore") >= 1, "copper in the second block of mine %d" % number)
+
+
+func test_ores_are_tougher_and_go_into_your_bag() -> void:
+	var mine := _mine(5)
+	_break(mine, Vector2i(2, 0))
+	check_equal(mine.ground.hits_left(Vector2i(2, 1)), 5, "2 more than dirt")
+	check_equal(mine.dig(Vector2i(2, 1)).ore, "copper_ore", "you hear what it is")
+	check_equal(mine.bag.amount("copper_ore"), 0, "not yet")
+	var before := mine.skills.experience("mining")
+	_break(mine, Vector2i(2, 1))
+	check_equal(mine.bag.amount("copper_ore"), 1, "one ore")
+	check_equal(mine.skills.experience("mining") - before, 3, "more experience")
+
+
+func test_no_ore_gets_lost() -> void:
+	var mine := _mine(11)
+	for room: int in 6:
+		var hidden := 0
+		for row: int in range(mine.ground.top(), mine.ground.floor_row()):
+			for column: int in MineRules.COLUMNS:
+				hidden += 0 if mine.ground.ore_at(Vector2i(column, row)).is_empty() else 1
+		var had := _ore_count(mine)
+		check(_clear_room(mine), "room %d is cleared" % room)
+		check_equal(_ore_count(mine) - had, hidden, "all ores of room %d, also after falling" % room)
+		mine.run(1.0)
+
+
+func test_a_sharper_pickaxe() -> void:
+	var mine := _mine()
+	check(not mine.sharpen(), "no gold")
+	mine.bag.add(Bag.GOLD, 70)
+	check(mine.sharpen() and mine.sharpen(), "two times")
+	check_equal(mine.bag.amount(Bag.GOLD), 6, "20 and 44 gold")
+	check_equal(mine.power(), 3, "damage")
+	check(mine.dig(Vector2i(2, 0)).broke, "dirt breaks at once")
+
+
+func test_saves_the_same_ores() -> void:
+	var mine := _mine(123)
+	mine.bag.add(Bag.GOLD, 20)
+	mine.sharpen()
+	mine.dig(Vector2i(4, 0))
+	var loaded := _mine(9)
+	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
+	check_equal(loaded.power(), 2, "the pickaxe")
+	for row: int in 30:
+		for column: int in MineRules.COLUMNS:
+			var cell := Vector2i(column, row)
+			check(loaded.ground.ore_at(cell) == mine.ground.ore_at(cell), "the same at %s" % cell)
+	loaded.from_data({"digger": [2, 7], "room": 1, "broken": 40, "rows": {"6": [1, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0]}})
+	check_equal(loaded.ground.blocks_left(), 30, "a save from before ores gets a fresh room")
+
+
 func test_every_picture_exists() -> void:
 	var mine := _mine()
 	var wall := MineWall.new(mine)
@@ -261,7 +342,17 @@ func _clear_room(mine: MineRules) -> bool:
 	return false
 
 
-func _mine() -> MineRules:
+func _ore_count(mine: MineRules) -> int:
+	var count := 0
+	for item: String in mine.bag.items():
+		count += mine.bag.amount(item)
+	return count
+
+
+## A mine with this seed. 0 has no ores.
+func _mine(number := 0) -> MineRules:
 	var game := Game.new()
 	game.add_area(AreaList.make_rules("mine"))
-	return game.area("mine")
+	var mine: MineRules = game.area("mine")
+	mine.set_seed(number)
+	return mine

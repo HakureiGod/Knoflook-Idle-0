@@ -78,6 +78,13 @@ How digging works, chosen on 23 December 2026:
 - **Rooms:** every 5 rows of dirt lie on a stone floor you can't dig. "12 left" at the top counts the
   blocks that still have to go. When all are gone the floor cracks and collapses, you drop into the
   next room, and you get bonus experience. So you clear everything before you go deeper.
+- **Ores:** hidden, so every block looks the same. You hear it when there is something in it, and it takes
+  more hits. Ores lie in veins of 2 to 5 blocks, gems in 1 or 2, so a find means there may be more beside it.
+- **Bag and gold:** what you dig up goes into your bag. There you sell one, all of one kind, or everything.
+  A lock keeps an item from being sold; gems are locked from the start.
+- **Sharper pickaxe:** gold for +1 damage per hit, more expensive each time. Tool builds go on from here.
+- **Learning by doing:** a hand shows the first tap, the bag appears with your first ore, coins fly to your
+  gold, and the pickaxe button glows when you can pay for it.
 - **Falling dirt:** dirt with nothing under it falls, the whole column up to the first open place. It
   trembles first, comes down block by block and lands with a thud. Each block lands with one hit done.
   You hop aside; with nowhere to go, the lowest block bursts on your head without harm.

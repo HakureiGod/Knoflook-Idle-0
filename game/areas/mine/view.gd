@@ -15,6 +15,7 @@ const LOOK_BELOW := 4
 const SHAKE := 0.12
 const SHAKE_BREAK := 1.5  # art pixels
 const VIBRATE := 12  # milliseconds
+const FOUND_COLOR := Color(0.949, 0.788, 0.298)
 
 enum Finger { UP, WAITING, HOLDING, LOOKING }
 
@@ -38,6 +39,11 @@ var _glide := FingerDrag.new()
 var _shake := 0.0
 var _shake_size := 0.0
 var _falls: MineFalls
+var _loot: MineLoot
+var _buttons: MineButtons
+var _hand := MineHand.new()
+## The hand shows this until your first hit.
+var _shows_hand := false
 
 
 func set_rules(area_rules: AreaRules) -> void:
@@ -47,6 +53,13 @@ func set_rules(area_rules: AreaRules) -> void:
 	_bits = MineBits.new(rules)
 	_falls = MineFalls.new(rules, _wall, _bits)
 	_falls.landed.connect(_on_landed)
+	_loot = MineLoot.new(_bits)
+	_loot.picked.connect(_on_picked)
+	_shows_hand = rules.broken == 0
+	_buttons = MineButtons.new(rules)
+	_buttons.bag_pressed.connect(bag_wanted.emit)
+	_buttons.sharpen_pressed.connect(_sharpen)
+	add_child(_buttons)
 	rules.fell.connect(_on_fell)
 	rules.floor_cracked.connect(_on_floor_cracked)
 	rules.floor_opened.connect(_on_floor_opened)
@@ -55,11 +68,15 @@ func set_rules(area_rules: AreaRules) -> void:
 	view.add_world(_front)
 	_front.draw.connect(func() -> void:
 		_bits.draw(_front, _corner())
-		_digger.draw(_front, _corner()))
+		_digger.draw(_front, _corner())
+		_loot.draw(_front, _corner())
+		if _shows_hand:
+			_hand.draw(_front, _hand_place()))
 
 
 func _fit_world(world_size: Vector2i) -> void:
 	_wall.fit(world_size)
+	_buttons.fit(pixel)
 	_camera = _camera_goal()
 
 
@@ -95,6 +112,8 @@ func _process(delta: float) -> void:
 	_digger.pass_time(delta)
 	_bits.pass_time(delta)
 	_falls.pass_time(delta)
+	_loot.pass_time(delta, _digger.middle())
+	_hand.pass_time(delta)
 	_move_camera(delta)
 	_shake = maxf(0.0, _shake - delta)
 	_wall.look_from(_corner())
@@ -139,7 +158,13 @@ func _dig_when_ready() -> void:
 	_digger.swing_at(block, stand)
 	_bits.hit(block, picture, stand - block, result)
 	_wall.redraw()
+	_shows_hand = false
 	Sounds.play("break" if result.broke else "hit")
+	if not result.ore.is_empty():
+		# The only sign that there is something in it.
+		Sounds.play("hit_" + rules.ore_sound(result.ore))
+		if result.broke:
+			_loot.pop(result.ore, block)
 	if result.broke:
 		_shake_by(SHAKE_BREAK, SHAKE)
 		Input.vibrate_handheld(VIBRATE)
@@ -150,6 +175,8 @@ func _on_fell(fall: Dictionary) -> void:
 		_bits.hit(rules.digger + Vector2i.UP, Art.picture("blocks_under_1"), Vector2i.UP,
 			{"broke": true, "damage": 1})
 		Sounds.play("break")
+		if not fall.ore.is_empty():
+			_loot.pop(fall.ore, rules.digger + Vector2i.UP)
 	_digger.get_away(fall.column)
 
 
@@ -160,6 +187,24 @@ func _on_landed(count: int, is_first: bool) -> void:
 	_shake_by(lerpf(2.0, 5.0, strength) if is_first else 1.5, lerpf(0.15, 0.4, strength) if is_first else 0.1)
 	if is_first:
 		Input.vibrate_handheld(roundi(lerpf(35.0, 150.0, strength)))
+
+
+func _on_picked(_ore: String) -> void:
+	Sounds.play("pick")
+	_bits.say(_digger.middle() + Vector2(-3.0, -12.0), "+1", FOUND_COLOR)
+
+
+func _sharpen() -> void:
+	if rules.sharpen():
+		Sounds.play("sharpen")
+		noted.emit("Sharper! %d damage per hit" % rules.power())
+	else:
+		noted.emit("%s gold for +1 damage" % NumberText.short(rules.sharpen_cost()))
+
+
+## On the block beside you, a little under its top.
+func _hand_place() -> Vector2:
+	return (Vector2(MineRules.START) + Vector2(0.5, 1.4)) * BLOCK - Vector2(_corner())
 
 
 func _on_floor_cracked() -> void:

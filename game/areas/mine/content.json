@@ -11,6 +11,22 @@
   "hold_seconds": 0.36,
   "tap_seconds": 0.18,
   "tremble_seconds": 0.4,
-  "items": {},
+  "sharpen_cost": 20,
+  "sharpen_growth": 2.2,
+  "veins": [1, 4],
+  "first_vein": {"ore": "copper_ore", "at": [2, 1]},
+  "ores": {
+    "coal": {"chance": 10, "vein": [2, 5], "extra_hits": 1, "sound": "coal"},
+    "copper_ore": {"chance": 8, "vein": [2, 5], "extra_hits": 2, "sound": "metal"},
+    "stone": {"chance": 6, "vein": [2, 5], "extra_hits": 3, "sound": "stone"},
+    "amethyst": {"chance": 1, "vein": [1, 2], "extra_hits": 4, "sound": "gem"},
+    "topaz": {"chance": 1, "vein": [1, 2], "extra_hits": 4, "sound": "gem"}
+  },
+  "items": {
+    "coal": {"name": "Coal", "picture": "ore_coal_big", "sells_for": 2},
+    "stone": {"name": "Stone", "picture": "stone", "sells_for": 3},
+    "amethyst": {"name": "Amethyst", "picture": "amethyst", "sells_for": 30, "locked": true},
+    "topaz": {"name": "Topaz", "picture": "topaz", "sells_for": 30, "locked": true}
+  },
   "unlocks": {}
 }

@@ -4,6 +4,7 @@ extends PixelPane
 
 ## Something short to show at the top of the screen.
 signal noted(text: String)
+signal bag_wanted
 
 var rules: AreaRules
 

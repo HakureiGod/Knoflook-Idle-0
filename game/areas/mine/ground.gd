@@ -10,6 +10,7 @@ const NONE := -1
 
 ## The room you are in. The first one is 0.
 var room := 0
+var ores: MineOres
 
 var _hits: int
 var _room_rows: int
@@ -22,6 +23,7 @@ func _init(hits: int, tougher_every: int, room_rows: int) -> void:
 	_hits = hits
 	_room_rows = room_rows
 	_tougher_every = tougher_every
+	ores = MineOres.new(0, room_rows)
 
 
 ## The highest row of dirt of this room.
@@ -78,7 +80,17 @@ func origin(cell: Vector2i) -> Vector2i:
 	return cell - Vector2i(0, _rows[cell.y][COLUMNS + cell.x])
 
 
-## Hits a whole block takes that started in this row. Deeper dirt is tougher.
+## What is hidden in this block, or "" for plain dirt.
+func ore_at(cell: Vector2i) -> String:
+	return ores.ore_at(origin(cell)) if is_solid(cell) else ""
+
+
+## Hits a whole block takes that started in this cell. An ore makes it tougher.
+func whole_hits(from: Vector2i) -> int:
+	return toughness(from.y) + ores.extra_hits(from)
+
+
+## Hits plain dirt of this row takes. Deeper is tougher.
 func toughness(row: int) -> int:
 	return _hits + maxi(0, row) / _tougher_every
 
@@ -86,7 +98,7 @@ func toughness(row: int) -> int:
 func hits_left(cell: Vector2i) -> int:
 	if cell.y < top() or not is_inside(cell):
 		return 0
-	return _rows[cell.y][cell.x] if _rows.has(cell.y) else toughness(cell.y)
+	return _rows[cell.y][cell.x] if _rows.has(cell.y) else whole_hits(cell)
 
 
 func take_hits(cell: Vector2i, count: int) -> void:
@@ -137,7 +149,7 @@ func from_data(rows: Dictionary) -> void:
 		for column: int in COLUMNS:
 			values[COLUMNS + column] = int(saved[COLUMNS + column])
 			# An update can make blocks softer.
-			var most := toughness(row - values[COLUMNS + column])
+			var most := whole_hits(Vector2i(column, row - values[COLUMNS + column]))
 			values[column] = clampi(int(saved[column]), 0, most)
 		_rows[row] = values
 
@@ -147,6 +159,6 @@ func _touch(row: int) -> PackedInt32Array:
 		var values := PackedInt32Array()
 		values.resize(COLUMNS * 2)
 		for column: int in COLUMNS:
-			values[column] = toughness(row)
+			values[column] = whole_hits(Vector2i(column, row))
 		_rows[row] = values
 	return _rows[row]
