@@ -11,6 +11,8 @@ Godot 4.8 with GDScript. The full plan is `docs/plan.md`: read it before startin
 - He usually works from his phone and is new to GitHub. Explain GitHub steps one click at a time.
 - Do one step of the plan at a time. After each step say what to test on the phone, then wait for his verdict.
 - At the start of every milestone, ask him questions first and write its step list from the answers.
+- Before every addition, also inside a step, ask him detailed questions about how it should look, feel and work.
+  Build it only after his answers.
 - A gate in the plan is his call. Never start the next milestone before he says the gate is met.
 - A new idea halfway goes under "Later ideas" in `docs/plan.md`, unless he wants it now.
 - When a decision changes, update `docs/plan.md` in the same commit.
