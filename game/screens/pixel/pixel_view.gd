@@ -22,6 +22,12 @@ func add_world(world: Node) -> void:
 	_viewport.add_child(world)
 
 
+## A hidden world isn't drawn and stands still.
+func set_active(active: bool) -> void:
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED
+	_viewport.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
+
+
 ## The size of the world's picture in art pixels.
 func world_size() -> Vector2i:
 	return _viewport.size

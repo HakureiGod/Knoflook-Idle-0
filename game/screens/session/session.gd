@@ -61,6 +61,8 @@ func start_over() -> void:
 func _start(data: Dictionary) -> void:
 	game = Game.new()
 	game.add_area(TestWorker.new())
+	for id: String in AreaList.ids():
+		game.add_area(AreaList.make_rules(id))
 	if data.is_empty():
 		game.seen = Time.get_unix_time_from_system()
 		game.unlocks.check()

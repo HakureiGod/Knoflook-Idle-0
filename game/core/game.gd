@@ -25,6 +25,13 @@ func add_area(area: AreaRules) -> void:
 	areas.append(area)
 
 
+func area(id: String) -> AreaRules:
+	for found: AreaRules in areas:
+		if found.id == id:
+			return found
+	return null
+
+
 ## Plays up to this time on the phone. After a long gap it returns what happened while you were away:
 ## {seconds, counted, areas: [{title, items}]}, otherwise {}.
 func play_until(now: float) -> Dictionary:
@@ -52,6 +59,7 @@ func to_data() -> Dictionary:
 		"bag": bag.to_data(),
 		"skills": skills.to_data(),
 		"unlocks": unlocks.to_data(),
+		"new": unlocks.new_to_data(),
 		"areas": parts,
 	}
 
@@ -61,7 +69,7 @@ func from_data(data: Dictionary) -> void:
 	seen = float(data.get("seen", 0.0))
 	bag.from_data(data.get("bag", {}))
 	skills.from_data(data.get("skills", {}))
-	unlocks.from_data(data.get("unlocks", []))
+	unlocks.from_data(data.get("unlocks", []), data.get("new", []))
 	_unknown_areas = data.get("areas", {}).duplicate(true)
 	for area: AreaRules in areas:
 		if _unknown_areas.has(area.id):

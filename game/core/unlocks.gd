@@ -6,6 +6,8 @@ extends RefCounted
 signal opened(id: String)
 
 var _open: Dictionary[String, bool] = {}
+## Opened, but not looked at yet.
+var _new: Dictionary[String, bool] = {}
 var _bag: Bag
 var _skills: Skills
 var _content: Dictionary
@@ -21,6 +23,22 @@ func _init(bag: Bag, skills: Skills, content: Dictionary = Content.file("unlocks
 
 func is_open(id: String) -> bool:
 	return _open.has(id)
+
+
+func knows(id: String) -> bool:
+	return _content.has(id)
+
+
+func is_new(id: String) -> bool:
+	return _new.has(id)
+
+
+func mark_seen(id: String) -> void:
+	_new.erase(id)
+
+
+func new_to_data() -> Array:
+	return _new.keys()
 
 
 ## What something needs, for a list with progress: [{kind, id, have, needs}].
@@ -45,6 +63,7 @@ func check() -> void:
 			if is_open(id) or needs(id).any(func(need: Dictionary) -> bool: return need.have < need.needs):
 				continue
 			_open[id] = true
+			_new[id] = true
 			again = true
 			opened.emit(id)
 
@@ -53,7 +72,10 @@ func to_data() -> Array:
 	return _open.keys()
 
 
-func from_data(data: Array) -> void:
+func from_data(data: Array, new_ones: Array = []) -> void:
 	_open.clear()
+	_new.clear()
+	for id: String in new_ones:
+		_new[id] = true
 	for id: String in data:
 		_open[id] = true

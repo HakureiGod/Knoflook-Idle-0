@@ -46,6 +46,7 @@ func test_short_numbers() -> void:
 	for number: int in expected:
 		check_equal(NumberText.short(number), expected[number], str(number))
 	check_equal(NumberText.time(27_000), "7h 30m", "time")
+	check_equal(NumberText.time(28_801), "8h", "whole hours")
 
 
 func test_bag_takes_all_or_nothing() -> void:

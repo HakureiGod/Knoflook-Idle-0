@@ -227,6 +227,8 @@ The screen is upright and works with one thumb:
 | Middle | The mine or the area you are in, as large as possible |
 | Bottom | Five tabs at most: Mine, Workers, Workshop, Surface, More |
 
+Chosen on 23 December 2026: tabs are a picture with a word, areas are cards in a list on the Surface, and something new gets one red dot and a short note at the top.
+
 Four rules against clutter:
 
 1. A tab, button or number stays hidden until you can use it. A new game starts with only the mine.

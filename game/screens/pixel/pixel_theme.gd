@@ -62,6 +62,8 @@ static func _build(pixel: int) -> Theme:
 		theme.set_stylebox(part, "ProgressBar", bar)
 	for direction: String in ["h_separation", "v_separation"]:
 		theme.set_constant(direction, "GridContainer", 4 * pixel)
+	theme.set_type_variation("TightBox", "VBoxContainer")
+	theme.set_constant("separation", "TightBox", 0)
 	for box: String in ["VBoxContainer", "HBoxContainer"]:
 		theme.set_constant("separation", box, 4 * pixel)
 	return theme

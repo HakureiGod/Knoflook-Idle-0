@@ -3,7 +3,7 @@ extends RefCounted
 ## The base of every area's rules. They run without a screen, so the same rules play live, catch up the
 ## time you were away, and run in the tests.
 
-## The area's part of the save file, and its name on the screen. Set both in _init().
+## The area's folder and part of the save file, and its name on the screen. AreaList fills them in.
 var id := ""
 var title := ""
 
@@ -13,6 +13,16 @@ var earned: Dictionary[String, int] = {}
 var bag: Bag
 var skills: Skills
 var unlocks: Unlocks
+
+
+## An area without an unlock of its own is always open. A closed area stands still.
+func is_open() -> bool:
+	return not unlocks.knows(id) or unlocks.is_open(id)
+
+
+## One short line for the area's card, such as "Workers: 3 busy".
+func status() -> String:
+	return ""
 
 
 ## Starts new work with what is there now. Take what a job costs here and never in run(), or an area

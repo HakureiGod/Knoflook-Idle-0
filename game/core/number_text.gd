@@ -25,11 +25,13 @@ static func short(number: int) -> String:
 	return text + ENDINGS[step]
 
 
-## A length of time: 45s, 12m, 7h 30m.
+## A length of time: 45s, 12m, 7h 30m, 8h.
 static func time(seconds: float) -> String:
 	var whole := int(seconds)
 	if whole < 60:
 		return "%ds" % whole
 	if whole < 3600:
 		return "%dm" % (whole / 60)
+	if whole % 3600 < 60:
+		return "%dh" % (whole / 3600)
 	return "%dh %dm" % [whole / 3600, whole % 3600 / 60]

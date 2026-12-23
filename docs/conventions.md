@@ -21,6 +21,20 @@ The code style comes from Knoflook Nights. The game plan is in `docs/plan.md`.
   private members `_like_this`, signals in the past tense.
 - Split a file before it passes 400 lines.
 
+## Adding an area
+
+A folder in `areas/` and its name on a line in `areas/areas.json`. No other file changes. The folder holds:
+
+| File | What it does |
+| --- | --- |
+| `content.json` | `title`, `picture`, its own numbers, and its `items` and `unlocks` (an unlock with the area's own name opens it) |
+| `rules.gd` | Extends `AreaRules` |
+| `view.gd` | Extends `AreaView`: draws what the rules say, and passes taps on |
+| `window.gd` | Extends `GameWindow`: opened with Info |
+| `tests/` | `test_*.gd`, run with all the others |
+
+The card on the Surface, the red dot, saving and time away then work by themselves.
+
 ## Rules of an area
 
 Extend `AreaRules` (`core/area_rules.gd`). Start work and pay for it in `begin()`, let time pass in `run()`, and
