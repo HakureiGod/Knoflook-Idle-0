@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 HEAD = """<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2b1d14">
+<meta name="theme-color" content="#1c293d">
 <script>
 fetch("build.json?" + Date.now(), {cache: "no-store"}).then((r) => r.json()).then((newest) => {
 	const key = "reloaded_for_" + newest.build;
@@ -31,8 +31,8 @@ MANIFEST = {
     "scope": "./",
     "display": "fullscreen",
     "orientation": "portrait",
-    "background_color": "#2b1d14",
-    "theme_color": "#2b1d14",
+    "background_color": "#1c293d",
+    "theme_color": "#1c293d",
     "icons": [{"src": "home_icon.png", "sizes": "192x192", "type": "image/png"}],
 }
 
