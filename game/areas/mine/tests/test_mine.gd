@@ -54,9 +54,34 @@ func test_you_can_climb_back_and_drop_again() -> void:
 	_shaft(mine, 5)
 	check(mine.path(mine.digger, Vector2i(2, 0)).size() == 4, "the way up")
 	_break(mine, Vector2i(3, 2))
-	check_equal(mine.digger, Vector2i(2, 2), "hanging beside it")
+	check_equal(mine.digger, Vector2i(2, 4), "back on the ground after the hit")
+	mine.move_to(Vector2i(2, 2))
 	mine.run(5.0)
-	check_equal(mine.digger, Vector2i(2, 4), "back on the ground")
+	check_equal(mine.digger, Vector2i(2, 4), "also when you don't hit")
+
+
+func test_you_move_like_a_person() -> void:
+	var mine := _mine()
+	_shaft(mine, 5)
+	var bottom := mine.digger
+	var kinds := func(to: Vector2i) -> Array:
+		return MineMoves.plan(mine.digger, mine.path(mine.digger, to), mine.has_floor).map(
+			func(move: Dictionary) -> int: return move.kind)
+	check_equal(kinds.call(Vector2i(3, -1)), [MineMoves.Kind.LEAP], "out of the shaft in one leap")
+	check_equal(kinds.call(Vector2i(2, 1)), [MineMoves.Kind.REACH], "a jump to hit a high block")
+	check_equal(kinds.call(Vector2i(5, -1)), [MineMoves.Kind.LEAP, MineMoves.Kind.HOP, MineMoves.Kind.HOP], "then hops")
+	mine.digger = Vector2i(1, -1)
+	check_equal(kinds.call(bottom), [MineMoves.Kind.HOP, MineMoves.Kind.FALL], "over the edge and down")
+	check_equal(kinds.call(Vector2i(3, -1)), [MineMoves.Kind.HOP], "one hop over the shaft")
+	# Two columns gone: walk along the ground first, then leap.
+	for row: int in 5:
+		mine.ground.take_hits(Vector2i(3, row), 99)
+	mine.digger = bottom
+	check_equal(kinds.call(Vector2i(4, -1)), [MineMoves.Kind.HOP, MineMoves.Kind.LEAP], "over the ground first")
+	for kind: int in MineMoves.Kind.values():
+		for ends: Array in [[0.0, Vector2(80, 160)], [1.0, Vector2(112, 0)]]:
+			var at := MineMoves.feet(kind, Vector2(80, 160), Vector2(112, 0), ends[0])
+			check(at.distance_to(ends[1]) < 0.1, "move %d starts and ends in the right place" % kind)
 
 
 func test_dirt_without_support_falls() -> void:

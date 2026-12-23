@@ -18,6 +18,8 @@ const START := Vector2i(2, -1)
 ## When you tap beside a block you can dig, the nearest one this close counts, in blocks.
 const HELPS_WITHIN := 2.3
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
+## Going sideways through the air is this much worse than over the ground, so you walk first and leap last.
+const AIR := 4
 const NOWHERE := Vector2i(-1, -100)
 
 ## Where you are: always an open cell.
@@ -124,16 +126,26 @@ func has_floor(cell: Vector2i) -> bool:
 ## The way through open cells, without the start. Empty when you are already there.
 func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 	var came_from: Dictionary[Vector2i, Vector2i] = {from: from}
-	var queue: Array[Vector2i] = [from]
-	var next := 0
-	while next < queue.size() and not came_from.has(to):
-		var cell := queue[next]
-		next += 1
+	var costs: Dictionary[Vector2i, int] = {from: 0}
+	var waiting: Array[Vector2i] = [from]
+	while not waiting.is_empty():
+		var cell := waiting[0]
+		for other: Vector2i in waiting:
+			if costs[other] < costs[cell]:
+				cell = other
+		waiting.erase(cell)
+		if cell == to:
+			break
 		for side: Vector2i in SIDES:
 			var other := cell + side
-			if other.y >= ground.top() - 2 and is_open_cell(other) and not came_from.has(other):
+			if other.y < ground.top() - 2 or not is_open_cell(other):
+				continue
+			var cost := costs[cell] + (AIR if side.x != 0 and not has_floor(other) else 1)
+			if cost < costs.get(other, 1_000_000):
+				costs[other] = cost
 				came_from[other] = cell
-				queue.append(other)
+				if other not in waiting:
+					waiting.append(other)
 	var way: Array[Vector2i] = []
 	if came_from.has(to):
 		var cell := to
@@ -155,9 +167,12 @@ func dig(block: Vector2i) -> Dictionary:
 	var experience := 0
 	if broke:
 		experience = _break_open(tough)
-		if block == digger + Vector2i.DOWN:
-			_fall()
+	# You drop when there is nothing under you: a high block is hit in the middle of a jump.
+	var stood := digger
+	_fall()
+	if broke or digger != stood:
 		_find_loose()
+	if broke:
 		_check_cleared()
 	return {"damage": damage, "broke": broke, "experience": experience}
 
@@ -199,7 +214,7 @@ func seconds_to_next() -> float:
 	return maxf(0.0, next)
 
 
-## After hanging on a wall for a moment without digging, you drop to the ground.
+## In the air without digging, you drop to the ground after a moment.
 func run(seconds: float) -> void:
 	_rests_for += seconds
 	if _rests_for > hold_seconds() * 1.5:

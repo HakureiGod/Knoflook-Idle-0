@@ -5,6 +5,8 @@ extends AreaView
 const BLOCK := PixelSize.BLOCK
 ## A finger that stays this long without moving starts digging, in seconds. Shorter is a tap.
 const HOLD_FROM := 0.18
+## While holding, you jump for a high block this long before the next hit, so it stays steady.
+const JUMP_EARLY := 0.16
 ## Where you are on the screen, as a share of its height.
 const EYES := 0.42
 const FOLLOWS := 7.0  # higher follows faster
@@ -24,6 +26,9 @@ var _front := Node2D.new()
 var _finger := Finger.UP
 var _finger_at := Vector2.ZERO
 var _finger_for := 0.0
+## While holding, you stay on this block until it is gone, also when the view moves.
+var _held_block := MineRules.NOWHERE
+var _held_at := Vector2.ZERO
 ## The next hit to do: {block, wait}. {} for none.
 var _next: Dictionary = {}
 var _rest := 0.0  # until you can hit again
@@ -65,6 +70,7 @@ func _gui_input(event: InputEvent) -> void:
 		_finger_at = button.position
 		if button.pressed:
 			_finger = Finger.WAITING
+			_held_block = MineRules.NOWHERE
 			_finger_for = 0.0
 			_pressed_at = button.position
 		else:
@@ -83,7 +89,7 @@ func _process(delta: float) -> void:
 	_finger_for += delta
 	if _finger == Finger.WAITING and _finger_for >= HOLD_FROM:
 		_finger = Finger.HOLDING
-	if _finger == Finger.HOLDING and _next.is_empty() and _rest <= 0.0:
+	if _finger == Finger.HOLDING and _next.is_empty() and _rest <= JUMP_EARLY:
 		_want(rules.hold_seconds())
 	_dig_when_ready()
 	_digger.pass_time(delta)
@@ -98,7 +104,12 @@ func _process(delta: float) -> void:
 
 ## Remembers one hit on the block under your finger, and walks there.
 func _want(wait: float) -> void:
-	var block: Vector2i = rules.meant_by(_cell_at(_finger_at))
+	var block := _held_block
+	var is_same := _finger == Finger.HOLDING and _finger_at.distance_to(_held_at) < TAP_ROOM * pixel
+	if not is_same or not rules.can_dig(block):
+		block = rules.meant_by(_cell_at(_finger_at))
+		_held_at = _finger_at
+	_held_block = block
 	if block == MineRules.NOWHERE:
 		return
 	_next = {"block": block, "wait": wait}
@@ -106,7 +117,7 @@ func _want(wait: float) -> void:
 
 
 func _dig_when_ready() -> void:
-	if _next.is_empty() or _rest > 0.0 or not _digger.is_there():
+	if _next.is_empty() or not _digger.is_there():
 		return
 	var block: Vector2i = _next.block
 	if _falls.is_falling(block.x):
@@ -118,6 +129,8 @@ func _dig_when_ready() -> void:
 	if stand != rules.digger:
 		_digger.go_to(rules.digger, stand)
 		rules.move_to(stand)
+		return
+	if _rest > 0.0:
 		return
 	_rest = _next.wait
 	_next = {}
@@ -195,7 +208,7 @@ func _move_camera(delta: float) -> void:
 
 
 func _camera_goal() -> float:
-	return _digger.middle().y - size.y / pixel * EYES
+	return _digger.ground_height() - MineDigger.MIDDLE_UP - size.y / pixel * EYES
 
 
 ## The art pixel of the mine at the top left of the picture.
