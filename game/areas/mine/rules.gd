@@ -1,9 +1,14 @@
 class_name MineRules
 extends AreaRules
-## The mine: a shaft of 6 blocks wide without an end. You can dig every block that touches a dug-out place.
-## Cells are (column, row). Row 0 is the first line of dirt; everything above it is open.
+## The mine: a shaft of 6 blocks wide without an end. You can dig every block that touches a dug-out place,
+## and dirt with nothing under it falls down.
 
-const COLUMNS := 6
+## This column lost its support and will fall in a moment, from this row up.
+signal loosened(column: int, bottom: int)
+## {column, by, rows: the new rows from the lowest up, burst: the cell of a block that broke on your head}
+signal fell(fall: Dictionary)
+
+const COLUMNS := MineGround.COLUMNS
 const SKILL := "mining"
 const START := Vector2i(2, -1)
 ## When you tap beside a block you can dig, the nearest one this close counts, in blocks.
@@ -13,50 +18,62 @@ const NOWHERE := Vector2i(-1, -100)
 
 ## Where you are: always an open cell.
 var digger := START
-## The deepest row you dug into. -1 is nothing yet.
-var deepest := -1
 var broken := 0
+var ground: MineGround
 
 var _content: Dictionary = AreaList.content("mine")
-## For each row that was touched: how many hits each block still takes. 0 is dug out.
-var _rows: Dictionary[int, PackedInt32Array] = {}
 var _rests_for := 0.0
+## Seconds until each loose column falls.
+var _loose: Dictionary[int, float] = {}
+
+
+func _init() -> void:
+	ground = MineGround.new(int(_content.hits), int(_content.tougher_every))
 
 
 func is_open_cell(cell: Vector2i) -> bool:
-	if cell.x < 0 or cell.x >= COLUMNS:
-		return false
-	return cell.y < 0 or (_rows.has(cell.y) and _rows[cell.y][cell.x] == 0)
-
-
-## Hits a whole block takes. Deeper dirt is tougher.
-func toughness(row: int) -> int:
-	return int(_content.hits) + maxi(0, row) / int(_content.tougher_every)
-
-
-func hits_left(cell: Vector2i) -> int:
-	if cell.y < 0 or cell.x < 0 or cell.x >= COLUMNS:
-		return 0
-	return _rows[cell.y][cell.x] if _rows.has(cell.y) else toughness(cell.y)
+	return ground.is_open(cell)
 
 
 ## How far a block is dug: 0 for whole, 1 to 3 for part of it, 4 for gone.
 func stage(cell: Vector2i) -> int:
-	var left := hits_left(cell)
+	var left := ground.hits_left(cell)
 	if left == 0:
 		return 4
-	var whole := toughness(cell.y)
+	var whole := ground.toughness(ground.origin(cell).y)
 	return ceili(3.0 * (whole - left) / whole)
 
 
+## A block with another one on it shows cracks. Without one, its top gets lower.
+func is_covered(cell: Vector2i) -> bool:
+	return ground.is_solid(cell + Vector2i.UP)
+
+
 func can_dig(cell: Vector2i) -> bool:
-	if cell.x < 0 or cell.x >= COLUMNS or cell.y < 0 or is_open_cell(cell):
+	if not ground.is_solid(cell):
 		return false
 	return SIDES.any(func(side: Vector2i) -> bool: return is_open_cell(cell + side))
 
 
 ## The block you mean when you touch this cell: itself, the ground under an open place, or the nearest one.
+## When fallen dirt is in the way, you dig towards it from where you are.
 func meant_by(cell: Vector2i) -> Vector2i:
+	var block := _nearest_block(cell)
+	if block == NOWHERE:
+		return NOWHERE
+	var stand := stand_for(block)
+	if stand == digger or not path(digger, stand).is_empty():
+		return block
+	var best := NOWHERE
+	for side: Vector2i in SIDES:
+		var beside := digger + side
+		if can_dig(beside) and (best == NOWHERE
+				or Vector2(beside).distance_to(Vector2(cell)) < Vector2(best).distance_to(Vector2(cell))):
+			best = beside
+	return best
+
+
+func _nearest_block(cell: Vector2i) -> Vector2i:
 	if can_dig(cell):
 		return cell
 	if is_open_cell(cell):
@@ -122,25 +139,26 @@ func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 func dig(block: Vector2i) -> Dictionary:
 	if not can_dig(block):
 		return {}
-	digger = stand_for(block)
-	_rests_for = 0.0
-	if not _rows.has(block.y):
-		var row := PackedInt32Array()
-		row.resize(COLUMNS)
-		row.fill(toughness(block.y))
-		_rows[block.y] = row
-	var damage := mini(power(), hits_left(block))
-	_rows[block.y][block.x] -= damage
+	move_to(stand_for(block))
+	var tough := ground.toughness(ground.origin(block).y)
+	var damage := mini(power(), ground.hits_left(block))
+	ground.take_hits(block, damage)
 	var broke := is_open_cell(block)
 	var experience := 0
 	if broke:
-		broken += 1
-		deepest = maxi(deepest, block.y)
-		experience = int(_content.experience) + toughness(block.y) - int(_content.hits)
-		skills.add(SKILL, experience)
+		experience = _break_open(tough)
 		if block == digger + Vector2i.DOWN:
 			_fall()
+		_find_loose()
 	return {"damage": damage, "broke": broke, "experience": experience}
+
+
+## Goes to an open cell. What you held up there can come down.
+func move_to(cell: Vector2i) -> void:
+	_rests_for = 0.0
+	if cell != digger:
+		digger = cell
+		_find_loose()
 
 
 ## Damage of one hit. The pickaxe will decide this in step 3.
@@ -165,54 +183,116 @@ func status() -> String:
 	return "%d m" % depth()
 
 
+func seconds_to_next() -> float:
+	var next := INF
+	for column: int in _loose:
+		next = minf(next, _loose[column])
+	return maxf(0.0, next)
+
+
 ## After hanging on a wall for a moment without digging, you drop to the ground.
 func run(seconds: float) -> void:
 	_rests_for += seconds
 	if _rests_for > hold_seconds() * 1.5:
 		_fall()
+	for column: int in _loose.keys():
+		_loose[column] -= seconds
+		if _loose[column] <= Clock.SAME_MOMENT:
+			_loose.erase(column)
+			_drop_column(column)
+
+
+## The lowest block of this column with nothing under it, or MineGround.NONE. Your head holds up what is
+## right above it, but only when you can't hop aside.
+func hanging(column: int) -> int:
+	var can_hop := is_open_cell(digger + Vector2i.LEFT) or is_open_cell(digger + Vector2i.RIGHT)
+	return ground.hanging(column, NOWHERE if can_hop else digger)
+
+
+func is_loose(column: int) -> bool:
+	return _loose.has(column)
 
 
 func to_data() -> Dictionary:
-	var rows: Dictionary = {}
-	for row: int in _rows:
-		rows[str(row)] = Array(_rows[row])
-	return {"digger": [digger.x, digger.y], "deepest": deepest, "broken": broken, "rows": rows}
+	return {"digger": [digger.x, digger.y], "deepest": ground.deepest, "broken": broken, "rows": ground.to_data()}
 
 
 func from_data(data: Dictionary) -> void:
-	_rows.clear()
-	var rows: Dictionary = data.get("rows", {})
-	for row: String in rows:
-		var hits := PackedInt32Array()
-		for column: int in COLUMNS:
-			# An update can make blocks softer.
-			hits.append(clampi(int(rows[row][column]), 0, toughness(int(row))))
-		_rows[int(row)] = hits
-	deepest = int(data.get("deepest", -1))
+	ground.from_data(data.get("rows", {}))
+	ground.deepest = int(data.get("deepest", -1))
 	broken = int(data.get("broken", 0))
 	var at: Array = data.get("digger", [START.x, START.y])
 	digger = Vector2i(int(at[0]), int(at[1]))
 	if not is_open_cell(digger):
 		digger = START
 	_fall()
+	_find_loose()
 
 
 ## For the test menu: digs a narrow shaft down at once.
 func jump_down(rows: int) -> void:
-	var column := digger.x
 	for step: int in rows:
-		var row := PackedInt32Array()
-		row.resize(COLUMNS)
-		row.fill(toughness(deepest + 1))
-		if _rows.has(digger.y + 1):
-			row = _rows[digger.y + 1]
-		row[column] = 0
-		_rows[digger.y + 1] = row
-		digger.y += 1
-		deepest = maxi(deepest, digger.y)
+		ground.take_hits(digger + Vector2i.DOWN, 1_000_000)
+		digger += Vector2i.DOWN
 	_fall()
+	_find_loose()
 
 
+## Counts a broken block and returns the experience for it.
+func _break_open(tough: int) -> int:
+	broken += 1
+	var experience := int(_content.experience) + tough - int(_content.hits)
+	skills.add(SKILL, experience)
+	return experience
+
+
+## Every column with dirt over an open place starts to tremble.
+func _find_loose() -> void:
+	for column: int in COLUMNS:
+		var bottom := hanging(column)
+		if bottom == MineGround.NONE:
+			_loose.erase(column)
+		elif not _loose.has(column):
+			_loose[column] = float(_content.tremble_seconds)
+			loosened.emit(column, bottom)
+
+
+func _drop_column(column: int) -> void:
+	var bottom := hanging(column)
+	if bottom == MineGround.NONE:
+		return
+	var by := 0
+	while is_open_cell(Vector2i(column, bottom + by + 1)):
+		by += 1
+	var burst := NOWHERE
+	if digger.x == column and digger.y > bottom and digger.y <= bottom + by and not _hop_aside():
+		# Nowhere to go: the lowest one breaks on your head, and you hold up the rest.
+		burst = Vector2i(column, bottom)
+		var tough := ground.toughness(ground.origin(burst).y)
+		ground.take_hits(burst, 1_000_000)
+		_break_open(tough)
+		by = digger.y - bottom
+		bottom -= 1
+	var rows := ground.drop(column, bottom, by)
+	fell.emit({"column": column, "by": by, "rows": rows, "burst": burst})
+	_fall()
+	_find_loose()
+
+
+## Jumps to an open place beside you, best with ground under it.
+func _hop_aside() -> bool:
+	var best := NOWHERE
+	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
+		var place := digger + side
+		if is_open_cell(place) and (best == NOWHERE or has_floor(place)):
+			best = place
+	if best == NOWHERE:
+		return false
+	digger = best
+	return true
+
+
+## Drops you to the ground.
 func _fall() -> void:
 	while not has_floor(digger):
 		digger += Vector2i.DOWN

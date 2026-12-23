@@ -6,6 +6,7 @@ const BLOCK := PixelSize.BLOCK
 ## Seconds for one cell, and at most for a whole way, so digging never has to wait long.
 const HOP := 0.07
 const LONGEST_WAY := 0.3
+const GET_AWAY := 0.12
 const HOP_HEIGHT := 5.0
 const FALL_SPEED := 460.0  # art pixels per second
 const SWING := 0.16
@@ -47,6 +48,16 @@ func go_to(from: Vector2i, to: Vector2i) -> void:
 	for cell: Vector2i in cells:
 		_way.append(_ground(cell))
 	_step_seconds = minf(HOP, LONGEST_WAY / cells.size())
+	_step = 0.0
+	_from = feet
+
+
+## When dirt comes down in the column you are in, you jump straight to where the rules say you are.
+func get_away(column: int) -> void:
+	if floori(feet.x / BLOCK) != column and _rules.digger.x != column:
+		return
+	_way = [_ground(_rules.digger)]
+	_step_seconds = GET_AWAY
 	_step = 0.0
 	_from = feet
 

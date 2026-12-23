@@ -11,6 +11,7 @@ const FOLLOWS := 7.0  # higher follows faster
 const LOOK_ABOVE := 6  # rows
 const LOOK_BELOW := 4
 const SHAKE := 0.12
+const SHAKE_BREAK := 1.5  # art pixels
 const VIBRATE := 12  # milliseconds
 
 enum Finger { UP, WAITING, HOLDING, LOOKING }
@@ -30,6 +31,8 @@ var _camera := 0.0
 var _looked_away := 0.0
 var _glide := FingerDrag.new()
 var _shake := 0.0
+var _shake_size := 0.0
+var _falls: MineFalls
 
 
 func set_rules(area_rules: AreaRules) -> void:
@@ -37,6 +40,9 @@ func set_rules(area_rules: AreaRules) -> void:
 	_wall = MineWall.new(rules)
 	_digger = MineDigger.new(rules)
 	_bits = MineBits.new(rules)
+	_falls = MineFalls.new(rules, _wall, _bits)
+	_falls.landed.connect(_on_landed)
+	rules.fell.connect(_on_fell)
 	view.add_world(_wall)
 	view.add_world(_front)
 	_front.draw.connect(func() -> void:
@@ -79,6 +85,7 @@ func _process(delta: float) -> void:
 	_dig_when_ready()
 	_digger.pass_time(delta)
 	_bits.pass_time(delta)
+	_falls.pass_time(delta)
 	_move_camera(delta)
 	_shake = maxf(0.0, _shake - delta)
 	_wall.look_from(_corner())
@@ -99,13 +106,15 @@ func _dig_when_ready() -> void:
 	if _next.is_empty() or _rest > 0.0 or not _digger.is_there():
 		return
 	var block: Vector2i = _next.block
+	if _falls.is_falling(block.x):
+		return
 	if not rules.can_dig(block):
 		_next = {}
 		return
 	var stand: Vector2i = rules.stand_for(block)
 	if stand != rules.digger:
 		_digger.go_to(rules.digger, stand)
-		rules.digger = stand
+		rules.move_to(stand)
 		return
 	_rest = _next.wait
 	_next = {}
@@ -116,8 +125,30 @@ func _dig_when_ready() -> void:
 	_wall.redraw()
 	Sounds.play("break" if result.broke else "hit")
 	if result.broke:
-		_shake = SHAKE
+		_shake_by(SHAKE_BREAK, SHAKE)
 		Input.vibrate_handheld(VIBRATE)
+
+
+func _on_fell(fall: Dictionary) -> void:
+	if fall.burst != MineRules.NOWHERE:
+		_bits.hit(rules.digger + Vector2i.UP, Art.picture("blocks_under_1"), Vector2i.UP,
+			{"broke": true, "damage": 1})
+		Sounds.play("break")
+	_digger.get_away(fall.column)
+
+
+## The more blocks came down, the harder it hits.
+func _on_landed(count: int, is_first: bool) -> void:
+	var strength := clampf(count / 8.0, 0.0, 1.0)
+	Sounds.play("thud", lerpf(0.55, 1.0, strength) if is_first else 0.4)
+	_shake_by(lerpf(2.0, 5.0, strength) if is_first else 1.5, lerpf(0.15, 0.4, strength) if is_first else 0.1)
+	if is_first:
+		Input.vibrate_handheld(roundi(lerpf(35.0, 150.0, strength)))
+
+
+func _shake_by(pixels: float, seconds: float) -> void:
+	_shake_size = maxf(pixels, _shake_size if _shake > 0.0 else 0.0)
+	_shake = maxf(seconds, _shake)
 
 
 ## Follows you down, unless you are looking around.
@@ -129,7 +160,7 @@ func _move_camera(delta: float) -> void:
 		_glide.stop()
 	var goal := _camera_goal()
 	var highest := -LOOK_ABOVE * BLOCK - goal
-	var lowest: float = maxf(0.0, (rules.deepest + LOOK_BELOW) * BLOCK - size.y / pixel * 0.7 - goal)
+	var lowest: float = maxf(0.0, (rules.ground.deepest + LOOK_BELOW) * BLOCK - size.y / pixel * 0.7 - goal)
 	_looked_away = clampf(_looked_away, minf(0.0, highest), lowest)
 	goal += _looked_away
 	if _finger == Finger.LOOKING:
@@ -146,7 +177,8 @@ func _camera_goal() -> float:
 func _corner() -> Vector2i:
 	var shaken := Vector2i.ZERO
 	if _shake > 0.0:
-		shaken = Vector2i(randi_range(-1, 1), randi_range(-2, 2))
+		var most := ceili(_shake_size * minf(1.0, _shake / 0.12))
+		shaken = Vector2i(randi_range(-most, most) / 2, randi_range(-most, most))
 	return Vector2i(-(view.world_size().x - PixelSize.MINE_WIDTH) / 2, floori(_camera)) + shaken
 
 

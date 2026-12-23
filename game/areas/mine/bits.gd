@@ -51,6 +51,22 @@ func hit(cell: Vector2i, picture: Texture2D, from: Vector2i, result: Dictionary)
 		_pieces = _pieces.slice(-MOST)
 
 
+## A few crumbs and some dust from under a loose block.
+func trickle(cell: Vector2i, picture: Texture2D) -> void:
+	var under := Vector2(cell.x + randf_range(0.15, 0.85), cell.y + 1) * BLOCK + Vector2(0.0, 2.0)
+	_pieces.append({"at": under, "size": randi_range(1, 3), "age": 0.4, "picture": picture,
+		"part": Vector2(randi_range(2, 24), randi_range(8, 24)), "speed": Vector2(randf_range(-10, 10), 20.0)})
+
+
+## Dust to both sides where a block lands. strength: 0 to 1.
+func landing(cell: Vector2i, strength: float) -> void:
+	var ground := Vector2(cell.x + 0.5, cell.y + 1) * BLOCK
+	for number: int in roundi(lerpf(2.0, 5.0, strength)):
+		for side: float in [-1.0, 1.0]:
+			_dust.append({"at": ground + Vector2(side * 13.0, -2.0 - number),
+				"away": Vector2(side * randf_range(8, 30), randf_range(-14, -1)), "age": randf_range(0.0, 0.08)})
+
+
 func pass_time(delta: float) -> void:
 	for piece: Dictionary in _pieces:
 		piece.age += delta
@@ -97,4 +113,4 @@ func _is_free(at: Vector2) -> bool:
 	var cell := Vector2i((at / BLOCK).floor())
 	if cell.x < 0 or cell.x >= MineRules.COLUMNS:
 		return false
-	return _rules.stage(cell) > 0
+	return cell.y < 0 or (_rules.stage(cell) > 0 and not (_rules.ground.is_solid(cell) and _rules.is_covered(cell)))

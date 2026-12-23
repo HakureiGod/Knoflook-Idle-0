@@ -89,3 +89,8 @@ In the game: **Your art** on the start screen.
 | Stone keep | Nothing |
 | Core drill | Nothing |
 | The Core: blocks and boss | Nothing |
+
+## Cracks (Milestone 1)
+
+Blocks that hold up other blocks show cracks instead of a lower top. I made these in code
+(`game/areas/mine/cracks.gd`). Wanted: 3 see-through pictures of 32 x 32, each with more cracks.

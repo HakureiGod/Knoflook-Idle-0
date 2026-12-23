@@ -73,6 +73,9 @@ How digging works, chosen on 23 December 2026:
 - **Hold or tap:** holding digs at a steady pace, tapping is up to twice as fast.
 - **Hits:** the first dirt takes 3 hits, and deeper dirt gets tougher.
 - **Breaking** throws pieces of the block and dust, with a small shake, a tick of vibration and a sound.
+- **Falling dirt:** dirt with nothing under it falls, the whole column up to the first open place. It
+  trembles first, comes down block by block and lands with a thud. Each block lands with one hit done.
+  You hop aside; with nowhere to go, the lowest block bursts on your head without harm.
 - **Looking back:** drag to look up your shaft; the view returns when you dig.
 
 ### Gates

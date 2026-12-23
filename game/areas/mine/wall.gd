@@ -20,6 +20,8 @@ var _rules: MineRules
 var _view := Vector2i.ZERO
 ## The art pixel of the mine at the top left of the picture.
 var _corner := Vector2i.ZERO
+## How far each block is from its place while it trembles or falls: {offset, squash}, in art pixels.
+var _moving: Dictionary[Vector2i, Dictionary] = {}
 
 var _back := Node2D.new()
 ## The blocks are first drawn together in a picture of their own, so the light knows where they end.
@@ -68,6 +70,13 @@ func light(middles: PackedVector2Array) -> void:
 		material.set_shader_parameter("scroll", Vector2(_corner))
 
 
+## Shows these blocks away from their place. Call it again with {} when they are still.
+func move_blocks(moving: Dictionary[Vector2i, Dictionary]) -> void:
+	if not moving.is_empty() or not _moving.is_empty():
+		_moving = moving
+		redraw()
+
+
 func redraw() -> void:
 	_blocks_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_back.queue_redraw()
@@ -77,8 +86,8 @@ func redraw() -> void:
 ## The picture of one block, or "" where nothing is left of it.
 func picture_at(cell: Vector2i) -> String:
 	var stage := _rules.stage(cell)
-	if stage == 0:
-		return "%s_%d" % [_whole_picture(cell), kind(cell)]
+	if stage < GONE and (stage == 0 or _rules.is_covered(cell)):
+		return "%s_%d" % [_whole_picture(cell), kind(_rules.ground.origin(cell))]
 	var left := _is_whole(cell + Vector2i.LEFT)
 	var right := _is_whole(cell + Vector2i.RIGHT)
 	if left and right:
@@ -86,6 +95,12 @@ func picture_at(cell: Vector2i) -> String:
 	if left or right:
 		return "dig_%s_%d" % ["left" if left else "right", stage]
 	return "" if stage == GONE else "dig_none_%d" % stage
+
+
+## How cracked a block looks that still holds up others. 0 for none.
+func cracks_at(cell: Vector2i) -> int:
+	var stage := _rules.stage(cell)
+	return stage if stage < GONE and _rules.is_covered(cell) else 0
 
 
 ## Always the same one of three pictures for the same cell.
@@ -98,7 +113,7 @@ func _whole_picture(cell: Vector2i) -> String:
 		return "blocks_top"
 	var picture := "blocks_under"
 	for from: int in DARKER_FROM:
-		if cell.y - _rules.deepest >= from:
+		if cell.y - _rules.ground.deepest >= from:
 			picture = DARKER_FROM[from]
 	return picture
 
@@ -107,7 +122,7 @@ func _whole_picture(cell: Vector2i) -> String:
 func _is_whole(cell: Vector2i) -> bool:
 	if cell.x < 0 or cell.x >= COLUMNS:
 		return true
-	return cell.y >= 0 and _rules.stage(cell) == 0
+	return cell.y >= 0 and (_rules.stage(cell) == 0 or (_rules.stage(cell) < GONE and _rules.is_covered(cell)))
 
 
 func _material(shader: Shader) -> ShaderMaterial:
@@ -124,7 +139,7 @@ func _draw_back() -> void:
 	for row: int in _rows_in_view():
 		for column: int in COLUMNS:
 			var cell := Vector2i(column, row)
-			if _rules.stage(cell) > 0 or _rules.is_open_cell(cell + Vector2i.UP):
+			if _rules.stage(cell) > 0 or _moving.has(cell) or _rules.is_open_cell(cell + Vector2i.UP):
 				_back.draw_texture(Art.picture("background_%d" % kind(cell + Vector2i(9, 0))),
 					cell * BLOCK - _corner, BACKGROUND_SHADE)
 
@@ -132,12 +147,26 @@ func _draw_back() -> void:
 func _draw_blocks() -> void:
 	for row: int in _rows_in_view():
 		for column: int in COLUMNS:
-			var picture := picture_at(Vector2i(column, row))
-			if not picture.is_empty():
-				_blocks.draw_texture(Art.picture(picture), Vector2i(column, row) * BLOCK - _corner)
+			_draw_block(Vector2i(column, row))
 		for column: int in [-1, COLUMNS]:
 			var side := Vector2i(column, row)
 			_blocks.draw_texture(
 				Art.picture("blocks_deepest_%d" % kind(side)), side * BLOCK - _corner, SIDE_SHADE)
 	for edge: int in [-1, COLUMNS * BLOCK]:
 		_blocks.draw_rect(Rect2(edge - _corner.x, 0, 1, _view.y), SIDE_EDGE)
+
+
+func _draw_block(cell: Vector2i) -> void:
+	var picture := picture_at(cell)
+	if picture.is_empty():
+		return
+	var at := Vector2(cell * BLOCK - _corner)
+	var size := Vector2(BLOCK, BLOCK)
+	if _moving.has(cell):
+		at += _moving[cell].offset
+		at.y += _moving[cell].squash
+		size.y -= _moving[cell].squash
+	_blocks.draw_texture_rect(Art.picture(picture), Rect2(at, size), false)
+	var stage := cracks_at(cell)
+	if stage > 0:
+		_blocks.draw_texture_rect(MineCracks.picture(stage, kind(_rules.ground.origin(cell))), Rect2(at, size), false)
