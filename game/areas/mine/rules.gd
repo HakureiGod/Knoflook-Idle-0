@@ -89,6 +89,18 @@ func stand_for(block: Vector2i) -> Vector2i:
 	return _ways.stand_for(block, digger, pickaxe.reach())
 
 
+func top_of(column: int) -> Vector2i:
+	return _ways.top_of(column)
+
+
+func place_in_air(cell: Vector2i) -> Vector2i:
+	return _ways.place_in_air(cell, digger)
+
+
+func place_for(way: Vector2i) -> Vector2i:
+	return _ways.place_for(way, digger)
+
+
 func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 	return _ways.path(from, to)
 

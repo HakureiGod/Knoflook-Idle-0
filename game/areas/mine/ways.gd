@@ -35,6 +35,9 @@ func meant_by(cell: Vector2i, digger: Vector2i, reach: int) -> Vector2i:
 	if block == NOWHERE:
 		return NOWHERE
 	var stand := stand_for(block, digger, reach)
+	if cell.y < digger.y and stand != digger and not has_floor(stand) and not _ground.is_under_dirt(digger):
+		# Too high to hit from the ground: you dig down to it from the top.
+		return top_of(cell.x if _ground.is_dirt(cell) else block.x) + Vector2i.DOWN
 	if stand == digger or not path(digger, stand).is_empty():
 		return block
 	if _ground.is_under_dirt(digger):
@@ -74,6 +77,67 @@ func stand_for(block: Vector2i, digger: Vector2i, reach: int) -> Vector2i:
 
 func _worse(place: Vector2i) -> int:
 	return (2 if _ground.is_under_dirt(place) else 0) + (0 if has_floor(place) else 1)
+
+
+## Where you stand on top of a column.
+func top_of(column: int) -> Vector2i:
+	var row := _ground.top()
+	while _ground.is_open(Vector2i(column, row)):
+		row += 1
+	return Vector2i(column, row - 1)
+
+
+## Where a touch on the open air above you brings you: on top of that column, or out of the hole you are
+## in, on that side. NOWHERE when it isn't open air, or not higher than you are.
+func place_in_air(cell: Vector2i, digger: Vector2i) -> Vector2i:
+	if cell.y >= digger.y or not _ground.is_open(cell):
+		return NOWHERE
+	var place := top_of(cell.x)
+	return place if place.y < digger.y else place_for(Vector2i(signi(cell.x - digger.x), -1), digger)
+
+
+## Where a flick brings you, or NOWHERE. Up: the highest column on that side, best the nearest one, and
+## without a side the one with the most dirt left. Down: the deepest place next to you. Sideways: the next
+## column, over a hole if there is one.
+func place_for(way: Vector2i, digger: Vector2i) -> Vector2i:
+	if way.y == 0:
+		return _beside(way.x, digger)
+	var sides: Array[int] = [way.x, -way.x]
+	if way.x == 0:
+		sides = [-1, 1]
+		if _dirt_on(1, digger) > _dirt_on(-1, digger):
+			sides = [1, -1]
+	var best := NOWHERE
+	for side: int in sides:
+		var column := digger.x + side
+		while column >= 0 and column < MineGround.COLUMNS:
+			var place := top_of(column)
+			if way.y < 0 and place.y < digger.y and (best == NOWHERE or place.y < best.y):
+				best = place
+			elif way.y > 0 and place.y > digger.y:
+				if best == NOWHERE or absi(column - digger.x) < absi(best.x - digger.x) or (
+						absi(column - digger.x) == absi(best.x - digger.x) and way.x == 0 and place.y > best.y):
+					best = place
+				break
+			column += side
+		if best != NOWHERE and (way.y < 0 or way.x != 0):
+			break
+	return best
+
+
+func _beside(side: int, digger: Vector2i) -> Vector2i:
+	var column := digger.x + side
+	while column >= 0 and column < MineGround.COLUMNS:
+		if top_of(column).y <= digger.y:
+			return top_of(column)
+		column += side
+	column = digger.x + side
+	return top_of(column) if column >= 0 and column < MineGround.COLUMNS else NOWHERE
+
+
+func _dirt_on(side: int, digger: Vector2i) -> int:
+	return _ground.dirt_left().filter(
+		func(cell: Vector2i) -> bool: return signi(cell.x - digger.x) == side).size()
 
 
 ## The way through open cells, without the start. Empty when you are already there.

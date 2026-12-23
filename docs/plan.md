@@ -70,8 +70,11 @@ How digging works, chosen on 23 December 2026:
 
 - **You are a Worker** with a lantern and a pickaxe. You hop to the block you touch.
 - **Dig freely:** every block that touches a dug-out place can be dug, down or sideways.
-- **Moving:** up is one big jump, down is a real fall, sideways are small hops. A block high in a side is
-  hit in the middle of a jump.
+- **Moving:** touching digs, a quick flick moves. Up: one big leap out of the hole, to the side you flick to,
+  or to the side with the most dirt. Sideways: a hop, over a hole too. Down: into the deepest hole next to you.
+  Touching the open air above you also brings you there. Moves are quick, and a new touch turns you halfway.
+- **High blocks:** what you can't reach from the ground you dig from the top of its column, down to the block
+  you touched. The Long handle still reaches 2 blocks from where you stand.
 - **Hold or tap:** holding digs at a steady pace, tapping is up to twice as fast.
 - **Hits:** the first dirt takes 3 hits, and deeper dirt gets tougher.
 - **Breaking** throws pieces of the block and dust, with a small shake, a tick of vibration and a sound.
@@ -90,7 +93,7 @@ How digging works, chosen on 23 December 2026:
   longer. Each block lands with one hit done. When it falls on you, you pop out on top, ride down on it, and go on in the same direction.
 - **Same spot:** hold your finger at the bottom of a column and it keeps dropping into your pickaxe until it is
   gone. You stand beside it, and only go under loose dirt when there is no other way.
-- **Looking back:** drag to look up your shaft; the view returns when you dig.
+- **Looking back:** drag slowly to look up your shaft; the view returns when you dig.
 
 ### Gates
 

@@ -6,11 +6,11 @@ enum Kind { LEAP, REACH, HOP, FALL }
 
 const BLOCK := PixelSize.BLOCK
 ## Seconds for a leap over a full column of 5 blocks. Lower ones are quicker.
-const LEAP := 0.35
+const LEAP := 0.25
 const LEAP_ROWS := 5.0
-const HOP := 0.09  # seconds per block sideways
+const HOP := 0.07  # seconds per block sideways
 const HOP_HEIGHT := 6.0
-const GRAVITY := 1200.0  # art pixels per second, per second
+const GRAVITY := 1500.0  # art pixels per second, per second
 ## You bend your knees for this share of a leap.
 const CROUCH := 0.16
 ## How far a leap goes over the edge you land on.

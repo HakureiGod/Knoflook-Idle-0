@@ -60,12 +60,26 @@ func _init(rules: MineRules) -> void:
 
 
 ## Goes to this cell, from where the rules say you are.
+## Also halfway another move: then you change your direction in the air.
 func go_to(from: Vector2i, to: Vector2i) -> void:
+	var here := Vector2i(floori(feet.x / BLOCK), ceili(feet.y / BLOCK) - 1)
+	if not _moves.is_empty() and _rules.is_open_cell(here):
+		from = here
 	_start(MineMoves.plan(from, _rules.path(from, to), _rules.has_floor))
 
 
+func is_riding() -> bool:
+	return _rides.is_valid()
+
+
+## A little hop on the spot: there is nowhere to go that way.
+func hop() -> void:
+	if is_there():
+		_start([{"kind": MineMoves.Kind.HOP, "to": _rules.digger, "rows": 0, "seconds": 0.14}])
+
+
 func is_there() -> bool:
-	return not _rides.is_valid() and _moves.is_empty() and _ground(_rules.digger).y - feet.y < FALLS_FROM
+	return not is_riding() and _moves.is_empty() and _ground(_rules.digger).y - feet.y < FALLS_FROM
 
 
 ## The floor is gone: you fall, slowly at first.
