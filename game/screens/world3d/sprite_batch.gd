@@ -4,6 +4,9 @@ extends MultiMeshInstance3D
 
 const SPRITE_SHADER := preload("res://assets/shaders/sprite.gdshader")
 
+## The material, for the looks.
+var look := ShaderMaterial.new()
+
 var _sheet: SpriteSheet
 
 
@@ -13,7 +16,6 @@ func _init(sheet: SpriteSheet, room: int, sway := 0.0, own_size := false) -> voi
 	_sheet = sheet
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
-	var look := ShaderMaterial.new()
 	look.shader = SPRITE_SHADER
 	look.set_shader_parameter("sheet", sheet.texture)
 	look.set_shader_parameter("sway", sway)

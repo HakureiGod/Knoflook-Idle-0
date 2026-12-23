@@ -12,6 +12,9 @@ const FIELD_AROUND := 60.0
 ## At this many squares from the shore the water is at its darkest.
 const DEEPEST := 5.0
 
+## The materials of the land and the water, for the looks.
+var materials: Array[ShaderMaterial] = []
+
 var _map: GroundMap
 var _picture: GroundPicture
 var _tool := SurfaceTool.new()
@@ -88,6 +91,7 @@ func _show(mesh: Mesh, look: ShaderMaterial, height: float) -> void:
 	var shown := MeshInstance3D.new()
 	shown.mesh = mesh
 	shown.material_override = look
+	materials.append(look)
 	shown.position.y = height
 	add_child(shown)
 

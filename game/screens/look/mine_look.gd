@@ -17,6 +17,10 @@ func _fit() -> void:
 	_pull(Vector2.ZERO)
 
 
+func _set_look(settings: Dictionary) -> void:
+	_wall.set_look(settings)
+
+
 func _pull(pixels: Vector2) -> void:
 	_scroll = clampf(_scroll - pixels.y, 0.0, maxf(0.0, _wall.height() - size.y / pixel))
 	_wall.top = floori(_scroll)

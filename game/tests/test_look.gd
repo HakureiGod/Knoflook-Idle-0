@@ -63,3 +63,35 @@ func test_finger_glide_stops() -> void:
 	for step: int in 600:
 		drag.take(0.016)
 	check(drag.take(0.016) == Vector2.ZERO, "and stops")
+
+
+func test_looks_only_change_known_settings() -> void:
+	check(Looks.all().size() == 6, "the old look and five new ones")
+	for look: Dictionary in Looks.all():
+		for part: String in look:
+			if part == "name":
+				continue
+			check(part in ["mine", "back", "forest"], "%s: %s is a place" % [look.name, part])
+			for setting: String in look[part]:
+				check(Looks.PLAIN.has(setting), "%s: %s is a setting" % [look.name, setting])
+
+
+func test_next_look_goes_round() -> void:
+	var before := Looks.chosen
+	Looks.chosen = 0
+	for look: int in Looks.all().size():
+		Looks.next()
+	check(Looks.chosen == 0, "after the last look comes the first")
+	Looks.chosen = before
+
+
+func test_lit_trees_keep_their_shape() -> void:
+	for picture: String in TreeLight.LEAVES:
+		var plain := Art.picture(picture).get_image()
+		var lit := TreeLight.lit(picture).get_image()
+		var changed := 0
+		for y: int in plain.get_height():
+			for x: int in plain.get_width():
+				check((plain.get_pixel(x, y).a > 0.5) == (lit.get_pixel(x, y).a > 0.5), "%s keeps its edge" % picture)
+				changed += int(not plain.get_pixel(x, y).is_equal_approx(lit.get_pixel(x, y)))
+		check(changed > 20, "%s has light on it" % picture)

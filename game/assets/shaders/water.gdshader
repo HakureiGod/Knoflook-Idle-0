@@ -3,6 +3,8 @@ render_mode unshaded, shadows_disabled;
 // Water like the old fishing lake: two gentle swells, darker further from the shore, and glints.
 // Worked out per art pixel, so it stays as chunky as the rest. From Knoflook Nights.
 
+#include "res://assets/shaders/look.gdshaderinc"
+
 uniform sampler2D depth_map : filter_linear, repeat_disable;  // red: distance from the shore
 uniform vec2 map_size;
 
@@ -37,5 +39,5 @@ void fragment() {
 	if (spark < 0.008) {
 		color = GLINT;
 	}
-	ALBEDO = color;
+	ALBEDO = look(color, floor(FRAGCOORD.xy) + scroll);
 }
