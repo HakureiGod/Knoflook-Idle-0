@@ -10,6 +10,8 @@ enum State { UP, WAITING, HOLDING, LOOKING, DONE }
 
 ## A finger that stays this long without moving starts digging, in seconds. Shorter is a tap.
 const HOLD_FROM := 0.18
+## A finger that rolls no more than this is still on its place, in art pixels.
+const ROOM := 9.0
 ## A flick goes this far within this time. A slower finger looks around.
 const FLICK := 13.0  # art pixels
 const FLICK_WITHIN := 0.2  # seconds
@@ -33,8 +35,8 @@ var _down_for := 0.0
 var _moved := false
 
 
-## room: how far a finger may move and still be a tap. pixel: the size of one art pixel.
-func read(event: InputEvent, room: float, pixel: float) -> void:
+## pixel: the size of one art pixel.
+func read(event: InputEvent, pixel: float) -> void:
 	var button := event as InputEventMouseButton
 	if button and button.button_index == MOUSE_BUTTON_LEFT:
 		at = button.position
@@ -57,7 +59,7 @@ func read(event: InputEvent, room: float, pixel: float) -> void:
 	if motion and state != State.UP:
 		at = motion.position
 		var far := at.distance_to(_pressed_at)
-		_moved = _moved or far > room
+		_moved = _moved or far > ROOM * pixel
 		var can_flick := state == State.WAITING or (state == State.HOLDING and _down_for < FLICK_AFTER_HOLD)
 		if can_flick and far > FLICK * pixel:
 			state = State.DONE

@@ -132,6 +132,22 @@ func place_for(way: Vector2i, digger: Vector2i) -> Vector2i:
 	return best
 
 
+## The block to go on with when you don't choose one yourself: under you, or else the nearest column, from
+## the ground. side: where to look first. It can still be falling into its place. NOWHERE when all is gone.
+func next_block(digger: Vector2i, side: int) -> Vector2i:
+	if can_dig(digger + Vector2i.DOWN):
+		return digger + Vector2i.DOWN
+	var first := side if side != 0 else 1
+	for distance: int in MineGround.COLUMNS:
+		for column: int in [digger.x + first * distance, digger.x - first * distance]:
+			if column < 0 or column >= MineGround.COLUMNS or _ground.is_floor(top_of(column).y + 1):
+				continue
+			var lowest := Vector2i(column, _ground.floor_row() - 1)
+			var is_waiting := _ground.is_open(lowest)
+			return lowest if is_waiting or can_dig(lowest) else top_of(column) + Vector2i.DOWN
+	return NOWHERE
+
+
 func _beside(side: int, digger: Vector2i) -> Vector2i:
 	var column := digger.x + side
 	while column >= 0 and column < MineGround.COLUMNS:

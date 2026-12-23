@@ -75,8 +75,9 @@ How digging works, chosen on 23 December 2026:
   Touching the open air above you also brings you there. Moves are quick, and a new touch turns you halfway.
 - **On top you stay on top:** a column that is not higher than you is always dug from its top, wherever you touch
   it. You only go down beside it when you flick down.
-- **High blocks:** what you can't reach from the ground you dig from the top of its column, down to the block
-  you touched. The Long handle still reaches 2 blocks from where you stand.
+- **High blocks:** what you can't reach from the ground you dig from the top of its column down. The Long handle still reaches 2 blocks from where you stand.
+- **It goes on by itself:** hold, or tap fast on one spot, and your Worker clears the whole room, block after block,
+  and goes on in the next one. You only choose where to start and when to change.
 - **Hold or tap:** holding digs at a steady pace, tapping is up to twice as fast.
 - **Hits:** the first dirt takes 3 hits, and deeper dirt gets tougher.
 - **Breaking** throws pieces of the block and dust, with a small shake, a tick of vibration and a sound.

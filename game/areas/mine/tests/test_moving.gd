@@ -98,28 +98,51 @@ func test_on_top_you_stay_on_top() -> void:
 	check_equal(mine.meant_by(Vector2i(2, 1)), Vector2i(2, 3), "the block under you")
 
 
+func test_going_on_clears_the_room() -> void:
+	for start: Vector2i in [Vector2i(2, 0), Vector2i(5, 0)]:
+		var mine := _mine()
+		var block := start
+		var hits := 0
+		while mine.ground.blocks_left() > 0 and hits < 200:
+			if mine.can_dig(block):
+				mine.dig(block)
+				hits += 1
+			else:
+				block = mine.next_block(0)
+			if mine.ground.blocks_left() > 0:
+				mine.run(0.05)
+		check_equal(mine.ground.blocks_left(), 0, "all gone")
+		check(hits < 91, "without wasting hits: %d" % hits)
+
+
 func test_the_finger() -> void:
 	check_equal(MineFinger.way_of(Vector2(3, -40)), Vector2i(0, -1), "straight up")
 	check_equal(MineFinger.way_of(Vector2(-30, -40)), Vector2i(-1, -1), "up and left")
 	check_equal(MineFinger.way_of(Vector2(40, 10)), Vector2i(1, 0), "sideways")
 	check_equal(MineFinger.way_of(Vector2(4, 40)), Vector2i(0, 1), "down")
+	var shaky := MineFinger.new()
+	shaky.read(_finger_event(Vector2(100, 200), true), 1.0)
+	shaky.read(_finger_event(Vector2(105, 194)), 1.0)
+	for frame: int in 5:
+		shaky.pass_time(0.05)
+	check_equal(shaky.state, MineFinger.State.HOLDING, "a thumb that rolls a little still holds")
 	var late := MineFinger.new()
 	late.flicked.connect(func(way: Vector2i) -> void: check_equal(way, Vector2i(0, -1), "after a short rest"))
-	late.read(_finger_event(Vector2(100, 200), true), 8.0, 1.0)
+	late.read(_finger_event(Vector2(100, 200), true), 1.0)
 	for frame: int in 5:
 		late.pass_time(0.05)
 	check_equal(late.state, MineFinger.State.HOLDING, "it holds")
-	late.read(_finger_event(Vector2(100, 170)), 8.0, 1.0)
+	late.read(_finger_event(Vector2(100, 170)), 1.0)
 	check_equal(late.state, MineFinger.State.DONE, "and still flicks")
 	for seconds: float in [0.05, 0.3]:
 		var finger := MineFinger.new()
 		var ways: Array[Vector2i] = []
 		finger.flicked.connect(func(way: Vector2i) -> void: ways.append(way))
-		finger.read(_finger_event(Vector2(100, 200), true), 8.0, 1.0)
-		finger.read(_finger_event(Vector2(100, 190)), 8.0, 1.0)
+		finger.read(_finger_event(Vector2(100, 200), true), 1.0)
+		finger.read(_finger_event(Vector2(100, 189)), 1.0)
 		for frame: int in roundi(seconds / 0.05):
 			finger.pass_time(0.05)
-		finger.read(_finger_event(Vector2(100, 170)), 8.0, 1.0)
+		finger.read(_finger_event(Vector2(100, 170)), 1.0)
 		check_equal(ways.size(), 1 if seconds < 0.1 else 0, "only a quick one is a flick")
 		check_equal(finger.state == MineFinger.State.LOOKING, seconds > 0.1, "a slow one looks around")
 

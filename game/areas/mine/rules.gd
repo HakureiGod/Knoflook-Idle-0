@@ -101,6 +101,10 @@ func place_for(way: Vector2i) -> Vector2i:
 	return _ways.place_for(way, digger)
 
 
+func next_block(side: int) -> Vector2i:
+	return _ways.next_block(digger, side)
+
+
 func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 	return _ways.path(from, to)
 

@@ -13,6 +13,10 @@ const LOOK_BELOW := 4
 const SHAKE := 0.12
 const SHAKE_BREAK := 1.5  # art pixels
 const HAMMER_SHAKE := 1.5
+## A finger that stays this close, in art pixels, goes on with the same work. Less than half a block, but
+## enough for a thumb that rolls a little.
+const SAME_SPOT := 14.0
+const TAPS_ON_WITHIN := 0.6  # seconds between two taps
 const VIBRATE := 12  # milliseconds
 const FOUND_COLOR := Color(0.949, 0.788, 0.298)
 
@@ -27,8 +31,9 @@ var _held_block := MineRules.NOWHERE
 var _held_at := Vector2.ZERO
 ## The cell you touched, while you first have to break out from under dirt. NOWHERE otherwise.
 var _way_out_to := MineRules.NOWHERE
-## The block you touched, while you dig down to it from the top. NOWHERE otherwise.
-var _goal := MineRules.NOWHERE
+## You tap fast on one spot, so your Worker goes on just like when you hold.
+var _taps_on := false
+var _since_hit := INF
 ## The flick you still have to follow, while you ride on falling dirt or break out from under it.
 var _flick := Vector2i.ZERO
 ## The next hit to do: {block, wait}. {} for none.
@@ -91,14 +96,18 @@ func _gui_input(event: InputEvent) -> void:
 	_glide.read(event)
 	var button := event as InputEventMouseButton
 	if button and button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
-		_held_block = MineRules.NOWHERE
-		_goal = MineRules.NOWHERE
 		_flick = Vector2i.ZERO
-	_finger.read(event, TAP_ROOM * pixel, pixel)
+		_taps_on = (_since_hit < TAPS_ON_WITHIN
+			and button.position.distance_to(_held_at) < SAME_SPOT * pixel)
+		if not _taps_on:
+			_held_block = MineRules.NOWHERE
+			_held_at = Vector2.INF
+	_finger.read(event, pixel)
 
 
 func _on_flicked(way: Vector2i) -> void:
 	_flick = way
+	_held_at = Vector2.INF
 	_next = {}
 	_looked_away = 0.0
 
@@ -106,6 +115,7 @@ func _on_flicked(way: Vector2i) -> void:
 func _process(delta: float) -> void:
 	_rest = maxf(0.0, _rest - delta)
 	_finger.pass_time(delta)
+	_since_hit += delta
 	_follow_flick()
 	if _finger.state == MineFinger.State.HOLDING and _next.is_empty() and _rest <= JUMP_EARLY:
 		_want(rules.hold_seconds())
@@ -146,16 +156,15 @@ func _go_to(place: Vector2i) -> void:
 ## Remembers one hit on the block under your finger, and walks there. In the open air you only go there.
 func _want(wait: float) -> void:
 	var block := _held_block
-	var is_same := (_finger.state == MineFinger.State.HOLDING
-		and _finger.at.distance_to(_held_at) < TAP_ROOM * pixel)
+	var is_same := (_finger.at.distance_to(_held_at) < SAME_SPOT * pixel
+		and (_taps_on or _finger.state == MineFinger.State.HOLDING))
 	if is_same and not rules.can_dig(block):
 		block = _go_on_after(block)
 		_held_block = block
-		if _finger.state == MineFinger.State.DONE or (
-				block != MineRules.NOWHERE and not rules.can_dig(block)):
-			return  # you are done, or it is still falling into its place
-	if not is_same or not rules.can_dig(block):
-		block = _choose(_cell_at(_finger.at), is_same)
+		if not rules.can_dig(block):
+			return  # it is still falling into its place, or the room is empty
+	if not is_same:
+		block = _choose(_cell_at(_finger.at))
 	_held_block = block
 	if block == MineRules.NOWHERE:
 		return
@@ -163,13 +172,12 @@ func _want(wait: float) -> void:
 	_looked_away = 0.0
 
 
-## What you dig for a touch on this cell. While you go on holding, you never leave without digging.
-func _choose(touched: Vector2i, goes_on: bool) -> Vector2i:
+## What you dig for a touch on this cell.
+func _choose(touched: Vector2i) -> Vector2i:
 	_held_at = _finger.at
-	_goal = MineRules.NOWHERE
 	_way_out_to = MineRules.NOWHERE
 	var is_under: bool = rules.ground.is_under_dirt(rules.digger)
-	if not goes_on and rules.place_in_air(touched) != MineRules.NOWHERE:
+	if rules.place_in_air(touched) != MineRules.NOWHERE:
 		_looked_away = 0.0
 		_finger.finish()
 		if is_under:
@@ -180,27 +188,22 @@ func _choose(touched: Vector2i, goes_on: bool) -> Vector2i:
 	var block: Vector2i = rules.meant_by(touched)
 	if is_under and block.x == rules.digger.x and block.y < rules.digger.y and block != touched:
 		_way_out_to = touched
-	elif touched.y < rules.digger.y and block.x == touched.x and block.y < touched.y:
-		_goal = touched
 	return block
 
 
-## The block you go on with while you hold, after this one is gone.
+## The block you go on with after this one is gone, so holding or tapping on clears the whole room: the one
+## that falls into its place, the one behind it, the one under you, or the nearest.
 func _go_on_after(block: Vector2i) -> Vector2i:
-	if _goal != MineRules.NOWHERE:
-		if not rules.is_open_cell(_goal):
-			return rules.top_of(_goal.x) + Vector2i.DOWN
-		_finger.finish()
-		return MineRules.NOWHERE
-	var under_you: Vector2i = rules.digger + Vector2i.DOWN
-	if block.x == under_you.x and block.y < under_you.y and rules.can_dig(under_you) and not rules.is_under(block.x):
-		return under_you  # on down, wherever the view is by now
+	if block == MineRules.NOWHERE:
+		return rules.next_block(0)
 	var following: Vector2i = rules.next_after(block)
-	if following == MineRules.NOWHERE and block.x != rules.digger.x:
-		# Done here: on to the one behind it.
-		var behind := block + Vector2i(signi(block.x - rules.digger.x), 0)
-		following = behind if rules.can_dig(behind) else rules.next_after(behind)
-	return following
+	if following != MineRules.NOWHERE:
+		return following
+	var side := signi(block.x - rules.digger.x)
+	var behind := block + Vector2i(side, 0)
+	if side != 0 and (rules.can_dig(behind) or rules.next_after(behind) == behind):
+		return behind
+	return rules.next_block(side)
 
 
 func _dig_when_ready() -> void:
@@ -219,6 +222,7 @@ func _dig_when_ready() -> void:
 	if _rest > 0.0 or not _digger.is_there():
 		return
 	_rest = _next.wait
+	_since_hit = 0.0
 	_next = {}
 	var picture := Art.picture(_wall.picture_at(block))
 	var result: Dictionary = rules.dig(block)
@@ -240,8 +244,6 @@ func _dig_when_ready() -> void:
 
 ## With you under it, you pop out on top, and go on in the same direction as before.
 func _on_fell(fall: Dictionary) -> void:
-	if _goal.x == fall.column and _goal.y + fall.by in fall.rows:
-		_goal.y += fall.by
 	if not fall.carried:
 		if rules.digger.x == fall.column:
 			_digger.stop()
@@ -251,7 +253,7 @@ func _on_fell(fall: Dictionary) -> void:
 	_bits.shatter(rules.digger, Art.picture("blocks_under_1"))
 	Sounds.play("break")
 	var is_going_on := _way_out_to != MineRules.NOWHERE
-	if _held_block != MineRules.NOWHERE and _goal == MineRules.NOWHERE:
+	if _held_block != MineRules.NOWHERE:
 		_held_block = rules.meant_by(_way_out_to if is_going_on else rules.digger + _held_block - fall.from)
 	if not _next.is_empty() or (is_going_on and _finger.state == MineFinger.State.UP):
 		_next = {} if _held_block == MineRules.NOWHERE else {"block": _held_block, "wait": rules.hold_seconds()}
