@@ -1,0 +1,104 @@
+class_name MinePickaxePicture
+extends RefCounted
+## Puts the picture of your pickaxe together from its parts. The old head and handle are Dennis' own
+## drawing; the other parts are placeholders in the same colours, made in code.
+
+const COLORS: Dictionary[String, Color] = {
+	"a": Color("000000"), "b": Color("8b9bb4"), "c": Color("3a4466"), "d": Color("5a6988"),
+	"e": Color("c0cbdc"), "w": Color("733e39"), "v": Color("b86f50"), "y": Color("ead4aa"), "z": Color("c28569"),
+}
+const GEM_COLORS: Dictionary[String, Color] = {"amethyst": Color("b55cf0"), "topaz": Color("ffd83d")}
+const WIDTH := 16
+## The handle starts at this column.
+const HANDLE_AT := 6
+## How much of the gem's colour the metal takes on.
+const GLOW := 0.35
+const METAL := "bde"
+
+const HEADS: Dictionary[String, Array] = {
+	"": [
+		"....aaaaaaaa....",
+		"..aabbaccabbaa..",
+		".abbbbaccabbbba.",
+		"abbaaaaccaaaabba",
+		"aaa...acca...aaa",
+	],
+	"hammer": [
+		".aaaaa....aaaaa.",
+		"aeebbaaaaaabbeea",
+		"abbbbaaccaabbbba",
+		"abbbbaaccaabbbba",
+		"abddbaaccaabddba",
+		"addddaaaaaadddda",
+		".aaaaaaccaaaaaa.",
+	],
+	"chisel": [
+		"......aaaa......",
+		".aaaaaaccaaaaa..",
+		"aeebbbaccabbbba.",
+		".aabbbaccabbbdba",
+		"...aaaaccaaaabda",
+		"......acca..abda",
+		"............aba.",
+		"............aa..",
+	],
+}
+## The first row of a handle comes right under the row of the head with this number.
+const NECKS: Dictionary[String, int] = {"": 4, "hammer": 6, "chisel": 5}
+const HANDLES: Dictionary[String, Array] = {
+	"": [".dd.", ".cc.", ".cc.", ".cc.", ".cc.", ".dd.", "acca", "acca", "acca", "aaaa"],
+	"long": [
+		"awwa", "awwa", "avwa", "awwa", "awwa", "awva", "awwa", "awwa", "avwa", "awwa", "adda", "acca", "acca",
+		"acca", "adda", "aaaa",
+	],
+	"light": ["ayya", "ayya", "azza", "ayya", "ayya", "azza", "ayya", "aaaa"],
+}
+
+
+static func make(head: String, handle: String, gem: String) -> ImageTexture:
+	var neck: int = NECKS.get(head, NECKS[""])
+	var handle_rows: Array = HANDLES.get(handle, HANDLES[""])
+	var image := Image.create_empty(WIDTH, neck + 1 + handle_rows.size(), false, Image.FORMAT_RGBA8)
+	_draw(image, handle_rows, Vector2i(HANDLE_AT, neck + 1), Color.TRANSPARENT)
+	_draw(image, HEADS.get(head, HEADS[""]), Vector2i.ZERO, gem_color(gem))
+	if gem != "":
+		for y: int in 4:
+			for x: int in 4:
+				var is_corner := (x == 0 or x == 3) and (y == 0 or y == 3)
+				var is_edge := x == 0 or x == 3 or y == 0 or y == 3
+				if not is_corner:
+					var shade := Color.WHITE if x == 1 and y == 1 else gem_color(gem)
+					image.set_pixel(HANDLE_AT + x, neck - 4 + y, Color.BLACK if is_edge else shade)
+	return ImageTexture.create_from_image(image)
+
+
+## The picture of one part, for the window.
+static func of_part(slot: String, id: String) -> Texture2D:
+	if slot == MinePickaxe.GEM:
+		return Art.picture(id) if id != "" else _nothing()
+	var rows: Array = HEADS[id] if slot == MinePickaxe.HEAD else HANDLES[id]
+	var image := Image.create_empty(rows[0].length(), rows.size(), false, Image.FORMAT_RGBA8)
+	_draw(image, rows, Vector2i.ZERO, Color.TRANSPARENT)
+	return ImageTexture.create_from_image(image)
+
+
+static func gem_color(gem: String) -> Color:
+	return GEM_COLORS.get(gem, Color.TRANSPARENT)
+
+
+static func _nothing() -> Texture2D:
+	var image := Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+	image.fill_rect(Rect2i(1, 3, 6, 2), COLORS["d"])
+	return ImageTexture.create_from_image(image)
+
+
+static func _draw(image: Image, rows: Array, at: Vector2i, glow: Color) -> void:
+	for y: int in rows.size():
+		var row: String = rows[y]
+		for x: int in row.length():
+			if not COLORS.has(row[x]):
+				continue
+			var color := COLORS[row[x]]
+			if glow.a > 0.0 and row[x] in METAL:
+				color = color.lerp(glow, GLOW)
+			image.set_pixel(at.x + x, at.y + y, color)

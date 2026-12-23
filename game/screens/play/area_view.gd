@@ -5,6 +5,8 @@ extends PixelPane
 ## Something short to show at the top of the screen.
 signal noted(text: String)
 signal bag_wanted
+## Show this window over the game.
+signal window_wanted(window: GameWindow)
 
 var rules: AreaRules
 

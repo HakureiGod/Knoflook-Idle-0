@@ -30,6 +30,10 @@ func show_number(text: String) -> void:
 	_number.text = text
 
 
+func color_number(color: Color) -> void:
+	_number.add_theme_color_override("font_color", color)
+
+
 ## The picture in whole pixels of the shared size.
 func fit(pixel: int) -> void:
 	_place.custom_minimum_size.x = PLACE_WIDTH * pixel

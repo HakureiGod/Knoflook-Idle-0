@@ -16,23 +16,21 @@ signal floor_opened(row: int)
 const COLUMNS := MineGround.COLUMNS
 const SKILL := "mining"
 const START := Vector2i(2, -1)
-## When you tap beside a block you can dig, the nearest one this close counts, in blocks.
-const HELPS_WITHIN := 2.3
-const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
-## Going sideways through the air is this much worse than over the ground, so you walk first and leap last.
-const AIR := 4
-const NOWHERE := Vector2i(-1, -100)
+const NOWHERE := MineWays.NOWHERE
 
 ## Where you are: always an open cell.
 var digger := START
 var broken := 0
-## How many times you made your pickaxe sharper.
-var sharpened := 0
+var pickaxe := MinePickaxe.new()
 var ground: MineGround
 
 var _content: Dictionary = AreaList.content("mine")
 ## Decides what lies where. 0 is a mine without ores.
 var _seed := 0
+var _luck := RandomNumberGenerator.new()
+var _ways: MineWays
+## Where the lit blocks of a vein were at first.
+var _lit: Dictionary[Vector2i, bool] = {}
 var _rests_for := 0.0
 ## Seconds until each loose column falls.
 var _loose: Dictionary[int, float] = {}
@@ -42,6 +40,7 @@ var _opens_in := INF
 
 func _init() -> void:
 	ground = MineGround.new(int(_content.hits), int(_content.tougher_every), int(_content.room_rows))
+	_ways = MineWays.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
 
 
@@ -74,123 +73,72 @@ func is_covered(cell: Vector2i) -> bool:
 
 
 func can_dig(cell: Vector2i) -> bool:
-	if not ground.is_solid(cell) or ground.is_floor(cell.y):
-		return false
-	return SIDES.any(func(side: Vector2i) -> bool: return is_open_cell(cell + side))
-
-
-## The block you mean when you touch this cell: itself, the ground under an open place, or the nearest one.
-## When fallen dirt is in the way, you dig towards it from where you are.
-func meant_by(cell: Vector2i) -> Vector2i:
-	var block := _nearest_block(cell)
-	if block == NOWHERE:
-		return NOWHERE
-	var stand := stand_for(block)
-	if stand == digger or not path(digger, stand).is_empty():
-		return block
-	var best := NOWHERE
-	for side: Vector2i in SIDES:
-		var beside := digger + side
-		if can_dig(beside) and (best == NOWHERE
-				or Vector2(beside).distance_to(Vector2(cell)) < Vector2(best).distance_to(Vector2(cell))):
-			best = beside
-	return best
-
-
-func _nearest_block(cell: Vector2i) -> Vector2i:
-	if can_dig(cell):
-		return cell
-	if is_open_cell(cell):
-		for down: int in range(1, 4):
-			var below := cell + Vector2i.DOWN * down
-			if not is_open_cell(below):
-				if can_dig(below):
-					return below
-				break
-	var best := NOWHERE
-	var best_distance := HELPS_WITHIN
-	for row: int in range(cell.y - 2, cell.y + 3):
-		for column: int in COLUMNS:
-			var other := Vector2i(column, row)
-			var distance := Vector2(other).distance_to(Vector2(cell))
-			if distance < best_distance and can_dig(other):
-				best = other
-				best_distance = distance
-	return best
-
-
-## Where you stand to dig this block: where you are now if that works, else on top of it, else beside it.
-func stand_for(block: Vector2i) -> Vector2i:
-	for side: Vector2i in SIDES:
-		if block + side == digger:
-			return digger
-	var hanging := NOWHERE
-	for side: Vector2i in SIDES:
-		var place := block + side
-		if is_open_cell(place):
-			if has_floor(place):
-				return place
-			if hanging == NOWHERE:
-				hanging = place
-	return hanging
+	return _ways.can_dig(cell)
 
 
 func has_floor(cell: Vector2i) -> bool:
-	return not is_open_cell(cell + Vector2i.DOWN)
+	return _ways.has_floor(cell)
 
 
-## The way through open cells, without the start. Empty when you are already there.
+## The block you mean when you touch this cell.
+func meant_by(cell: Vector2i) -> Vector2i:
+	return _ways.meant_by(cell, digger, pickaxe.reach())
+
+
+func stand_for(block: Vector2i) -> Vector2i:
+	return _ways.stand_for(block, digger, pickaxe.reach())
+
+
 func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
-	var came_from: Dictionary[Vector2i, Vector2i] = {from: from}
-	var costs: Dictionary[Vector2i, int] = {from: 0}
-	var waiting: Array[Vector2i] = [from]
-	while not waiting.is_empty():
-		var cell := waiting[0]
-		for other: Vector2i in waiting:
-			if costs[other] < costs[cell]:
-				cell = other
-		waiting.erase(cell)
-		if cell == to:
-			break
-		for side: Vector2i in SIDES:
-			var other := cell + side
-			if other.y < ground.top() - 2 or not is_open_cell(other):
-				continue
-			var cost := costs[cell] + (AIR if side.x != 0 and not has_floor(other) else 1)
-			if cost < costs.get(other, 1_000_000):
-				costs[other] = cost
-				came_from[other] = cell
-				if other not in waiting:
-					waiting.append(other)
-	var way: Array[Vector2i] = []
-	if came_from.has(to):
-		var cell := to
-		while cell != from:
-			way.push_front(cell)
-			cell = came_from[cell]
-	return way
+	return _ways.path(from, to)
 
 
-## Goes to the block and hits it once. Returns {damage, broke, experience, ore}, or {} if it can't be dug.
+## Goes to the block and hits it once. Returns {cell, damage, broke, ore, extra}, or {} if it
+## can't be dug. extra: the hits your pickaxe's parts added, each with from: where it came from.
 func dig(block: Vector2i) -> Dictionary:
 	if not can_dig(block):
 		return {}
 	move_to(stand_for(block))
-	var tough := ground.whole_hits(ground.origin(block))
-	var ore := ground.ore_at(block)
-	ground.take_hits(block, power())
-	var broke := is_open_cell(block)
-	var experience := 0
-	if broke:
-		experience = _break_open(tough, ore)
+	var extra := pickaxe.extra_hits(ground, block, _luck)
+	var result := _hit(block, power())
+	if pickaxe.shows_veins() and not result.ore.is_empty():
+		for cell: Vector2i in ground.ores.vein_at(result.origin):
+			_lit[cell] = true
+	result.extra = [] as Array[Dictionary]
+	var any_broke: bool = result.broke
+	for hit: Dictionary in extra:
+		var done := _hit(hit.cell, hit.damage)
+		done.from = hit.from
+		result.extra.append(done)
+		any_broke = any_broke or done.broke
 	# You drop when there is nothing under you: a high block is hit in the middle of a jump.
 	var stood := digger
 	_fall()
-	if broke or digger != stood:
+	if any_broke or digger != stood:
 		_find_loose()
-	if broke:
+	if any_broke:
 		_check_cleared()
-	return {"damage": power(), "broke": broke, "experience": experience, "ore": ore}
+	return result
+
+
+func _hit(cell: Vector2i, damage: int) -> Dictionary:
+	var origin := ground.origin(cell)
+	var ore := ground.ore_at(cell)
+	ground.take_hits(cell, damage)
+	var broke := is_open_cell(cell)
+	if broke:
+		_break_open(ground.whole_hits(origin), ore)
+	return {"cell": cell, "origin": origin, "damage": damage, "broke": broke, "ore": ore}
+
+
+## Blocks of a vein that your amethyst lights up: {cell: ore}.
+func lit_blocks() -> Dictionary[Vector2i, String]:
+	var found: Dictionary[Vector2i, String] = {}
+	if not _lit.is_empty():
+		for cell: Vector2i in ground.dirt_left():
+			if _lit.has(ground.origin(cell)):
+				found[cell] = ground.ore_at(cell)
+	return found
 
 
 ## Goes to an open cell. What you held up there can come down.
@@ -203,18 +151,25 @@ func move_to(cell: Vector2i) -> void:
 
 ## Damage of one hit.
 func power() -> int:
-	return 1 + sharpened
-
-
-## Gold for the next point of damage.
-func sharpen_cost() -> int:
-	return roundi(float(_content.sharpen_cost) * pow(float(_content.sharpen_growth), sharpened))
+	return pickaxe.power()
 
 
 func sharpen() -> bool:
-	if not spend({Bag.GOLD: sharpen_cost()}):
+	if not spend({Bag.GOLD: pickaxe.sharpen_cost()}):
 		return false
-	sharpened += 1
+	pickaxe.sharpen()
+	return true
+
+
+func can_make(part: String) -> bool:
+	return not pickaxe.is_made(part) and bag.has(pickaxe.part(part).cost)
+
+
+## Makes a part from what is in your bag, and puts it on.
+func make_part(part: String) -> bool:
+	if not can_make(part) or not spend(pickaxe.part(part).cost):
+		return false
+	pickaxe.make(part)
 	return true
 
 
@@ -224,11 +179,11 @@ func depth() -> int:
 
 
 func hold_seconds() -> float:
-	return _content.hold_seconds
+	return float(_content.hold_seconds) / pickaxe.speed()
 
 
 func tap_seconds() -> float:
-	return _content.tap_seconds
+	return float(_content.tap_seconds) / pickaxe.speed()
 
 
 func status() -> String:
@@ -277,12 +232,14 @@ func is_loose(column: int) -> bool:
 
 func to_data() -> Dictionary:
 	return {"digger": [digger.x, digger.y], "room": ground.room, "broken": broken,
-		"sharpened": sharpened, "seed": _seed, "rows": ground.to_data()}
+		"pickaxe": pickaxe.to_data(), "seed": _seed, "rows": ground.to_data()}
 
 
 func from_data(data: Dictionary) -> void:
 	broken = int(data.get("broken", 0))
-	sharpened = int(data.get("sharpened", 0))
+	# Before there were parts, only the sharpness was saved.
+	pickaxe.from_data(data.get("pickaxe", {"sharpened": data.get("sharpened", 0)}))
+	_lit.clear()
 	if data.has("seed"):
 		set_seed(int(data.seed))
 	if data.has("room"):
@@ -319,6 +276,7 @@ func _check_cleared() -> void:
 
 func _open_floor() -> void:
 	var row := ground.floor_row()
+	_lit.clear()
 	var block_experience := _experience_for(ground.toughness(row))
 	_opens_in = INF
 	ground.go_to_room(ground.room + 1)
@@ -327,14 +285,12 @@ func _open_floor() -> void:
 	skills.add(SKILL, int(_content.clear_bonus) * block_experience)
 
 
-## Counts a broken block and returns the experience for it.
-func _break_open(tough: int, ore: String) -> int:
+## Counts a broken block, and gives you what was in it and the experience.
+func _break_open(tough: int, ore: String) -> void:
 	broken += 1
 	if not ore.is_empty():
 		earn(ore, 1)
-	var experience := _experience_for(tough)
-	skills.add(SKILL, experience)
-	return experience
+	skills.add(SKILL, _experience_for(tough))
 
 
 func _experience_for(tough: int) -> int:

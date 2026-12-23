@@ -13,6 +13,20 @@
   "tremble_seconds": 0.4,
   "sharpen_cost": 20,
   "sharpen_growth": 2.2,
+  "parts": {
+    "hammer": {"slot": "head", "name": "Hammer", "text": "Half damage to the blocks around it",
+      "cost": {"stone": 8, "copper_ore": 4, "gold": 40}, "around": 0.5},
+    "chisel": {"slot": "head", "name": "Chisel", "text": "Half damage to every block under it",
+      "cost": {"copper_ore": 8, "coal": 4, "gold": 40}, "below": 0.5},
+    "long": {"slot": "handle", "name": "Long handle", "text": "Hits blocks 2 away, without jumping",
+      "cost": {"coal": 8, "stone": 4, "gold": 25}, "reach": 2},
+    "light": {"slot": "handle", "name": "Light handle", "text": "Hits a third faster",
+      "cost": {"copper_ore": 6, "coal": 6, "gold": 25}, "speed": 1.35},
+    "amethyst": {"slot": "gem", "name": "Amethyst", "text": "Hit an ore, and the rest of its vein lights up",
+      "cost": {"amethyst": 1}, "shows_veins": true},
+    "topaz": {"slot": "gem", "name": "Topaz", "text": "Now and then lightning jumps to 3 other blocks",
+      "cost": {"topaz": 1}, "lightning_chance": 0.15, "lightning_blocks": 3}
+  },
   "veins": [1, 4],
   "first_vein": {"ore": "copper_ore", "at": [2, 1]},
   "ores": {

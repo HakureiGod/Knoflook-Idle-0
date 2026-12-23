@@ -45,12 +45,7 @@ func room_of(row: int) -> int:
 
 ## How many blocks of this room still have to go.
 func blocks_left() -> int:
-	var count := 0
-	for row: int in range(top(), floor_row()):
-		for column: int in COLUMNS:
-			if is_solid(Vector2i(column, row)):
-				count += 1
-	return count
+	return dirt_left().size()
 
 
 ## Opens the floor of this room and everything above it.
@@ -71,6 +66,21 @@ func is_open(cell: Vector2i) -> bool:
 
 func is_solid(cell: Vector2i) -> bool:
 	return is_inside(cell) and not is_open(cell)
+
+
+## A block that can be dug away, so not a stone floor.
+func is_dirt(cell: Vector2i) -> bool:
+	return is_solid(cell) and not is_floor(cell.y)
+
+
+## Every block of this room that still has to go.
+func dirt_left() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for row: int in range(top(), floor_row()):
+		for column: int in COLUMNS:
+			if is_solid(Vector2i(column, row)):
+				cells.append(Vector2i(column, row))
+	return cells
 
 
 ## Where this block was before anything fell. It keeps its picture and what is in it.

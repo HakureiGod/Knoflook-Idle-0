@@ -14,6 +14,7 @@ const LOOK_ABOVE := 6  # rows
 const LOOK_BELOW := 4
 const SHAKE := 0.12
 const SHAKE_BREAK := 1.5  # art pixels
+const HAMMER_SHAKE := 1.5
 const VIBRATE := 12  # milliseconds
 const FOUND_COLOR := Color(0.949, 0.788, 0.298)
 
@@ -41,6 +42,7 @@ var _shake_size := 0.0
 var _falls: MineFalls
 var _loot: MineLoot
 var _buttons: MineButtons
+var _effects: MineEffects
 var _hand := MineHand.new()
 ## The hand shows this until your first hit.
 var _shows_hand := false
@@ -55,10 +57,11 @@ func set_rules(area_rules: AreaRules) -> void:
 	_falls.landed.connect(_on_landed)
 	_loot = MineLoot.new(_bits)
 	_loot.picked.connect(_on_picked)
+	_effects = MineEffects.new(_bits)
 	_shows_hand = rules.broken == 0
 	_buttons = MineButtons.new(rules)
 	_buttons.bag_pressed.connect(bag_wanted.emit)
-	_buttons.sharpen_pressed.connect(_sharpen)
+	_buttons.pickaxe_pressed.connect(func() -> void: window_wanted.emit(PickaxeWindow.new(rules, pixel)))
 	add_child(_buttons)
 	rules.fell.connect(_on_fell)
 	rules.floor_cracked.connect(_on_floor_cracked)
@@ -67,8 +70,10 @@ func set_rules(area_rules: AreaRules) -> void:
 	view.add_world(_wall)
 	view.add_world(_front)
 	_front.draw.connect(func() -> void:
+		_draw_lit_vein()
 		_bits.draw(_front, _corner())
 		_digger.draw(_front, _corner())
+		_effects.draw(_front, _corner())
 		_loot.draw(_front, _corner())
 		if _shows_hand:
 			_hand.draw(_front, _hand_place()))
@@ -113,6 +118,7 @@ func _process(delta: float) -> void:
 	_bits.pass_time(delta)
 	_falls.pass_time(delta)
 	_loot.pass_time(delta, _digger.middle())
+	_effects.pass_time(delta)
 	_hand.pass_time(delta)
 	_move_camera(delta)
 	_shake = maxf(0.0, _shake - delta)
@@ -156,7 +162,7 @@ func _dig_when_ready() -> void:
 	var picture := Art.picture(_wall.picture_at(block))
 	var result: Dictionary = rules.dig(block)
 	_digger.swing_at(block, stand)
-	_bits.hit(block, picture, stand - block, result)
+	_bits.hit(block, picture, (stand - block).sign(), result)
 	_wall.redraw()
 	_shows_hand = false
 	Sounds.play("break" if result.broke else "hit")
@@ -165,6 +171,7 @@ func _dig_when_ready() -> void:
 		Sounds.play("hit_" + rules.ore_sound(result.ore))
 		if result.broke:
 			_loot.pop(result.ore, block)
+	_show_extra(block, result)
 	if result.broke:
 		_shake_by(SHAKE_BREAK, SHAKE)
 		Input.vibrate_handheld(VIBRATE)
@@ -194,12 +201,32 @@ func _on_picked(_ore: String) -> void:
 	_bits.say(_digger.middle() + Vector2(-3.0, -12.0), "+1", FOUND_COLOR)
 
 
-func _sharpen() -> void:
-	if rules.sharpen():
-		Sounds.play("sharpen")
-		noted.emit("Sharper! %d damage per hit" % rules.power())
-	else:
-		noted.emit("%s gold for +1 damage" % NumberText.short(rules.sharpen_cost()))
+## What the parts of your pickaxe did with this hit.
+func _show_extra(block: Vector2i, result: Dictionary) -> void:
+	_effects.show_hits(block, result.extra)
+	var head: String = rules.pickaxe.worn(MinePickaxe.HEAD)
+	if head != "":
+		Sounds.play("head_" + head)
+	if head == "hammer":
+		_bits.ring(block)
+		_shake_by(HAMMER_SHAKE, SHAKE)
+	if rules.pickaxe.shows_veins() and not result.ore.is_empty() and not result.broke:
+		Sounds.play("vein")
+	var has_lightning := false
+	for hit: Dictionary in result.extra:
+		has_lightning = has_lightning or hit.from == MinePickaxe.LIGHTNING
+		if hit.broke:
+			Sounds.play("break", 0.5)
+			if not hit.ore.is_empty():
+				_loot.pop(hit.ore, hit.cell)
+	if has_lightning:
+		Sounds.play("lightning")
+
+
+func _draw_lit_vein() -> void:
+	var lit: Dictionary[Vector2i, String] = rules.lit_blocks()
+	for cell: Vector2i in lit:
+		_effects.draw_vein_block(_front, Vector2(cell * BLOCK - _corner()) + _wall.offset_of(cell), lit[cell])
 
 
 ## On the block beside you, a little under its top.

@@ -22,7 +22,9 @@ func _ready() -> void:
 		_message.text = "Mining level %d" % Session.game.skills.level(MineRules.SKILL))
 	%Rich.pressed.connect(func() -> void:
 		Session.game.bag.add(Bag.GOLD, 100)
-		_message.text = "%s gold" % NumberText.short(Session.game.bag.amount(Bag.GOLD)))
+		for ore: String in AreaList.content("mine").ores:
+			Session.game.bag.add(ore, 10)
+		_message.text = "Look in your bag")
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed
 		_message.text = "The speed is %s" % ("shown" if PlayScreen.shows_speed else "hidden"))

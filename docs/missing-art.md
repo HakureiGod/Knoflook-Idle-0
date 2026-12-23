@@ -104,3 +104,15 @@ The floor under a room uses the top and bottom of your boss block. Wanted, if yo
 
 Made in code for now: the hand that shows the first tap (`game/areas/mine/hand.gd`, 12 x 14) and the
 small lock in the bag (`game/screens/play/bag_window.gd`, 7 x 8).
+
+## Pickaxe parts (Milestone 1)
+
+Made in code in the colours of your own pickaxe (`game/areas/mine/pickaxe_picture.gd`). Wanted, each see-through:
+
+| Part | Size now |
+| --- | --- |
+| Hammer head | 16 x 7 |
+| Chisel head | 16 x 8 |
+| Long handle | 4 x 16 |
+| Light handle | 4 x 8 |
+| A small gem in the head, per gem | 4 x 4 |

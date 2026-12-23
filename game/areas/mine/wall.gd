@@ -80,6 +80,11 @@ func move_blocks(moving: Dictionary[Vector2i, Dictionary]) -> void:
 		redraw()
 
 
+## How far a block is from its place while it trembles or falls, in art pixels.
+func offset_of(cell: Vector2i) -> Vector2:
+	return _moving[cell].offset if _moving.has(cell) else Vector2.ZERO
+
+
 func redraw() -> void:
 	_blocks_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_back.queue_redraw()

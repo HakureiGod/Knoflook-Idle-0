@@ -13,7 +13,7 @@ var _dot := TextureRect.new()
 ## part: only this part of the picture, or all of it.
 func _init(word: String, picture: String, part := Rect2i()) -> void:
 	text = word
-	_art = Art.picture(picture)
+	_art = Art.picture(picture) if picture != "" else null
 	if part.has_area():
 		_art = ImageTexture.create_from_image(_art.get_image().get_region(part))
 	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -22,6 +22,10 @@ func _init(word: String, picture: String, part := Rect2i()) -> void:
 	_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dot.visible = false
 	add_child(_dot)
+
+
+func set_picture(picture: Texture2D) -> void:
+	_art = picture
 
 
 ## A light line around the picture, for one that is too dark to see.

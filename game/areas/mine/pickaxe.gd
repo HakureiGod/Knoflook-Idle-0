@@ -1,0 +1,134 @@
+class_name MinePickaxe
+extends RefCounted
+## Your pickaxe: how sharp it is, the parts you made, and the ones on it. A part is yours for good.
+
+signal changed
+
+const HEAD := "head"
+const HANDLE := "handle"
+const GEM := "gem"
+const SLOTS: Array[String] = [HEAD, HANDLE, GEM]
+## What an extra hit came from.
+const AROUND := "around"
+const BELOW := "below"
+const LIGHTNING := "lightning"
+
+## How many times you made it sharper.
+var sharpened := 0
+
+var _content: Dictionary = AreaList.content("mine")
+var _made: Array[String] = []
+## The part in each slot. "" is what you started with.
+var _worn: Dictionary[String, String] = {HEAD: "", HANDLE: "", GEM: ""}
+
+
+func power() -> int:
+	return 1 + sharpened
+
+
+## Gold for the next point of damage.
+func sharpen_cost() -> int:
+	return roundi(float(_content.sharpen_cost) * pow(float(_content.sharpen_growth), sharpened))
+
+
+func sharpen() -> void:
+	sharpened += 1
+	changed.emit()
+
+
+func parts_for(slot: String) -> Array[String]:
+	var found: Array[String] = []
+	for part: String in _content.parts:
+		if _content.parts[part].slot == slot:
+			found.append(part)
+	return found
+
+
+func all_parts() -> Array:
+	return _content.parts.keys()
+
+
+## {slot, name, text, cost}, and what it does.
+func part(id: String) -> Dictionary:
+	return _content.parts.get(id, {})
+
+
+func is_made(id: String) -> bool:
+	return id == "" or id in _made
+
+
+func worn(slot: String) -> String:
+	return _worn[slot]
+
+
+func make(id: String) -> void:
+	_made.append(id)
+	wear(part(id).slot, id)
+
+
+func wear(slot: String, id: String) -> void:
+	if is_made(id):
+		_worn[slot] = id
+		changed.emit()
+
+
+## How many blocks away you can hit.
+func reach() -> int:
+	return int(_effect(HANDLE, "reach", 1))
+
+
+## How much faster you hit than with the old handle.
+func speed() -> float:
+	return _effect(HANDLE, "speed", 1.0)
+
+
+func shows_veins() -> bool:
+	return _effect(GEM, "shows_veins", false)
+
+
+## The extra hits that come with one hit on this block: [{cell, damage, from}].
+func extra_hits(ground: MineGround, block: Vector2i, luck: RandomNumberGenerator) -> Array[Dictionary]:
+	var hits: Array[Dictionary] = []
+	var around: float = _effect(HEAD, AROUND, 0.0)
+	if around > 0.0:
+		for side: Vector2i in MineWays.SIDES:
+			_add_hit(hits, ground, block + side, power() * around, AROUND, luck)
+	var below: float = _effect(HEAD, BELOW, 0.0)
+	var cell := block + Vector2i.DOWN
+	while below > 0.0 and ground.is_dirt(cell):
+		_add_hit(hits, ground, cell, power() * below, BELOW, luck)
+		cell += Vector2i.DOWN
+	if luck.randf() < float(_effect(GEM, "lightning_chance", 0.0)):
+		var others := ground.dirt_left()
+		others.erase(block)
+		for number: int in mini(int(_effect(GEM, "lightning_blocks", 0)), others.size()):
+			var target := others[luck.randi_range(0, others.size() - 1)]
+			others.erase(target)
+			_add_hit(hits, ground, target, power(), LIGHTNING, luck)
+	return hits
+
+
+func to_data() -> Dictionary:
+	return {"sharpened": sharpened, "made": _made.duplicate(), "worn": _worn.duplicate()}
+
+
+func from_data(data: Dictionary) -> void:
+	sharpened = int(data.get("sharpened", 0))
+	_made.assign(data.get("made", []))
+	for slot: String in SLOTS:
+		var id: String = data.get("worn", {}).get(slot, "")
+		_worn[slot] = id if is_made(id) and (id == "" or part(id).get("slot") == slot) else ""
+	changed.emit()
+
+
+## Half a point of damage is 1 point half of the time.
+func _add_hit(
+		hits: Array[Dictionary], ground: MineGround, cell: Vector2i, damage: float, from: String,
+		luck: RandomNumberGenerator) -> void:
+	var whole := floori(damage) + (1 if luck.randf() < damage - floorf(damage) else 0)
+	if whole > 0 and ground.is_dirt(cell):
+		hits.append({"cell": cell, "damage": whole, "from": from})
+
+
+func _effect(slot: String, effect: String, otherwise: Variant) -> Variant:
+	return part(_worn[slot]).get(effect, otherwise)

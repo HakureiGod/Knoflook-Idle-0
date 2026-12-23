@@ -4,7 +4,7 @@ extends Node
 
 const FOLDER := "res://assets/sounds/"
 const VERSIONS := 3
-const PLAYERS := 6
+const PLAYERS := 12
 const PITCH := 0.08
 
 var _players: Array[AudioStreamPlayer] = []

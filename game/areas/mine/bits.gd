@@ -29,7 +29,8 @@ func _init(rules: MineRules) -> void:
 
 
 ## picture: what the block looked like before this hit. from: where the pickaxe came from.
-func hit(cell: Vector2i, picture: Texture2D, from: Vector2i, result: Dictionary) -> void:
+func hit(cell: Vector2i, picture: Texture2D, from: Vector2i, result: Dictionary,
+		color := Color.WHITE) -> void:
 	var middle := (Vector2(cell) + Vector2(0.5, 0.5)) * BLOCK
 	var edge := middle + Vector2(from) * BLOCK * 0.4
 	var count := PIECES_BREAK if result.broke else PIECES_HIT
@@ -47,9 +48,17 @@ func hit(cell: Vector2i, picture: Texture2D, from: Vector2i, result: Dictionary)
 			_dust.append({"at": middle + Vector2.from_angle(number * TAU / 6.0) * 7.0,
 				"away": Vector2.from_angle(number * TAU / 6.0) * randf_range(16, 34), "age": randf_range(0.0, 0.1)})
 	_numbers.append({"at": edge + Vector2(randf_range(-6, 6), -4), "text": NumberText.short(result.damage), "age": 0.0,
-		"color": Color.WHITE})
+		"color": color})
 	if _pieces.size() > MOST:
 		_pieces = _pieces.slice(-MOST)
+
+
+## A ring of dust around a heavy hit.
+func ring(cell: Vector2i) -> void:
+	var middle := (Vector2(cell) + Vector2(0.5, 0.5)) * BLOCK
+	for number: int in 14:
+		var way := Vector2.from_angle(number * TAU / 14.0)
+		_dust.append({"at": middle + way * 12.0, "away": way * 26.0, "age": 0.12})
 
 
 ## A short text that rises from here.

@@ -130,6 +130,19 @@ Your pickaxe has three parts, and you can swap them at any time. The metal sets 
 | Handle | Long (reaches further), Light (faster), Heavy (more damage to bosses) |
 | Gem | One of the nine gems, each with its own effect, such as fire that spreads through coal |
 
+The first parts, built in Milestone 1:
+
+| Part | What it does | Made from |
+| --- | --- | --- |
+| Hammer | Half damage to the 4 blocks around it | 8 stone, 4 copper ore, 40 gold |
+| Chisel | Half damage to every block under it | 8 copper ore, 4 coal, 40 gold |
+| Long handle | Hits blocks 2 away, without jumping | 8 coal, 4 stone, 25 gold |
+| Light handle | Hits a third faster | 6 copper ore, 6 coal, 25 gold |
+| Amethyst | Hit an ore, and the rest of its vein lights up | 1 amethyst |
+| Topaz | Now and then lightning jumps to 3 other blocks | 1 topaz |
+
+A part you made is yours for good, and swapping is free at any time. Damage from a part has its own colour.
+
 That gives 81 combinations from only 15 parts. A good test of a new part is whether it makes you dig differently.
 
 ### Drills

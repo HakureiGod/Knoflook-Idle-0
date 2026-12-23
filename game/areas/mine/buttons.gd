@@ -1,12 +1,11 @@
 class_name MineButtons
 extends HBoxContainer
-## The buttons over the bottom of the mine: your bag, and a sharper pickaxe. Each shows up once you need it.
+## The buttons over the bottom of the mine: your bag, and your pickaxe. Each shows up once you need it.
 
 signal bag_pressed
-signal sharpen_pressed
+signal pickaxe_pressed
 
 const EDGE := 4  # art pixels to the sides of the screen
-const TOO_EXPENSIVE := Color(0.6, 0.6, 0.65)
 const GLOW := Color(1.0, 0.8, 0.3)
 const GLOWS_EVERY := 1.0  # seconds
 const POPS_FOR := 0.45
@@ -14,8 +13,9 @@ const POPS_FOR := 0.45
 var _rules: MineRules
 ## Your chest, without the frame around it.
 var _bag := TabButton.new("Bag", "tab_inventory", Rect2i(5, 5, 26, 23))
-var _sharpen := TabButton.new("", "prof_mining")
+var _pickaxe := TabButton.new("Pickaxe", "prof_mining")
 var _time := 0.0
+var _pixel := 0
 
 
 func _init(rules: MineRules) -> void:
@@ -24,18 +24,29 @@ func _init(rules: MineRules) -> void:
 	var space := Control.new()
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for part: Control in [_bag, space, _sharpen]:
+	for part: Control in [_bag, space, _pickaxe]:
 		add_child(part)
-	for button: TabButton in [_bag, _sharpen]:
+	for button: TabButton in [_bag, _pickaxe]:
 		button.size_flags_horizontal = Control.SIZE_FILL
 		button.visible = false
-	_sharpen.outline_picture()
+	_rules.pickaxe.changed.connect(_show_pickaxe)
+	_show_pickaxe()
 	_bag.pressed.connect(bag_pressed.emit)
-	_sharpen.pressed.connect(sharpen_pressed.emit)
+	_pickaxe.pressed.connect(pickaxe_pressed.emit)
+
+
+## The button shows the pickaxe you really have.
+func _show_pickaxe() -> void:
+	var worn := MinePickaxe.SLOTS.map(_rules.pickaxe.worn)
+	_pickaxe.set_picture(MinePickaxePicture.make(worn[0], worn[1], worn[2]))
+	_pickaxe.outline_picture()
+	if _pixel > 0:
+		_pickaxe.fit(_pixel)
 
 
 func fit(pixel: int) -> void:
-	for button: TabButton in [_bag, _sharpen]:
+	_pixel = pixel
+	for button: TabButton in [_bag, _pickaxe]:
 		button.fit(pixel)
 	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, EDGE * pixel)
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -43,13 +54,18 @@ func fit(pixel: int) -> void:
 
 func _process(delta: float) -> void:
 	_time = fmod(_time + delta, GLOWS_EVERY)
-	var gold := _rules.bag.amount(Bag.GOLD)
 	_show(_bag, _rules.bag.was_used())
 	_bag.show_dot(_rules.bag.has_new())
-	_show(_sharpen, gold > 0 or _rules.sharpened > 0)
-	_sharpen.text = "%s gold" % NumberText.short(_rules.sharpen_cost())
+	_show(_pickaxe, _pickaxe.visible or _rules.bag.amount(Bag.GOLD) > 0 or _rules.pickaxe.sharpened > 0 or _can_improve())
 	var glow := 0.5 - 0.5 * cos(_time / GLOWS_EVERY * TAU)
-	_sharpen.modulate = Color.WHITE.lerp(GLOW, glow) if gold >= _rules.sharpen_cost() else TOO_EXPENSIVE
+	_pickaxe.modulate = Color.WHITE.lerp(GLOW, glow) if _can_improve() else Color.WHITE
+
+
+## If you can pay for something better.
+func _can_improve() -> bool:
+	var pickaxe := _rules.pickaxe
+	return (_rules.bag.amount(Bag.GOLD) >= pickaxe.sharpen_cost()
+		or pickaxe.all_parts().any(_rules.can_make))
 
 
 ## The first time, it pops up with a small bounce.

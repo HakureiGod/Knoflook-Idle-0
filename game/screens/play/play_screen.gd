@@ -105,6 +105,7 @@ func _make_view(id: String) -> AreaView:
 	area_view.set_rules(Session.game.area(id))
 	area_view.noted.connect(_show_note)
 	area_view.bag_wanted.connect(_show_bag)
+	area_view.window_wanted.connect(_show_window)
 	return area_view
 
 
@@ -132,11 +133,15 @@ func _show_bag() -> void:
 	window.sold.connect(func(gold: int, from: Vector2) -> void:
 		Sounds.play("coins")
 		_coins.fly(gold, from, _gold.global_position + Vector2(0.0, _gold.size.y / 2.0) + Vector2(7, 0) * pixel))
+	_show_window(window)
+	Session.game.bag.mark_seen()
+
+
+func _show_window(window: GameWindow) -> void:
 	_area_window = window
 	add_child(window)
 	window.offset_top = %TopBox.size.y  # your gold stays in sight
 	move_child(_coins, -1)
-	Session.game.bag.mark_seen()
 
 
 func _leave_area() -> void:

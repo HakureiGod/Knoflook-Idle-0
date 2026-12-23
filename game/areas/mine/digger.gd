@@ -20,6 +20,8 @@ const DOWN := deg_to_rad(65.0)
 ## What is left of a block under your feet, in art pixels lower than a whole one, by its stage.
 const SINKS: Array[int] = [0, 8, 18, 28, 32]
 const MIDDLE_UP := 11.0
+const TRAIL := 4  # pieces
+const LONG_GRIP := 4.0
 
 ## The feet, in art pixels of the mine.
 var feet := Vector2.ZERO
@@ -37,7 +39,10 @@ var _swing := 1.0  # 0 at the start of a swing, 1 when it is over
 var _aim := Vector2i.DOWN
 var _faces_right := true
 var _bodies: Dictionary[bool, Texture2D] = {}
-var _pickaxe := Art.picture("prof_mining")
+var _pickaxe: Texture2D
+var _trail := Color.TRANSPARENT
+## How far up the handle you hold it, in art pixels.
+var _grip := 0.0
 
 
 func _init(rules: MineRules) -> void:
@@ -46,6 +51,8 @@ func _init(rules: MineRules) -> void:
 		_bodies[right] = Outline.around(
 			WorkerPicture.make("blue", 2, "right" if right else "left"), Color.BLACK)
 	feet = _ground(rules.digger)
+	rules.pickaxe.changed.connect(_take_pickaxe)
+	_take_pickaxe()
 
 
 ## Goes to this cell, from where the rules say you are.
@@ -127,15 +134,41 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 	on.draw_texture_rect(body, Rect2(at - Vector2(floorf(size.x / 2.0), size.y - 1.0), size), false)
 	# The pickaxe turns around your hand. Mirrored when you face left.
 	var side := 1.0 if _faces_right else -1.0
-	var eased := 1.0 - pow(1.0 - _swing, 3.0) if _swing < 1.0 else 0.0
-	var turn := lerpf(RAISED, DOWN, eased) if _swing < 1.0 else deg_to_rad(15.0)
-	if _swing < 1.0 and _aim == Vector2i.DOWN:
-		turn += deg_to_rad(55.0)
-	elif _swing < 1.0 and _aim == Vector2i.UP:
-		turn -= deg_to_rad(45.0)
-	on.draw_set_transform(at + Vector2(7.0 * side, -8.0 + roundf(_squash / 2.0)), turn * side, Vector2(side, 1.0))
-	on.draw_texture(_pickaxe, Vector2(-floorf(_pickaxe.get_width() / 2.0), -_pickaxe.get_height()))
+	var hand := at + Vector2(7.0 * side, -8.0 + roundf(_squash / 2.0)) + _stretch()
+	if _trail.a > 0.0 and _swing < 1.0:
+		for number: int in TRAIL:
+			var tip := Vector2(0.0, 4.0 + _grip - _pickaxe.get_height()).rotated(_turn(_swing - 0.09 * (number + 1)))
+			var dot := float(TRAIL - number)
+			on.draw_rect(Rect2((hand + tip * Vector2(side, 1.0)).round(), Vector2(dot, dot)), _trail)
+	on.draw_set_transform(hand, _turn(_swing) * side, Vector2(side, 1.0))
+	on.draw_texture(_pickaxe, Vector2(-floorf(_pickaxe.get_width() / 2.0), _grip - _pickaxe.get_height()))
 	on.draw_set_transform(Vector2.ZERO)
+
+
+func _take_pickaxe() -> void:
+	var gem := _rules.pickaxe.worn(MinePickaxe.GEM)
+	var handle := _rules.pickaxe.worn(MinePickaxe.HANDLE)
+	_pickaxe = MinePickaxePicture.make(_rules.pickaxe.worn(MinePickaxe.HEAD), handle, gem)
+	_trail = MinePickaxePicture.gem_color(gem)
+	_grip = LONG_GRIP if _rules.pickaxe.reach() > 1 else 0.0
+
+
+## How far the pickaxe is turned at this share of a swing.
+func _turn(swing: float) -> float:
+	if swing >= 1.0:
+		return deg_to_rad(15.0)
+	var turn := lerpf(RAISED, DOWN, 1.0 - pow(1.0 - maxf(0.0, swing), 3.0))
+	if _aim.x == 0:
+		turn += deg_to_rad(55.0) if _aim.y > 0 else deg_to_rad(-45.0)
+	return turn
+
+
+## With a long handle you throw your arm out to a block that is further away.
+func _stretch() -> Vector2:
+	var far := Vector2(_aim).length() - 1.0
+	if _swing >= 1.0 or far < 0.5:
+		return Vector2.ZERO
+	return (Vector2(_aim).normalized() * far * BLOCK * sin(_swing * PI)).round()
 
 
 func _start(moves: Array[Dictionary]) -> void:

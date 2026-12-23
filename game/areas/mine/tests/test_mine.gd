@@ -2,6 +2,9 @@ extends TestCase
 ## The rules of digging, and the pictures that belong to them.
 
 
+var _hits_done := 0
+
+
 func test_a_block_takes_three_hits() -> void:
 	var mine := _mine()
 	var block := Vector2i(2, 0)
@@ -293,6 +296,90 @@ func test_saves_the_same_ores() -> void:
 	check_equal(loaded.ground.blocks_left(), 30, "a save from before ores gets a fresh room")
 
 
+func test_making_parts() -> void:
+	var mine := _mine()
+	check(not mine.make_part("hammer"), "nothing to make it from")
+	mine.bag.add("stone", 8)
+	mine.bag.add("copper_ore", 5)
+	mine.bag.add(Bag.GOLD, 40)
+	check(mine.make_part("hammer"), "made")
+	check_equal(mine.bag.amount("copper_ore"), 1, "it cost 4 copper")
+	check(not mine.can_make("hammer"), "only once")
+	check_equal(mine.pickaxe.worn("head"), "hammer", "it is on")
+	mine.pickaxe.wear("head", "")
+	mine.pickaxe.wear("head", "chisel")
+	check_equal(mine.pickaxe.worn("head"), "", "you can't wear what you don't have")
+	mine.pickaxe.wear("head", "hammer")
+	var loaded := _mine()
+	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
+	check_equal(loaded.pickaxe.worn("head"), "hammer", "saved")
+	loaded.from_data({"digger": [2, -1], "room": 0, "seed": 4, "sharpened": 3, "rows": {}})
+	check_equal(loaded.power(), 4, "a save from before there were parts")
+
+
+func test_hammer_and_chisel() -> void:
+	var mine := _with_parts(["hammer"], 3)  # 4 damage, 2 around it
+	mine.dig(Vector2i(2, 0))
+	for cell: Vector2i in [Vector2i(1, 0), Vector2i(3, 0), Vector2i(2, 1)]:
+		check_equal(mine.ground.hits_left(cell), 1, "around it: %s" % cell)
+	check_equal(mine.ground.hits_left(Vector2i(4, 0)), 3, "not further")
+	mine = _with_parts(["chisel"], 3)
+	mine.dig(Vector2i(2, 0))
+	for row: int in range(1, 5):
+		check_equal(mine.ground.hits_left(Vector2i(2, row)), 1, "under it, row %d" % row)
+	check(mine.ground.is_solid(Vector2i(2, 5)), "the stone floor holds")
+	check_equal(mine.ground.hits_left(Vector2i(1, 0)), 3, "not beside it")
+
+
+func test_handles() -> void:
+	var mine := _mine()
+	_shaft(mine, 5)
+	check(mine.stand_for(Vector2i(3, 2)) != mine.digger, "too high for the old handle")
+	mine.pickaxe.make("long")
+	check_equal(mine.stand_for(Vector2i(3, 2)), mine.digger, "the long one reaches it from the ground")
+	check(mine.stand_for(Vector2i(3, 1)) != mine.digger, "but not 3 up")
+	var steady := mine.hold_seconds()
+	mine.pickaxe.make("light")
+	check(is_equal_approx(mine.hold_seconds() * 1.35, steady), "the light one is faster")
+	check_equal(mine.pickaxe.reach(), 1, "and shorter")
+
+
+func test_gems() -> void:
+	var mine := _mine(5)
+	mine.pickaxe.make("amethyst")
+	_break(mine, Vector2i(2, 0))
+	check(mine.lit_blocks().is_empty(), "dirt lights nothing up")
+	mine.dig(Vector2i(2, 1))
+	var lit := mine.lit_blocks()
+	check(lit.size() >= 2 and lit.values().all(func(ore: String) -> bool: return ore == "copper_ore"), "the vein")
+	mine = _with_parts(["topaz"], 0)
+	var bolts := 0
+	for number: int in 400:
+		var hits := mine.pickaxe.extra_hits(mine.ground, Vector2i(2, 0), mine._luck)
+		check(hits.size() in [0, 3], "3 blocks at once")
+		bolts += 1 if hits.size() == 3 else 0
+	check(bolts > 35 and bolts < 90, "about 15 in 100, got %d in 400" % bolts)
+
+
+## The test of this step in the plan: two builds make you dig differently.
+func test_builds_differ() -> void:
+	var seconds: Dictionary = {}
+	for build: Array in [[], ["hammer"], ["chisel"], ["light"], ["topaz"], ["hammer", "light", "topaz"], ["chisel", "light", "topaz"]]:
+		for from_top: bool in [false, true]:
+			var mine := _with_parts(build, 1)
+			var before := _hits_done
+			for room: int in 12:
+				check(_clear_room(mine, from_top), "%s clears a room" % [build])
+				mine.run(1.0)
+			seconds[[build, from_top]] = (_hits_done - before) / 12.0 * mine.hold_seconds()
+		print("  %-32s %.1f s per room from below, %.1f s from the top" % [
+			build, seconds[[build, false]], seconds[[build, true]]])
+		var best := minf(seconds[[build, false]], seconds[[build, true]])
+		var plain := minf(seconds[[[], false]], seconds[[[], true]])
+		check(build.is_empty() or (best < plain * 0.95 and best > plain * 0.25), "%s helps, but not too much" % [build])
+	check(seconds[[["chisel"], true]] < seconds[[["chisel"], false]], "the Chisel likes to start at the top")
+
+
 func test_every_picture_exists() -> void:
 	var mine := _mine()
 	var wall := MineWall.new(mine)
@@ -317,6 +404,16 @@ func _break(mine: MineRules, block: Vector2i) -> void:
 		mine.dig(block)
 
 
+## A mine without ores, with these parts, and sharpened this many times.
+func _with_parts(parts: Array, sharpened: int) -> MineRules:
+	var mine := _mine()
+	mine._luck.seed = 7
+	mine.pickaxe.sharpened = sharpened
+	for part: String in parts:
+		mine.pickaxe.make(part)
+	return mine
+
+
 ## A narrow shaft down from where you are.
 func _shaft(mine: MineRules, rows: int) -> void:
 	for row: int in rows:
@@ -324,7 +421,7 @@ func _shaft(mine: MineRules, rows: int) -> void:
 
 
 ## Digs like a player who touches whatever is left. False when that doesn't work out.
-func _clear_room(mine: MineRules) -> bool:
+func _clear_room(mine: MineRules, from_top := false) -> bool:
 	var room := mine.ground.room
 	for hit: int in 2000:
 		if mine.ground.blocks_left() == 0:
@@ -332,9 +429,10 @@ func _clear_room(mine: MineRules) -> bool:
 		var touched := MineRules.NOWHERE
 		for row: int in range(mine.ground.top(), mine.ground.floor_row()):
 			for column: int in MineRules.COLUMNS:
-				if mine.can_dig(Vector2i(column, row)):
+				if mine.can_dig(Vector2i(column, row)) and (touched == MineRules.NOWHERE or not from_top):
 					touched = Vector2i(column, row)
 		mine.dig(mine.meant_by(touched))
+		_hits_done += 1
 		if mine.ground.blocks_left() > 0:
 			mine.run(0.2)
 		if mine.ground.room != room:

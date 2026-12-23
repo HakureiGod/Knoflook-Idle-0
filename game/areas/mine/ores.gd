@@ -78,3 +78,16 @@ func _add_vein(
 	for cell: Vector2i in vein:
 		found[cell] = ore
 		free.erase(cell)
+
+
+## All blocks of the vein this block belongs to.
+func vein_at(cell: Vector2i) -> Array[Vector2i]:
+	var ore := ore_at(cell)
+	var vein: Array[Vector2i] = []
+	if not ore.is_empty():
+		vein.append(cell)
+	for known: Vector2i in vein:  # it grows while we look
+		for side: Vector2i in SIDES:
+			if known + side not in vein and ore_at(known + side) == ore:
+				vein.append(known + side)
+	return vein
