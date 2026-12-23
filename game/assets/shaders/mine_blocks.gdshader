@@ -41,6 +41,6 @@ void fragment() {
 				break;
 			}
 		}
-		COLOR = vec4(lit(color, at), 1.0);
+		COLOR = vec4(lit(color, at, TIME), 1.0);
 	}
 }

@@ -7,21 +7,35 @@ const int MOST_LIGHTS = 16;
 const float REACH = 80.0;
 const vec3 NIGHT_TINT = vec3(0.5, 0.5, 0.66);
 const vec3 LANTERN_TINT = vec3(1.22, 1.08, 0.88);
+// The flicker: how many pixels the light grows and shrinks, and how much brighter it gets, in how many steps.
+const float FLICKER_REACH = 5.0;
+const float FLICKER_LIGHT = 0.12;
+const float FLICKER_STEPS = 3.0;
 
 uniform vec2 scroll = vec2(0.0);
 uniform vec2 lights[MOST_LIGHTS];  // the middle of each Worker
 uniform int light_count = 0;
 
-// 0 in the dark, 1 next to a Worker, in four flat rings with a ragged edge.
-float lantern_light(vec2 at) {
-	float near = 10000.0;
-	for (int i = 0; i < light_count; i++) {
-		near = min(near, length((at - lights[i]) * vec2(1.0, 1.05)));
-	}
-	near = (near + (mod(at.x * 7.0 + at.y * 13.0, 5.0) - 2.0) * 0.5) / REACH;
-	return near < 0.3 ? 1.0 : near < 0.5 ? 0.75 : near < 0.72 ? 0.5 : near < 1.0 ? 0.25 : 0.0;
+// How a lantern burns right now, from about -1 (low) to 1 (high). A few slow waves together, so it never
+// looks like a machine, and each lantern has its own moment.
+float flame(int lantern, float time) {
+	float own = float(lantern) * 2.4;
+	return 0.5 * sin(time * 1.9 + own) + 0.3 * sin(time * 3.7 + own * 1.7) + 0.2 * sin(time * 6.1 + own * 2.9);
 }
 
-vec3 lit(vec3 color, vec2 at) {
-	return color * mix(NIGHT_TINT, LANTERN_TINT, lantern_light(at));
+// 0 in the dark, about 1 next to a Worker, in four flat rings with a ragged edge.
+float lantern_light(vec2 at, float time) {
+	float ragged = (mod(at.x * 7.0 + at.y * 13.0, 5.0) - 2.0) * 0.5;
+	float brightest = 0.0;
+	for (int i = 0; i < light_count; i++) {
+		float burns = flame(i, time);
+		float near = (length((at - lights[i]) * vec2(1.0, 1.05)) + ragged) / (REACH + round(burns * FLICKER_REACH));
+		float ring = near < 0.3 ? 1.0 : near < 0.5 ? 0.75 : near < 0.72 ? 0.5 : near < 1.0 ? 0.25 : 0.0;
+		brightest = max(brightest, ring * (1.0 + round(burns * FLICKER_STEPS) / FLICKER_STEPS * FLICKER_LIGHT));
+	}
+	return brightest;
+}
+
+vec3 lit(vec3 color, vec2 at, float time) {
+	return color * mix(NIGHT_TINT, LANTERN_TINT, lantern_light(at, time));
 }

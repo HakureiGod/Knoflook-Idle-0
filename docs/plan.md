@@ -214,7 +214,7 @@ An area is only done when every line is true. This list is what stops half-finis
 It should look like Knoflook Idle at first sight, only calmer. The rules are the ones you already set for the other games.
 
 - **One pixel size:** large pixels, flat colours, outlines of exactly one pixel, no smoothing.
-- **Depth and light:** the old drawings, with light on dug edges, flat shadows, and a light and a dark side on trees. The mine is dark, with rings of warm light around the Workers. Chosen on 23 December 2026 from five examples.
+- **Depth and light:** the old drawings, with light on dug edges, flat shadows, and a light and a dark side on trees. The mine is dark, with rings of warm light around the Workers that flicker like a calm flame. Chosen on 23 December 2026 from five examples.
 - **The mine is flat 2D.** The forest, lake, Farm and Dungeon are small 3D worlds with flat sprites in them.
 - **Workers keep their pixel size** in 3D views, whatever the distance.
 - **Your sprites first:** they are copied from the current game. Anything missing gets a placeholder.
@@ -390,4 +390,5 @@ A parking spot. Nothing here is in a milestone, so add freely.
 - A museum where visitors pay to see your fossils and trophies
 - Characters from Knoflook Nights and Knoflook Pond as rare Workers
 - Forest jobs per season: maple syrup, beehives, log sleds
+- A setting to turn the flicker of the lanterns off, once there is a settings window
 - An eighth layer below The Core
