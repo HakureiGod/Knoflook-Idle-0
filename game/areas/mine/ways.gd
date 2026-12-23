@@ -29,7 +29,7 @@ func can_dig(cell: Vector2i) -> bool:
 
 
 ## The block you mean when you touch this cell: itself, the ground under an open place, or the nearest one.
-## When fallen dirt is in the way, you dig towards it from where you are.
+## With dirt above you and no way out, you first break through it, straight up.
 func meant_by(cell: Vector2i, digger: Vector2i, reach: int) -> Vector2i:
 	var block := _nearest_block(cell)
 	if block == NOWHERE:
@@ -37,6 +37,11 @@ func meant_by(cell: Vector2i, digger: Vector2i, reach: int) -> Vector2i:
 	var stand := stand_for(block, digger, reach)
 	if stand == digger or not path(digger, stand).is_empty():
 		return block
+	if _ground.is_under_dirt(digger):
+		var above := digger + Vector2i.UP
+		while _ground.is_open(above):
+			above += Vector2i.UP
+		return above
 	var best := NOWHERE
 	for side: Vector2i in SIDES:
 		var beside := digger + side
@@ -47,6 +52,7 @@ func meant_by(cell: Vector2i, digger: Vector2i, reach: int) -> Vector2i:
 
 
 ## Where you stand to dig this block: where you are now if that works, else on top of it, else beside it.
+## You only go under loose dirt when there is no other way.
 ## A reach of 2 looks for the nearest ground you can hit it from, before you have to jump.
 func stand_for(block: Vector2i, digger: Vector2i, reach: int) -> Vector2i:
 	var beside: Array[Vector2i] = []
@@ -57,12 +63,17 @@ func stand_for(block: Vector2i, digger: Vector2i, reach: int) -> Vector2i:
 		return digger
 	if reach > 1:
 		var place := _nearest_in_reach(block, beside, digger, reach)
-		if place != NOWHERE:
+		if place != NOWHERE and not _ground.is_under_dirt(place):
 			return place
+	var best := NOWHERE
 	for place: Vector2i in beside:
-		if has_floor(place):
-			return place
-	return NOWHERE if beside.is_empty() else beside[0]
+		if best == NOWHERE or _worse(place) < _worse(best):
+			best = place
+	return best
+
+
+func _worse(place: Vector2i) -> int:
+	return (2 if _ground.is_under_dirt(place) else 0) + (0 if has_floor(place) else 1)
 
 
 ## The way through open cells, without the start. Empty when you are already there.
@@ -121,7 +132,11 @@ func _nearest_in_reach(block: Vector2i, beside: Array[Vector2i], digger: Vector2
 	var costs := _costs(digger, {})
 	var best := NOWHERE
 	for place: Vector2i in places:
-		if has_floor(place) and costs.has(place) and (best == NOWHERE or costs[place] < costs[best]):
+		if not has_floor(place) or not costs.has(place):
+			continue
+		if _ground.is_under_dirt(place):
+			costs[place] += FAR
+		if best == NOWHERE or costs[place] < costs[best]:
 			best = place
 	return best
 
@@ -137,8 +152,11 @@ func _nearest_block(cell: Vector2i) -> Vector2i:
 					return below
 				break
 	var best := NOWHERE
-	var best_distance := HELPS_WITHIN
-	for row: int in range(cell.y - 2, cell.y + 3):
+	# On dirt, any distance is fine: you always get as close as you can.
+	var is_dirt := _ground.is_dirt(cell)
+	var best_distance := float(FAR) if is_dirt else HELPS_WITHIN
+	var rows := _ground.floor_row() - _ground.top() if is_dirt else 2
+	for row: int in range(cell.y - rows, cell.y + rows + 1):
 		for column: int in MineGround.COLUMNS:
 			var other := Vector2i(column, row)
 			var distance := Vector2(other).distance_to(Vector2(cell))

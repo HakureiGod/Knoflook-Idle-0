@@ -7,7 +7,8 @@ extends RefCounted
 signal landed
 
 const BLOCK := PixelSize.BLOCK
-const GET_AWAY := 0.12
+## Seconds to come up through falling dirt.
+const POP := 0.15
 const SINK_SPEED := 460.0  # art pixels per second, when the block under you gets lower
 ## A bigger step down than this is a real fall.
 const FALLS_FROM := 15.0
@@ -33,6 +34,9 @@ var _move_for := 0.0
 var _move_from := Vector2.ZERO
 var _fall_speed := 0.0
 var _floor_broke := false
+var _rides: Callable
+var _rides_for := 0.0
+var _ride_from := Vector2.ZERO
 var _squash := 0.0
 var _landed_for := LANDING_FOR
 var _swing := 1.0  # 0 at the start of a swing, 1 when it is over
@@ -61,7 +65,7 @@ func go_to(from: Vector2i, to: Vector2i) -> void:
 
 
 func is_there() -> bool:
-	return _moves.is_empty() and _ground(_rules.digger).y - feet.y < FALLS_FROM
+	return not _rides.is_valid() and _moves.is_empty() and _ground(_rules.digger).y - feet.y < FALLS_FROM
 
 
 ## The floor is gone: you fall, slowly at first.
@@ -71,12 +75,18 @@ func drop() -> void:
 	_floor_broke = true
 
 
-## When dirt comes down in the column you are in, you jump straight to where the rules say you are.
-func get_away(column: int) -> void:
-	if floori(feet.x / BLOCK) == column and _rules.digger.x != column:
-		_start([{"kind": MineMoves.Kind.HOP, "to": _rules.digger, "rows": 0, "seconds": GET_AWAY}])
-	elif not _moves.is_empty() and _rules.digger.x == column:
-		_moves.clear()
+## Dirt falls where you are: you pop out on top and ride down on it. height_left: how far it still has to go.
+func ride(height_left: Callable) -> void:
+	_moves.clear()
+	_fall_speed = 0.0
+	_rides = height_left
+	_rides_for = 0.0
+	_ride_from = feet
+
+
+## The ground moved while you were on your way there.
+func stop() -> void:
+	_moves.clear()
 
 
 ## The ground under you, in art pixels of the mine. A jump doesn't change it, so the view stays calm.
@@ -102,6 +112,9 @@ func pass_time(delta: float) -> void:
 	_swing = minf(1.0, _swing + delta / SWING)
 	_landed_for += delta
 	_squash = LANDING * maxf(0.0, 1.0 - _landed_for / LANDING_FOR)
+	if _rides.is_valid():
+		_ride(delta)
+		return
 	if _moves.is_empty():
 		_settle(delta)
 		return
@@ -176,6 +189,18 @@ func _start(moves: Array[Dictionary]) -> void:
 	_move_for = 0.0
 	_move_from = feet
 	_fall_speed = 0.0
+
+
+func _ride(delta: float) -> void:
+	_rides_for += delta
+	var height: float = _rides.call()
+	var place := _ground(_rules.digger) - Vector2(0.0, height)
+	var share := minf(1.0, _rides_for / POP)
+	feet = _ride_from.lerp(place, 1.0 - pow(1.0 - share, 2.0))
+	_squash = -3.0 * (1.0 - share)
+	if share >= 1.0 and height <= 0.0:
+		_rides = Callable()
+		_land()
 
 
 ## Falls to the ground, or sinks along with the block you are digging away under you.

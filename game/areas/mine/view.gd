@@ -31,6 +31,8 @@ var _finger_for := 0.0
 ## While holding, you stay on this block until it is gone, also when the view moves.
 var _held_block := MineRules.NOWHERE
 var _held_at := Vector2.ZERO
+## The cell you touched, while you first have to break out from under dirt. NOWHERE otherwise.
+var _way_out_to := MineRules.NOWHERE
 ## The next hit to do: {block, wait}. {} for none.
 var _next: Dictionary = {}
 var _rest := 0.0  # until you can hit again
@@ -131,9 +133,22 @@ func _process(delta: float) -> void:
 func _want(wait: float) -> void:
 	var block := _held_block
 	var is_same := _finger == Finger.HOLDING and _finger_at.distance_to(_held_at) < TAP_ROOM * pixel
+	if is_same and not rules.can_dig(block):
+		var following: Vector2i = rules.next_after(block)
+		if following == MineRules.NOWHERE and block.x != rules.digger.x:
+			# Done here: on to the one behind it.
+			var behind := block + Vector2i(signi(block.x - rules.digger.x), 0)
+			following = behind if rules.can_dig(behind) else rules.next_after(behind)
+		_held_block = following
+		if following != MineRules.NOWHERE and not rules.can_dig(following):
+			return  # it is still falling into its place
+		block = following
 	if not is_same or not rules.can_dig(block):
-		block = rules.meant_by(_cell_at(_finger_at))
+		var touched := _cell_at(_finger_at)
+		block = rules.meant_by(touched)
 		_held_at = _finger_at
+		var breaks_out: bool = block.x == rules.digger.x and block.y < rules.digger.y and block != touched
+		_way_out_to = touched if breaks_out else MineRules.NOWHERE
 	_held_block = block
 	if block == MineRules.NOWHERE:
 		return
@@ -145,7 +160,7 @@ func _dig_when_ready() -> void:
 	if _next.is_empty() or not _digger.is_there():
 		return
 	var block: Vector2i = _next.block
-	if _falls.is_falling(block.x):
+	if _falls.is_in_the_air(block):
 		return
 	if not rules.can_dig(block):
 		_next = {}
@@ -177,14 +192,22 @@ func _dig_when_ready() -> void:
 		Input.vibrate_handheld(VIBRATE)
 
 
+## With you under it, you pop out on top, and go on in the same direction as before.
 func _on_fell(fall: Dictionary) -> void:
-	if fall.burst != MineRules.NOWHERE:
-		_bits.hit(rules.digger + Vector2i.UP, Art.picture("blocks_under_1"), Vector2i.UP,
-			{"broke": true, "damage": 1})
-		Sounds.play("break")
-		if not fall.ore.is_empty():
-			_loot.pop(fall.ore, rules.digger + Vector2i.UP)
-	_digger.get_away(fall.column)
+	if not fall.carried:
+		if rules.digger.x == fall.column:
+			_digger.stop()
+		return
+	_digger.ride(_falls.height_left.bind(fall.column))
+	_bits.ring(fall.from)
+	_bits.shatter(rules.digger, Art.picture("blocks_under_1"))
+	Sounds.play("break")
+	var is_going_on := _way_out_to != MineRules.NOWHERE
+	if _held_block != MineRules.NOWHERE:
+		_held_block = rules.meant_by(_way_out_to if is_going_on else rules.digger + _held_block - fall.from)
+	if not _next.is_empty() or (is_going_on and _finger == Finger.UP):
+		_next = {} if _held_block == MineRules.NOWHERE else {"block": _held_block, "wait": rules.hold_seconds()}
+	_way_out_to = MineRules.NOWHERE
 
 
 ## The more blocks came down, the harder it hits.

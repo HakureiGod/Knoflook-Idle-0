@@ -5,8 +5,8 @@ extends AreaRules
 
 ## This column lost its support and will fall in a moment, from this row up.
 signal loosened(column: int, bottom: int)
-## {column, by, rows: the new rows from the lowest up, burst: the cell of a block that broke on your head,
-## ore: what was in it}
+## {column, by, rows: the new rows from the lowest up, carried: you popped out on top, from: the cell you
+## were in}
 signal fell(fall: Dictionary)
 ## The room is cleared, and its floor starts to crack.
 signal floor_cracked
@@ -105,17 +105,20 @@ func dig(block: Vector2i) -> Dictionary:
 		for cell: Vector2i in ground.ores.vein_at(result.origin):
 			_lit[cell] = true
 	result.extra = [] as Array[Dictionary]
+	var dug: Array[int] = [block.x]  # the columns you broke something in
 	var any_broke: bool = result.broke
 	for hit: Dictionary in extra:
 		var done := _hit(hit.cell, hit.damage)
 		done.from = hit.from
 		result.extra.append(done)
-		any_broke = any_broke or done.broke
+		if done.broke:
+			any_broke = true
+			dug.append(hit.cell.x)
 	# You drop when there is nothing under you: a high block is hit in the middle of a jump.
 	var stood := digger
 	_fall()
 	if any_broke or digger != stood:
-		_find_loose()
+		_find_loose(dug)
 	if any_broke:
 		_check_cleared()
 	return result
@@ -144,9 +147,13 @@ func lit_blocks() -> Dictionary[Vector2i, String]:
 ## Goes to an open cell. What you held up there can come down.
 func move_to(cell: Vector2i) -> void:
 	_rests_for = 0.0
-	if cell != digger:
-		digger = cell
-		_find_loose()
+	if cell == digger:
+		return
+	var is_new := cell.x != digger.x
+	digger = cell
+	_find_loose()
+	if is_new and is_under(cell.x):
+		_loose[cell.x] = float(_content.tremble_above_you)
 
 
 ## Damage of one hit.
@@ -219,11 +226,32 @@ func floor_cracks() -> float:
 	return 0.0 if _opens_in == INF else clampf(1.0 - _opens_in / float(_content.collapse_seconds), 0.0, 1.0)
 
 
-## The lowest block of this column with nothing under it, or MineGround.NONE. Your head holds up what is
-## right above it, but only when you can't hop aside.
+## The lowest block of this column with nothing under it, or MineGround.NONE.
 func hanging(column: int) -> int:
-	var can_hop := is_open_cell(digger + Vector2i.LEFT) or is_open_cell(digger + Vector2i.RIGHT)
-	return ground.hanging(column, NOWHERE if can_hop else digger)
+	return ground.hanging(column)
+
+
+## If you are right under the dirt that hangs in this column.
+func is_under(column: int) -> bool:
+	var bottom := hanging(column)
+	return bottom != MineGround.NONE and digger.x == column and digger.y > bottom
+
+
+## The block you go on with after you dug away this one, without choosing again: the one that is about to
+## fall into its place (the same cell, so you wait for it), or the next one up when you dig over your head.
+## NOWHERE when there is none.
+func next_after(cell: Vector2i) -> Vector2i:
+	if not is_open_cell(cell) or not is_loose(cell.x):
+		return NOWHERE
+	var bottom := hanging(cell.x)
+	if bottom == MineGround.NONE or cell.y <= bottom:
+		return NOWHERE
+	if is_under(cell.x):
+		return Vector2i(cell.x, bottom) if cell.y < digger.y else NOWHERE
+	var highest := bottom
+	while ground.is_solid(Vector2i(cell.x, highest - 1)):
+		highest -= 1
+	return cell if cell.y >= highest + ground.drop_height(cell.x, bottom) else NOWHERE
 
 
 func is_loose(column: int) -> bool:
@@ -297,53 +325,41 @@ func _experience_for(tough: int) -> int:
 	return int(_content.experience) + tough - int(_content.hits)
 
 
-## Every column with dirt over an open place starts to tremble.
-func _find_loose() -> void:
+## Every column with dirt over an open place starts to tremble: long when you are under it, and only a
+## moment when you are digging it away yourself.
+func _find_loose(dug: Array[int] = []) -> void:
 	for column: int in COLUMNS:
 		var bottom := hanging(column)
 		if bottom == MineGround.NONE:
 			_loose.erase(column)
-		elif not _loose.has(column):
-			_loose[column] = float(_content.tremble_seconds)
+			continue
+		var trembles := float(_content.tremble_seconds)
+		if is_under(column):
+			trembles = float(_content.tremble_above_you)
+		elif column in dug:
+			trembles = float(_content.tremble_you_dig)
+		if not _loose.has(column):
+			_loose[column] = trembles
 			loosened.emit(column, bottom)
+		else:
+			_loose[column] = minf(_loose[column], trembles)
 
 
+## Lets a column fall. When you are under it, you pop out on top.
 func _drop_column(column: int) -> void:
 	var bottom := hanging(column)
 	if bottom == MineGround.NONE:
 		return
-	var by := 0
-	while is_open_cell(Vector2i(column, bottom + by + 1)):
-		by += 1
-	var burst := NOWHERE
-	var ore := ""
-	if digger.x == column and digger.y > bottom and digger.y <= bottom + by and not _hop_aside():
-		# Nowhere to go: the lowest one breaks on your head, and you hold up the rest.
-		burst = Vector2i(column, bottom)
-		var tough := ground.whole_hits(ground.origin(burst))
-		ore = ground.ore_at(burst)
-		ground.take_hits(burst, 1_000_000)
-		_break_open(tough, ore)
-		by = digger.y - bottom
-		bottom -= 1
+	var by := ground.drop_height(column, bottom)
+	var from := digger
+	var carried := digger.x == column and digger.y > bottom and digger.y <= bottom + by
 	var rows := ground.drop(column, bottom, by)
-	fell.emit({"column": column, "by": by, "rows": rows, "burst": burst, "ore": ore})
+	if carried:
+		digger = Vector2i(column, rows[-1] - 1)
+	fell.emit({"column": column, "by": by, "rows": rows, "carried": carried, "from": from})
 	_fall()
 	_find_loose()
 	_check_cleared()
-
-
-## Jumps to an open place beside you, best with ground under it.
-func _hop_aside() -> bool:
-	var best := NOWHERE
-	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
-		var place := digger + side
-		if is_open_cell(place) and (best == NOWHERE or has_floor(place)):
-			best = place
-	if best == NOWHERE:
-		return false
-	digger = best
-	return true
 
 
 ## Drops you to the ground.

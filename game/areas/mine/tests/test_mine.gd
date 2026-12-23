@@ -104,41 +104,65 @@ func test_dirt_without_support_falls() -> void:
 	check_equal(mine.digger, Vector2i(2, 4), "you were beside it")
 
 
-func test_you_hop_aside() -> void:
+func test_you_pop_out_on_top() -> void:
 	var mine := _mine()
 	_shaft(mine, 5)
 	_break(mine, Vector2i(3, 4))
 	mine.move_to(Vector2i(3, 4))
-	mine.run(1.0)
-	check_equal(mine.digger, Vector2i(2, 4), "back in the shaft")
-	check(mine.ground.is_solid(Vector2i(3, 4)), "the dirt is where you were")
+	var before := mine.broken
+	mine.run(0.7)
+	check_equal(mine.digger, Vector2i(3, 4), "over your head it waits longer")
+	mine.run(0.2)
+	check_equal(mine.digger, Vector2i(3, 0), "on top of what fell")
+	check(mine.ground.is_solid(Vector2i(3, 1)) and mine.ground.is_solid(Vector2i(3, 4)), "all of it came down")
+	check_equal(mine.broken, before, "nothing breaks for free")
+	check_equal(mine.path(mine.digger, Vector2i(5, -1)).is_empty(), false, "never walled in")
 
 
-func test_it_bursts_when_you_cannot_get_away() -> void:
+func test_a_column_beside_you_falls_quickly() -> void:
 	var mine := _mine()
-	# A closed place: you at (3, 4), dirt on both sides, and the shaft filled up.
 	_shaft(mine, 5)
 	_break(mine, Vector2i(3, 4))
-	mine.run(1.0)
-	mine.digger = Vector2i(2, 4)
-	for row: int in 5:
-		mine.ground._rows[row][2] = 3 if row < 3 else 0
-	var before := mine.broken
+	check_equal(mine.next_after(Vector2i(3, 4)), Vector2i(3, 4), "you wait for the next one")
+	mine.run(0.11)
+	check(mine.can_dig(Vector2i(3, 4)), "it is there at once when you dig it yourself")
+	check_equal(mine.digger, Vector2i(2, 4), "you stay where you are")
+	_break(mine, Vector2i(3, 4))
+	mine.move_to(Vector2i(3, 4))
+	mine.move_to(Vector2i(2, 4))
+	mine.run(0.26)
+	check(mine.ground.is_solid(Vector2i(3, 4)), "stepping out lets it fall")
+
+
+func test_next_after() -> void:
+	var mine := _mine()
+	_shaft(mine, 5)
+	check_equal(mine.next_after(Vector2i(2, 4)), MineRules.NOWHERE, "nothing falls here")
+	mine.ground._touch(1)[2] = 3
+	mine.ground._touch(2)[2] = 3
 	mine._find_loose()
-	mine.run(1.0)
-	check_equal(mine.broken, before + 1, "one block broke on your head")
-	check_equal(mine.digger, Vector2i(2, 4), "you are fine")
-	check(mine.ground.is_open(mine.digger), "and not inside the dirt")
-	check(mine.ground.is_solid(Vector2i(2, 3)), "you hold up the rest")
-	check(not mine.is_loose(2), "it is still")
+	check_equal(mine.next_after(Vector2i(2, 3)), Vector2i(2, 2), "you go on up")
 
 
-func test_fallen_dirt_in_the_way() -> void:
+func test_you_stay_out_from_under_dirt() -> void:
+	var mine := _mine()
+	_shaft(mine, 5)
+	for row: int in 5:
+		mine.ground._touch(row)[4] = 0 if row > 1 else 3
+	mine.digger = Vector2i(0, -1)
+	check_equal(mine.stand_for(Vector2i(3, 4)), Vector2i(2, 4), "in the open shaft, not under column 4")
+
+
+func test_breaking_out() -> void:
 	var mine := _mine()
 	_shaft(mine, 5)
 	for row: int in 5:
 		mine.ground._rows[row][2] = 3 if row in [1, 2, 3] else 0
-	check(mine.meant_by(Vector2i(4, 0)) in [Vector2i(2, 3), Vector2i(3, 4)], "you dig from where you are")
+	check_equal(mine.meant_by(Vector2i(4, 0)), Vector2i(2, 3), "first straight up")
+	mine.ground._touch(3)[2] = 0
+	check_equal(mine.meant_by(Vector2i(4, 0)), Vector2i(2, 2), "also when it is higher")
+	mine = _mine()
+	check(mine.meant_by(Vector2i(5, 4)) != MineRules.NOWHERE, "a block deep in the dirt brings you close")
 
 
 func test_a_long_random_dig_never_gets_stuck() -> void:

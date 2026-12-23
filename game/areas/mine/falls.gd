@@ -33,6 +33,24 @@ func is_falling(column: int) -> bool:
 	return _falls.any(func(fall: Dictionary) -> bool: return fall.column == column)
 
 
+## If the block in this cell is still in the air.
+func is_in_the_air(cell: Vector2i) -> bool:
+	for fall: Dictionary in _falls:
+		var number: int = fall.rows.find(cell.y)
+		if fall.column == cell.x and number >= 0 and _after(fall, number) < 0.0:
+			return true
+	return false
+
+
+## How far the top of a falling column still is above its place, in art pixels. 0 when it is down.
+func height_left(column: int) -> float:
+	for fall: Dictionary in _falls:
+		var last: int = fall.rows.size() - 1
+		if fall.column == column and _after(fall, last) < 0.0:
+			return _height(fall, last)
+	return 0.0
+
+
 func pass_time(delta: float) -> void:
 	var moving: Dictionary[Vector2i, Dictionary] = {}
 	for column: int in MineRules.COLUMNS:
@@ -51,6 +69,7 @@ func pass_time(delta: float) -> void:
 
 func _on_fell(fall: Dictionary) -> void:
 	if not fall.rows.is_empty():
+		_falls = _falls.filter(func(old: Dictionary) -> bool: return old.column != fall.column)
 		_falls.append({"column": fall.column, "by": fall.by, "rows": fall.rows, "time": 0.0, "landed": 0, "done": false})
 
 
@@ -68,20 +87,16 @@ func _tremble(column: int, delta: float, moving: Dictionary[Vector2i, Dictionary
 
 
 func _move(fall: Dictionary, moving: Dictionary[Vector2i, Dictionary]) -> void:
-	var height := float(fall.by * BLOCK)
-	var falls_for := sqrt(2.0 * height / GRAVITY)
 	var count: int = fall.rows.size()
 	var still := true
 	for number: int in count:
-		var time: float = fall.time - NEXT_AFTER * mini(number, MOST_SHOWN)
-		var after := time - falls_for
+		var after := _after(fall, number)
 		if after >= SQUASH_FOR:
 			continue
 		still = false
 		var cell := Vector2i(fall.column, fall.rows[number])
 		if after < 0.0:
-			var fallen := 0.5 * GRAVITY * pow(maxf(0.0, time), 2.0)
-			moving[cell] = {"offset": Vector2(0.0, roundf(fallen - height)), "squash": 0.0}
+			moving[cell] = {"offset": Vector2(0.0, -roundf(_height(fall, number))), "squash": 0.0}
 		else:
 			moving[cell] = {"offset": Vector2.ZERO, "squash": roundf(SQUASH * sin(after / SQUASH_FOR * PI))}
 		if number >= fall.landed and after >= 0.0 and number < MOST_SHOWN:
@@ -89,3 +104,17 @@ func _move(fall: Dictionary, moving: Dictionary[Vector2i, Dictionary]) -> void:
 			_bits.landing(cell, 1.0 if number == 0 else 0.0)
 			landed.emit(count, number == 0)
 	fall.done = still
+
+
+## Seconds since this block landed. Below 0 is still falling.
+func _after(fall: Dictionary, number: int) -> float:
+	return _time_of(fall, number) - sqrt(2.0 * fall.by * BLOCK / GRAVITY)
+
+
+func _height(fall: Dictionary, number: int) -> float:
+	return fall.by * BLOCK - 0.5 * GRAVITY * pow(maxf(0.0, _time_of(fall, number)), 2.0)
+
+
+## The higher ones start a little later.
+func _time_of(fall: Dictionary, number: int) -> float:
+	return fall.time - NEXT_AFTER * mini(number, MOST_SHOWN)

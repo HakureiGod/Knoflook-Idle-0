@@ -85,9 +85,11 @@ How digging works, chosen on 23 December 2026:
 - **Sharper pickaxe:** gold for +1 damage per hit, more expensive each time. Tool builds go on from here.
 - **Learning by doing:** a hand shows the first tap, the bag appears with your first ore, coins fly to your
   gold, and the pickaxe button glows when you can pay for it.
-- **Falling dirt:** dirt with nothing under it falls, the whole column up to the first open place. It
-  trembles first, comes down block by block and lands with a thud. Each block lands with one hit done.
-  You hop aside; with nowhere to go, the lowest block bursts on your head without harm.
+- **Falling dirt:** dirt with nothing under it falls, the whole column up to the first open place. It never
+  hurts, never traps you and never stops your digging. A column beside you falls quickly; above you it trembles
+  longer. Each block lands with one hit done. When it falls on you, you pop out on top, ride down on it, and go on in the same direction.
+- **Same spot:** hold your finger at the bottom of a column and it keeps dropping into your pickaxe until it is
+  gone. You stand beside it, and only go under loose dirt when there is no other way.
 - **Looking back:** drag to look up your shaft; the view returns when you dig.
 
 ### Gates

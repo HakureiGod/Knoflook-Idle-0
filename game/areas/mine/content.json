@@ -10,7 +10,9 @@
   "experience": 1,
   "hold_seconds": 0.36,
   "tap_seconds": 0.18,
-  "tremble_seconds": 0.4,
+  "tremble_seconds": 0.25,
+  "tremble_above_you": 0.8,
+  "tremble_you_dig": 0.02,
   "sharpen_cost": 20,
   "sharpen_growth": 2.2,
   "parts": {

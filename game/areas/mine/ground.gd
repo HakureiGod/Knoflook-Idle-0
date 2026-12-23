@@ -115,14 +115,29 @@ func take_hits(cell: Vector2i, count: int) -> void:
 	_touch(cell.y)[cell.x] -= mini(count, hits_left(cell))
 
 
-## The lowest block in this column that hangs over an open place, or NONE. held: a cell that holds up
-## what is above it, because someone is there.
-func hanging(column: int, held: Vector2i) -> int:
+## The lowest block in this column that hangs over an open place, or NONE.
+func hanging(column: int) -> int:
 	for row: int in range(floor_row() - 1, top(), -1):
 		var cell := Vector2i(column, row)
-		if is_open(cell) and cell != held and is_solid(cell + Vector2i.UP):
+		if is_open(cell) and is_solid(cell + Vector2i.UP):
 			return row - 1
 	return NONE
+
+
+## How far that block can come down, in rows.
+func drop_height(column: int, bottom: int) -> int:
+	var by := 0
+	while is_open(Vector2i(column, bottom + by + 1)):
+		by += 1
+	return by
+
+
+## If there is dirt anywhere above this cell.
+func is_under_dirt(cell: Vector2i) -> bool:
+	for row: int in range(top(), cell.y):
+		if is_solid(Vector2i(cell.x, row)):
+			return true
+	return false
 
 
 ## Lets everything on top of this block come down by a number of rows, with one hit each.
