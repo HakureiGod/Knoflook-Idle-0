@@ -1,0 +1,82 @@
+class_name Game
+extends RefCounted
+## One running game: what you own, your skills, what is open, and the areas. No screen needed.
+
+const SAVE_VERSION := 1
+## A longer gap than this means the game was closed or in the background, in seconds.
+const AWAY_FROM := 5.0
+
+var bag := Bag.new()
+var skills := Skills.new()
+var unlocks := Unlocks.new(bag, skills)
+var areas: Array[AreaRules] = []
+
+## The time on the phone up to which everything has been played, in seconds since 1970.
+var seen := 0.0
+
+## Saved parts of areas this version doesn't have. They are kept, not deleted.
+var _unknown_areas: Dictionary = {}
+
+
+func add_area(area: AreaRules) -> void:
+	area.bag = bag
+	area.skills = skills
+	area.unlocks = unlocks
+	areas.append(area)
+
+
+## Plays up to this time on the phone. After a long gap it returns what happened while you were away:
+## {seconds, counted, areas: [{title, items}]}, otherwise {}.
+func play_until(now: float) -> Dictionary:
+	var gap := now - seen
+	seen = now
+	if gap <= 0.0:  # the phone's clock was set back
+		return {}
+	if gap < AWAY_FROM:
+		Clock.advance(areas, gap)
+		return {}
+	return _catch_up(gap)
+
+
+func away_limit() -> float:
+	return float(Content.file("time").away_hours) * 3600.0
+
+
+func to_data() -> Dictionary:
+	var parts := _unknown_areas.duplicate(true)
+	for area: AreaRules in areas:
+		parts[area.id] = area.to_data()
+	return {
+		"version": SAVE_VERSION,
+		"seen": seen,
+		"bag": bag.to_data(),
+		"skills": skills.to_data(),
+		"unlocks": unlocks.to_data(),
+		"areas": parts,
+	}
+
+
+## Add the areas first, so each gets its own part back.
+func from_data(data: Dictionary) -> void:
+	seen = float(data.get("seen", 0.0))
+	bag.from_data(data.get("bag", {}))
+	skills.from_data(data.get("skills", {}))
+	unlocks.from_data(data.get("unlocks", []))
+	_unknown_areas = data.get("areas", {}).duplicate(true)
+	for area: AreaRules in areas:
+		if _unknown_areas.has(area.id):
+			area.from_data(_unknown_areas[area.id])
+			_unknown_areas.erase(area.id)
+	unlocks.check()  # an update can make something easier to open
+
+
+func _catch_up(gap: float) -> Dictionary:
+	var counted := minf(gap, away_limit())
+	for area: AreaRules in areas:
+		area.start_counting()
+	Clock.advance(areas, counted)
+	var report := {"seconds": gap, "counted": counted, "areas": []}
+	for area: AreaRules in areas:
+		if not area.earned.is_empty():
+			report.areas.append({"title": area.title, "items": area.earned.duplicate()})
+	return report

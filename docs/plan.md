@@ -258,6 +258,16 @@ Areas never talk to each other, only to the core. So a bug in the Farm can’t b
 | A file over 400 lines gets split | The old Forest had about 1,800 lines in two files |
 | New idea halfway? It goes to Later ideas | The current milestone gets finished |
 
+### How the core works for the player
+
+Chosen on 23 December 2026. The numbers are in `game/content/`.
+
+- **Time away** counts for 8 hours at most, which can grow later, and Workers work as fast as when the game is open.
+- **Coming back** shows one window: how long you were away, and what came in for each area.
+- **Items and gold** have no limit.
+- **Large numbers** are short: 12.3K, 4.56M. They are always rounded down.
+- **Skills** go up to level 99. The first levels take a minute or so, level 30 a few days, and 99 months.
+
 ### Adding something later
 
 This is the test of the foundation, and it is tried in Milestone 0 with a fake area.

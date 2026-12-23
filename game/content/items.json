@@ -1,0 +1,4 @@
+{
+  "gold": {"name": "Gold", "picture": "coin_1"},
+  "copper_ore": {"name": "Copper ore", "picture": "ore_copper", "sells_for": 2}
+}

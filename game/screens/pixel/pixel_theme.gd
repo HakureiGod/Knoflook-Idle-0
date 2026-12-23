@@ -8,6 +8,7 @@ const TITLE_FONT := preload("res://assets/fonts/bigger_numbers.ttf")
 const TEXT_SIZE := 9
 const TITLE_SIZE := 11
 const TEXT_COLOR := Color(0.957, 0.925, 0.847)
+const BAR_COLOR := Color(0.31, 0.68, 0.36)
 const PANEL_COLOR := Color(0.067, 0.071, 0.094)
 
 const BUTTON_PICTURE := "blank_card"
@@ -53,6 +54,14 @@ static func _build(pixel: int) -> Theme:
 	panel.bg_color = PANEL_COLOR
 	panel.set_content_margin_all(4 * pixel)
 	theme.set_stylebox("panel", "PanelContainer", panel)
+	theme.set_type_variation("WindowPanel", "PanelContainer")
+	theme.set_stylebox("panel", "WindowPanel", _button_box(pixel, Color.WHITE))
+	for part: String in ["background", "fill"]:
+		var bar := StyleBoxFlat.new()
+		bar.bg_color = BAR_COLOR if part == "fill" else PANEL_COLOR
+		theme.set_stylebox(part, "ProgressBar", bar)
+	for direction: String in ["h_separation", "v_separation"]:
+		theme.set_constant(direction, "GridContainer", 4 * pixel)
 	for box: String in ["VBoxContainer", "HBoxContainer"]:
 		theme.set_constant("separation", box, 4 * pixel)
 	return theme

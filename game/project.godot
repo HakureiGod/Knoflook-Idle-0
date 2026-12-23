@@ -11,13 +11,17 @@ config_version=5
 [application]
 
 config/name="Knoflook Idle"
-config/version="0.0.9-alpha"
+config/version="0.0.10-alpha"
 config/build=0
 run/main_scene="res://screens/start/start_screen.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://assets/icon/icon.png"
 boot_splash/bg_color=Color(0.11, 0.161, 0.239, 1)
 boot_splash/show_image=false
+
+[autoload]
+
+Session="*res://screens/session/session.gd"
 
 [debug]
 

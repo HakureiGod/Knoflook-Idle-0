@@ -21,6 +21,12 @@ The code style comes from Knoflook Nights. The game plan is in `docs/plan.md`.
   private members `_like_this`, signals in the past tense.
 - Split a file before it passes 400 lines.
 
+## Rules of an area
+
+Extend `AreaRules` (`core/area_rules.gd`). Start work and pay for it in `begin()`, let time pass in `run()`, and
+use `earn()` and `spend()` so it shows up in the window when you come back. Screens reach the running game
+through `Session.game`.
+
 ## Version
 
 `MAJOR.MINOR.PATCH-stage`, set only in `game/project.godot` (`config/version`). MINOR is the milestone,

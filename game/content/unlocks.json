@@ -1,0 +1,3 @@
+{
+  "test_secret": {"name": "The secret", "needs": {"skills": {"mining": 5}}}
+}
