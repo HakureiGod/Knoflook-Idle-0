@@ -38,6 +38,10 @@ func pass_time(delta: float) -> void:
 	for column: int in MineRules.COLUMNS:
 		if _rules.is_loose(column) and not is_falling(column):
 			_tremble(column, delta, moving)
+	if _rules.floor_cracks() > 0.0:
+		var row := _rules.ground.floor_row()
+		for column: int in MineRules.COLUMNS:
+			moving[Vector2i(column, row)] = {"offset": Vector2(0.0, randi_range(0, 1)), "squash": 0.0}
 	for fall: Dictionary in _falls:
 		fall.time += delta
 		_move(fall, moving)

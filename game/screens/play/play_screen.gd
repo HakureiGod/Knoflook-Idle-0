@@ -92,6 +92,7 @@ func show_area(id: String) -> void:
 func _make_view(id: String) -> AreaView:
 	var area_view: AreaView = load(AreaList.file(id, "view.gd")).new()
 	area_view.set_rules(Session.game.area(id))
+	area_view.noted.connect(_show_note)
 	return area_view
 
 

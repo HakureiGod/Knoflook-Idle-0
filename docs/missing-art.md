@@ -94,3 +94,8 @@ In the game: **Your art** on the start screen.
 
 Blocks that hold up other blocks show cracks instead of a lower top. I made these in code
 (`game/areas/mine/cracks.gd`). Wanted: 3 see-through pictures of 32 x 32, each with more cracks.
+
+## Stone floor (Milestone 1)
+
+The floor under a room uses the top and bottom of your boss block. Wanted, if you want your own:
+1 picture of 192 x 32. The cracks over it are the ones above.

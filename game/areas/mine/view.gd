@@ -43,6 +43,9 @@ func set_rules(area_rules: AreaRules) -> void:
 	_falls = MineFalls.new(rules, _wall, _bits)
 	_falls.landed.connect(_on_landed)
 	rules.fell.connect(_on_fell)
+	rules.floor_cracked.connect(_on_floor_cracked)
+	rules.floor_opened.connect(_on_floor_opened)
+	_digger.landed.connect(_on_dropped)
 	view.add_world(_wall)
 	view.add_world(_front)
 	_front.draw.connect(func() -> void:
@@ -146,6 +149,28 @@ func _on_landed(count: int, is_first: bool) -> void:
 		Input.vibrate_handheld(roundi(lerpf(35.0, 150.0, strength)))
 
 
+func _on_floor_cracked() -> void:
+	Sounds.play("crack")
+	_shake_by(2.0, rules.seconds_to_next())
+
+
+func _on_floor_opened(row: int) -> void:
+	for column: int in MineRules.COLUMNS:
+		_bits.shatter(Vector2i(column, row), Art.picture(MineWall.FLOOR_PICTURE))
+	_wall.redraw()
+	_digger.drop()
+	Sounds.play("collapse")
+	_shake_by(5.0, 0.35)
+	Input.vibrate_handheld(200)
+	noted.emit("Cleared! %d m" % rules.depth())
+
+
+func _on_dropped() -> void:
+	_bits.landing(rules.digger, 1.0)
+	Sounds.play("thud", 0.7)
+	_shake_by(3.0, 0.2)
+
+
 func _shake_by(pixels: float, seconds: float) -> void:
 	_shake_size = maxf(pixels, _shake_size if _shake > 0.0 else 0.0)
 	_shake = maxf(seconds, _shake)
@@ -160,7 +185,7 @@ func _move_camera(delta: float) -> void:
 		_glide.stop()
 	var goal := _camera_goal()
 	var highest := -LOOK_ABOVE * BLOCK - goal
-	var lowest: float = maxf(0.0, (rules.ground.deepest + LOOK_BELOW) * BLOCK - size.y / pixel * 0.7 - goal)
+	var lowest: float = maxf(0.0, (rules.ground.floor_row() + LOOK_BELOW) * BLOCK - size.y / pixel * 0.7 - goal)
 	_looked_away = clampf(_looked_away, minf(0.0, highest), lowest)
 	goal += _looked_away
 	if _finger == Finger.LOOKING:

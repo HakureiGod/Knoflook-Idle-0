@@ -6,8 +6,11 @@ const BLOCK := PixelSize.BLOCK
 const COLUMNS := MineRules.COLUMNS
 const GONE := 4
 const KINDS := 3
-## Blocks this many rows under the deepest place you dug use these pictures, as in the old game.
-const DARKER_FROM: Dictionary[int, String] = {3: "blocks_deep", 6: "blocks_deepest"}
+## The rooms under yours use these pictures, darker the further down.
+const DARKER: Array[String] = ["blocks_deep", "blocks_deepest"]
+## Stone floors use the top and the bottom of this picture, which is as wide as the mine.
+const FLOOR_PICTURE := "boss_block"
+const FLOOR_SHADES: Array[Color] = [Color.WHITE, Color(0.62, 0.55, 0.68), Color(0.42, 0.4, 0.55)]
 const BACKGROUND_SHADE := Color(0.45, 0.45, 0.45)
 const SIDE_SHADE := Color(0.42, 0.42, 0.5)
 const SIDE_EDGE := Color(0.05, 0.04, 0.07)
@@ -99,6 +102,8 @@ func picture_at(cell: Vector2i) -> String:
 
 ## How cracked a block looks that still holds up others. 0 for none.
 func cracks_at(cell: Vector2i) -> int:
+	if cell.y == _rules.ground.floor_row():
+		return ceili(_rules.floor_cracks() * 3.0)
 	var stage := _rules.stage(cell)
 	return stage if stage < GONE and _rules.is_covered(cell) else 0
 
@@ -111,11 +116,12 @@ static func kind(cell: Vector2i) -> int:
 func _whole_picture(cell: Vector2i) -> String:
 	if _rules.is_open_cell(cell + Vector2i.UP):
 		return "blocks_top"
-	var picture := "blocks_under"
-	for from: int in DARKER_FROM:
-		if cell.y - _rules.ground.deepest >= from:
-			picture = DARKER_FROM[from]
-	return picture
+	var under := _rooms_under(cell.y)
+	return "blocks_under" if under == 0 else DARKER[mini(under, DARKER.size()) - 1]
+
+
+func _rooms_under(row: int) -> int:
+	return maxi(0, _rules.ground.room_of(row) - _rules.ground.room)
 
 
 ## The rock at the sides counts as whole blocks, except above the ground.
@@ -157,16 +163,28 @@ func _draw_blocks() -> void:
 
 
 func _draw_block(cell: Vector2i) -> void:
-	var picture := picture_at(cell)
-	if picture.is_empty():
-		return
 	var at := Vector2(cell * BLOCK - _corner)
 	var size := Vector2(BLOCK, BLOCK)
 	if _moving.has(cell):
 		at += _moving[cell].offset
 		at.y += _moving[cell].squash
 		size.y -= _moving[cell].squash
-	_blocks.draw_texture_rect(Art.picture(picture), Rect2(at, size), false)
+	if _rules.ground.is_floor(cell.y) and _rules.stage(cell) < GONE:
+		_draw_floor(cell, at)
+	else:
+		var picture := picture_at(cell)
+		if picture.is_empty():
+			return
+		_blocks.draw_texture_rect(Art.picture(picture), Rect2(at, size), false)
 	var stage := cracks_at(cell)
 	if stage > 0:
 		_blocks.draw_texture_rect(MineCracks.picture(stage, kind(_rules.ground.origin(cell))), Rect2(at, size), false)
+
+
+func _draw_floor(cell: Vector2i, at: Vector2) -> void:
+	var picture := Art.picture(FLOOR_PICTURE)
+	var shade := FLOOR_SHADES[mini(_rooms_under(cell.y), FLOOR_SHADES.size() - 1)]
+	var half := Vector2(BLOCK, BLOCK / 2.0)
+	for part: int in 2:
+		var from := Vector2(cell.x * BLOCK, part * (picture.get_height() - half.y))
+		_blocks.draw_texture_rect_region(picture, Rect2(at + Vector2(0.0, part * half.y), half), Rect2(from, half), shade)

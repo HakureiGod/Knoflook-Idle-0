@@ -1,12 +1,16 @@
 class_name MineRules
 extends AreaRules
 ## The mine: a shaft of 6 blocks wide without an end. You can dig every block that touches a dug-out place,
-## and dirt with nothing under it falls down.
+## and dirt with nothing under it falls down. A stone floor stops you until its whole room is cleared.
 
 ## This column lost its support and will fall in a moment, from this row up.
 signal loosened(column: int, bottom: int)
 ## {column, by, rows: the new rows from the lowest up, burst: the cell of a block that broke on your head}
 signal fell(fall: Dictionary)
+## The room is cleared, and its floor starts to crack.
+signal floor_cracked
+## The floor of this row is gone, and you dropped into the next room.
+signal floor_opened(row: int)
 
 const COLUMNS := MineGround.COLUMNS
 const SKILL := "mining"
@@ -25,10 +29,12 @@ var _content: Dictionary = AreaList.content("mine")
 var _rests_for := 0.0
 ## Seconds until each loose column falls.
 var _loose: Dictionary[int, float] = {}
+## Seconds until the floor breaks. INF while the room is not cleared.
+var _opens_in := INF
 
 
 func _init() -> void:
-	ground = MineGround.new(int(_content.hits), int(_content.tougher_every))
+	ground = MineGround.new(int(_content.hits), int(_content.tougher_every), int(_content.room_rows))
 
 
 func is_open_cell(cell: Vector2i) -> bool:
@@ -50,7 +56,7 @@ func is_covered(cell: Vector2i) -> bool:
 
 
 func can_dig(cell: Vector2i) -> bool:
-	if not ground.is_solid(cell):
+	if not ground.is_solid(cell) or ground.is_floor(cell.y):
 		return false
 	return SIDES.any(func(side: Vector2i) -> bool: return is_open_cell(cell + side))
 
@@ -80,7 +86,9 @@ func _nearest_block(cell: Vector2i) -> Vector2i:
 		for down: int in range(1, 4):
 			var below := cell + Vector2i.DOWN * down
 			if not is_open_cell(below):
-				return below if can_dig(below) else NOWHERE
+				if can_dig(below):
+					return below
+				break
 	var best := NOWHERE
 	var best_distance := HELPS_WITHIN
 	for row: int in range(cell.y - 2, cell.y + 3):
@@ -123,7 +131,7 @@ func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 		next += 1
 		for side: Vector2i in SIDES:
 			var other := cell + side
-			if other.y >= START.y and is_open_cell(other) and not came_from.has(other):
+			if other.y >= ground.top() - 2 and is_open_cell(other) and not came_from.has(other):
 				came_from[other] = cell
 				queue.append(other)
 	var way: Array[Vector2i] = []
@@ -150,6 +158,7 @@ func dig(block: Vector2i) -> Dictionary:
 		if block == digger + Vector2i.DOWN:
 			_fall()
 		_find_loose()
+		_check_cleared()
 	return {"damage": damage, "broke": broke, "experience": experience}
 
 
@@ -180,11 +189,11 @@ func tap_seconds() -> float:
 
 
 func status() -> String:
-	return "%d m" % depth()
+	return "%d left · %d m" % [ground.blocks_left(), depth()]
 
 
 func seconds_to_next() -> float:
-	var next := INF
+	var next := _opens_in
 	for column: int in _loose:
 		next = minf(next, _loose[column])
 	return maxf(0.0, next)
@@ -196,10 +205,20 @@ func run(seconds: float) -> void:
 	if _rests_for > hold_seconds() * 1.5:
 		_fall()
 	for column: int in _loose.keys():
+		if not _loose.has(column):
+			continue  # it got support when another column fell
 		_loose[column] -= seconds
 		if _loose[column] <= Clock.SAME_MOMENT:
 			_loose.erase(column)
 			_drop_column(column)
+	_opens_in -= seconds
+	if _opens_in <= Clock.SAME_MOMENT:
+		_open_floor()
+
+
+## How far the floor has cracked: 0 for not, up to 1 when it breaks.
+func floor_cracks() -> float:
+	return 0.0 if _opens_in == INF else clampf(1.0 - _opens_in / float(_content.collapse_seconds), 0.0, 1.0)
 
 
 ## The lowest block of this column with nothing under it, or MineGround.NONE. Your head holds up what is
@@ -214,36 +233,62 @@ func is_loose(column: int) -> bool:
 
 
 func to_data() -> Dictionary:
-	return {"digger": [digger.x, digger.y], "deepest": ground.deepest, "broken": broken, "rows": ground.to_data()}
+	return {"digger": [digger.x, digger.y], "room": ground.room, "broken": broken, "rows": ground.to_data()}
 
 
 func from_data(data: Dictionary) -> void:
-	ground.from_data(data.get("rows", {}))
-	ground.deepest = int(data.get("deepest", -1))
 	broken = int(data.get("broken", 0))
+	if data.has("room"):
+		ground.go_to_room(int(data.room))
+		ground.from_data(data.rows)
+	else:
+		# A save from before there were rooms: a fresh room, about as deep as you were.
+		ground.go_to_room(ground.room_of(maxi(0, int(data.get("deepest", 0)))))
 	var at: Array = data.get("digger", [START.x, START.y])
 	digger = Vector2i(int(at[0]), int(at[1]))
-	if not is_open_cell(digger):
-		digger = START
+	if not is_open_cell(digger) or digger.y < ground.top() - 1:
+		digger = Vector2i(START.x, ground.top() - 1)
+	_opens_in = INF
+	_loose.clear()
 	_fall()
 	_find_loose()
+	_check_cleared()
 
 
-## For the test menu: digs a narrow shaft down at once.
-func jump_down(rows: int) -> void:
-	for step: int in rows:
-		ground.take_hits(digger + Vector2i.DOWN, 1_000_000)
-		digger += Vector2i.DOWN
+## For the test menu: goes some rooms down at once.
+func skip_rooms(count: int) -> void:
+	ground.go_to_room(ground.room + count)
+	digger = Vector2i(START.x, ground.top() - 1)
+	_opens_in = INF
+	_loose.clear()
+
+
+func _check_cleared() -> void:
+	if _opens_in == INF and ground.blocks_left() == 0:
+		_opens_in = float(_content.collapse_seconds)
+		floor_cracked.emit()
+
+
+func _open_floor() -> void:
+	var row := ground.floor_row()
+	var block_experience := _experience_for(ground.toughness(row))
+	_opens_in = INF
+	ground.go_to_room(ground.room + 1)
 	_fall()
-	_find_loose()
+	floor_opened.emit(row)
+	skills.add(SKILL, int(_content.clear_bonus) * block_experience)
 
 
 ## Counts a broken block and returns the experience for it.
 func _break_open(tough: int) -> int:
 	broken += 1
-	var experience := int(_content.experience) + tough - int(_content.hits)
+	var experience := _experience_for(tough)
 	skills.add(SKILL, experience)
 	return experience
+
+
+func _experience_for(tough: int) -> int:
+	return int(_content.experience) + tough - int(_content.hits)
 
 
 ## Every column with dirt over an open place starts to tremble.
@@ -277,6 +322,7 @@ func _drop_column(column: int) -> void:
 	fell.emit({"column": column, "by": by, "rows": rows, "burst": burst})
 	_fall()
 	_find_loose()
+	_check_cleared()
 
 
 ## Jumps to an open place beside you, best with ground under it.

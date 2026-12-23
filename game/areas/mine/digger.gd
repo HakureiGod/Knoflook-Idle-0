@@ -2,6 +2,9 @@ class_name MineDigger
 extends RefCounted
 ## You on the screen: hops along the shaft, and swings the pickaxe. Only looks; the rules decide.
 
+## You came down after the floor broke.
+signal landed
+
 const BLOCK := PixelSize.BLOCK
 ## Seconds for one cell, and at most for a whole way, so digging never has to wait long.
 const HOP := 0.07
@@ -9,6 +12,7 @@ const LONGEST_WAY := 0.3
 const GET_AWAY := 0.12
 const HOP_HEIGHT := 5.0
 const FALL_SPEED := 460.0  # art pixels per second
+const DROP_GRAVITY := 700.0
 const SWING := 0.16
 const RAISED := deg_to_rad(-70.0)
 const DOWN := deg_to_rad(65.0)
@@ -24,6 +28,8 @@ var _way: Array[Vector2] = []
 var _step_seconds := HOP
 var _step := 0.0
 var _from := Vector2.ZERO
+var _falls_at := 0.0  # speed, only after the floor broke
+var _is_dropping := false
 var _swing := 1.0  # 0 at the start of a swing, 1 when it is over
 var _aim := Vector2i.DOWN
 var _faces_right := true
@@ -63,7 +69,14 @@ func get_away(column: int) -> void:
 
 
 func is_there() -> bool:
-	return _way.is_empty()
+	return _way.is_empty() and not _is_dropping
+
+
+## The floor is gone: you fall, slowly at first.
+func drop() -> void:
+	_way.clear()
+	_is_dropping = true
+	_falls_at = 0.0
 
 
 func swing_at(block: Vector2i, stand: Vector2i) -> void:
@@ -115,6 +128,13 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 func _settle(delta: float) -> void:
 	var goal := _ground(_rules.digger)
 	feet.x = move_toward(feet.x, goal.x, FALL_SPEED * delta)
+	if _is_dropping:
+		_falls_at += DROP_GRAVITY * delta
+		feet.y = move_toward(feet.y, goal.y, _falls_at * delta)
+		if feet.y == goal.y:
+			_is_dropping = false
+			landed.emit()
+		return
 	feet.y = move_toward(feet.y, goal.y, FALL_SPEED * delta)
 
 

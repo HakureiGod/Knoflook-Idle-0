@@ -2,6 +2,9 @@ class_name AreaView
 extends PixelPane
 ## The base of every area's view: draws what its rules say, and passes your taps on to them.
 
+## Something short to show at the top of the screen.
+signal noted(text: String)
+
 var rules: AreaRules
 
 

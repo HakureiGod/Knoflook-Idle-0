@@ -3,7 +3,7 @@ extends GameScreen
 ## Shortcuts for testing: go deeper, gain levels, see the speed, start over. Not for the finished game.
 
 const SURE_FOR := 3.0
-const METRES := 25
+const ROOMS := 4
 
 var _sure_left := 0.0
 
@@ -12,11 +12,11 @@ var _sure_left := 0.0
 
 
 func _ready() -> void:
-	%Deeper.text = "%d m deeper" % METRES
+	%Deeper.text = "%d rooms deeper" % ROOMS
 	%Deeper.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")
-		mine.jump_down(METRES)
-		_message.text = "You are at %s" % mine.status())
+		mine.skip_rooms(ROOMS)
+		_message.text = "You are at %d m" % mine.depth())
 	%Learn.pressed.connect(func() -> void:
 		Session.game.skills.add(MineRules.SKILL, 50)
 		_message.text = "Mining level %d" % Session.game.skills.level(MineRules.SKILL))

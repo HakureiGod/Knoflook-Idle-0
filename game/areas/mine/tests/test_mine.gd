@@ -17,7 +17,7 @@ func test_you_fall_into_the_hole() -> void:
 	var mine := _mine()
 	_break(mine, Vector2i(2, 0))
 	check_equal(mine.digger, Vector2i(2, 0), "one down")
-	check_equal(mine.status(), "1 m", "depth")
+	check_equal(mine.status(), "29 left · 1 m", "depth")
 
 
 func test_only_blocks_you_can_reach() -> void:
@@ -42,8 +42,8 @@ func test_touching_nearby_helps() -> void:
 func test_deeper_is_tougher_and_gives_more() -> void:
 	var mine := _mine()
 	check_equal(mine.ground.toughness(0), 3, "at the top")
-	check(mine.ground.toughness(99) > mine.ground.toughness(0), "at 100 m")
-	mine.jump_down(99)
+	check(mine.ground.toughness(99) > mine.ground.toughness(0), "deep down")
+	mine.skip_rooms(17)
 	var before := mine.skills.experience("mining")
 	_break(mine, mine.digger + Vector2i.DOWN)
 	check(mine.skills.experience("mining") - before > 1, "more experience")
@@ -51,66 +51,66 @@ func test_deeper_is_tougher_and_gives_more() -> void:
 
 func test_you_can_climb_back_and_drop_again() -> void:
 	var mine := _mine()
-	mine.jump_down(10)
-	check(mine.path(mine.digger, Vector2i(2, 0)).size() == 9, "the way up")
+	_shaft(mine, 5)
+	check(mine.path(mine.digger, Vector2i(2, 0)).size() == 4, "the way up")
 	_break(mine, Vector2i(3, 2))
 	check_equal(mine.digger, Vector2i(2, 2), "hanging beside it")
 	mine.run(5.0)
-	check_equal(mine.digger, Vector2i(2, 9), "back on the ground")
+	check_equal(mine.digger, Vector2i(2, 4), "back on the ground")
 
 
 func test_dirt_without_support_falls() -> void:
 	var mine := _mine()
-	mine.jump_down(6)
+	_shaft(mine, 5)
 	var falls: Array[Dictionary] = []
 	mine.fell.connect(func(fall: Dictionary) -> void: falls.append(fall))
-	_break(mine, Vector2i(3, 5))
+	_break(mine, Vector2i(3, 4))
 	check(mine.is_loose(3), "it trembles first")
-	check(mine.ground.is_open(Vector2i(3, 5)), "and doesn't fall yet")
+	check(mine.ground.is_open(Vector2i(3, 4)), "and doesn't fall yet")
 	mine.run(1.0)
 	check_equal(falls.size(), 1, "one fall")
-	check_equal(falls[0].rows, [5, 4, 3, 2, 1] as Array[int], "the whole column, the lowest first")
+	check_equal(falls[0].rows, [4, 3, 2, 1] as Array[int], "the whole column, the lowest first")
 	check(mine.ground.is_open(Vector2i(3, 0)), "the top is open now")
-	check_equal(mine.ground.hits_left(Vector2i(3, 5)), 2, "one hit is done")
-	check_equal(mine.ground.origin(Vector2i(3, 5)), Vector2i(3, 4), "it remembers where it was")
-	check_equal(mine.digger, Vector2i(2, 5), "you were beside it")
+	check_equal(mine.ground.hits_left(Vector2i(3, 4)), 2, "one hit is done")
+	check_equal(mine.ground.origin(Vector2i(3, 4)), Vector2i(3, 3), "it remembers where it was")
+	check_equal(mine.digger, Vector2i(2, 4), "you were beside it")
 
 
 func test_you_hop_aside() -> void:
 	var mine := _mine()
-	mine.jump_down(6)
-	_break(mine, Vector2i(3, 5))
-	mine.move_to(Vector2i(3, 5))
+	_shaft(mine, 5)
+	_break(mine, Vector2i(3, 4))
+	mine.move_to(Vector2i(3, 4))
 	mine.run(1.0)
-	check_equal(mine.digger, Vector2i(2, 5), "back in the shaft")
-	check(mine.ground.is_solid(Vector2i(3, 5)), "the dirt is where you were")
+	check_equal(mine.digger, Vector2i(2, 4), "back in the shaft")
+	check(mine.ground.is_solid(Vector2i(3, 4)), "the dirt is where you were")
 
 
 func test_it_bursts_when_you_cannot_get_away() -> void:
 	var mine := _mine()
-	# A closed place: you at (3, 5), dirt on both sides, and the shaft filled up.
-	mine.jump_down(6)
-	_break(mine, Vector2i(3, 5))
+	# A closed place: you at (3, 4), dirt on both sides, and the shaft filled up.
+	_shaft(mine, 5)
+	_break(mine, Vector2i(3, 4))
 	mine.run(1.0)
-	mine.digger = Vector2i(2, 5)
-	for row: int in 6:
-		mine.ground._rows[row][2] = 3 if row < 4 else 0
+	mine.digger = Vector2i(2, 4)
+	for row: int in 5:
+		mine.ground._rows[row][2] = 3 if row < 3 else 0
 	var before := mine.broken
 	mine._find_loose()
 	mine.run(1.0)
 	check_equal(mine.broken, before + 1, "one block broke on your head")
-	check_equal(mine.digger, Vector2i(2, 5), "you are fine")
+	check_equal(mine.digger, Vector2i(2, 4), "you are fine")
 	check(mine.ground.is_open(mine.digger), "and not inside the dirt")
-	check(mine.ground.is_solid(Vector2i(2, 4)), "you hold up the rest")
+	check(mine.ground.is_solid(Vector2i(2, 3)), "you hold up the rest")
 	check(not mine.is_loose(2), "it is still")
 
 
 func test_fallen_dirt_in_the_way() -> void:
 	var mine := _mine()
-	mine.jump_down(6)
-	for row: int in 6:
-		mine.ground._rows[row][2] = 3 if row in [2, 3, 4] else 0
-	check(mine.meant_by(Vector2i(4, 0)) in [Vector2i(2, 4), Vector2i(3, 5)], "you dig from where you are")
+	_shaft(mine, 5)
+	for row: int in 5:
+		mine.ground._rows[row][2] = 3 if row in [1, 2, 3] else 0
+	check(mine.meant_by(Vector2i(4, 0)) in [Vector2i(2, 3), Vector2i(3, 4)], "you dig from where you are")
 
 
 func test_a_long_random_dig_never_gets_stuck() -> void:
@@ -134,21 +134,57 @@ func test_a_long_random_dig_never_gets_stuck() -> void:
 		check_equal(mine.hanging(column), MineGround.NONE, "nothing hangs in column %d" % column)
 
 
+func test_the_floor_opens_when_all_is_cleared() -> void:
+	var mine := _mine()
+	var opened: Array[int] = []
+	mine.floor_opened.connect(func(row: int) -> void: opened.append(row))
+	_shaft(mine, 5)
+	check(not mine.can_dig(Vector2i(2, 5)), "you can't dig the floor")
+	check_equal(mine.ground.blocks_left(), 25, "one column is gone")
+	check(_clear_room(mine), "a room can always be cleared")
+	check_equal(opened.size(), 0, "the floor cracks first")
+	var before := mine.skills.experience("mining")
+	mine.run(1.0)
+	check_equal(opened, [5] as Array[int], "then it opens, once")
+	check(mine.skills.experience("mining") > before, "a bonus")
+	check_equal(mine.digger.y, 5, "you are on the dirt of the next room")
+	check_equal(mine.ground.blocks_left(), 30, "a full room")
+	for room: int in 20:
+		check(_clear_room(mine), "room %d" % room)
+		mine.run(1.0)
+	check_equal(mine.ground.room, 21, "and so on")
+
+
 func test_saves() -> void:
 	var mine := _mine()
-	mine.jump_down(5)
+	mine.skip_rooms(2)
+	_shaft(mine, 4)
 	mine.dig(mine.digger + Vector2i.DOWN)
 	var loaded := _mine()
 	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
 	check_equal(loaded.digger, mine.digger, "where you are")
-	check_equal(loaded.ground.hits_left(Vector2i(2, 5)), 2, "a half-dug block")
-	check_equal(loaded.ground.deepest, 4, "deepest")
-	_break(mine, Vector2i(3, 4))
+	check_equal(loaded.ground.hits_left(Vector2i(2, 16)), 2, "a half-dug block")
+	check_equal(loaded.ground.blocks_left(), 26, "what is left")
+	_break(mine, Vector2i(3, 15))
 	mine.run(1.0)
 	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
-	check_equal(loaded.ground.origin(Vector2i(3, 4)), Vector2i(3, 3), "what fell")
-	loaded.from_data({"digger": [2, 0], "deepest": 0, "rows": {"0": [3, 3, 0, 3, 3, 3]}})
-	check_equal(loaded.status(), "1 m", "a save from before blocks could fall")
+	check_equal(loaded.ground.origin(Vector2i(3, 15)), Vector2i(3, 14), "what fell")
+
+
+func test_a_cleared_room_opens_after_loading() -> void:
+	var mine := _mine()
+	_clear_room(mine)
+	var loaded := _mine()
+	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
+	loaded.run(1.0)
+	check_equal(loaded.ground.room, 1, "the next room")
+
+
+func test_a_save_from_before_rooms() -> void:
+	var mine := _mine()
+	mine.from_data({"digger": [2, 20], "deepest": 20, "broken": 21, "rows": {"20": [3, 3, 0, 3, 3, 3]}})
+	check_equal(mine.depth(), 18, "about as deep")
+	check_equal(mine.ground.blocks_left(), 30, "in a fresh room")
 
 
 func test_every_picture_exists() -> void:
@@ -156,13 +192,13 @@ func test_every_picture_exists() -> void:
 	var wall := MineWall.new(mine)
 	var luck := RandomNumberGenerator.new()
 	luck.seed = 2
-	for hit: int in 600:
+	for hit: int in 1200:
 		var block := mine.meant_by(Vector2i(luck.randi_range(0, 5), mine.digger.y + luck.randi_range(-1, 2)))
 		if block != MineRules.NOWHERE:
 			mine.dig(block)
-			mine.run(0.2)
-	check(mine.ground.deepest > 10, "600 hits go down, got %d" % mine.ground.deepest)
-	for row: int in range(-1, mine.ground.deepest + 10):
+		mine.run(0.2)
+	check(mine.ground.room > 1, "1200 hits go down, got room %d" % mine.ground.room)
+	for row: int in range(-1, mine.ground.floor_row() + 14):
 		for column: int in MineRules.COLUMNS:
 			var picture := wall.picture_at(Vector2i(column, row))
 			check(picture.is_empty() or Art.picture(picture) != null, "%s is missing" % picture)
@@ -173,6 +209,31 @@ func test_every_picture_exists() -> void:
 func _break(mine: MineRules, block: Vector2i) -> void:
 	while mine.can_dig(block):
 		mine.dig(block)
+
+
+## A narrow shaft down from where you are.
+func _shaft(mine: MineRules, rows: int) -> void:
+	for row: int in rows:
+		_break(mine, mine.digger + Vector2i.DOWN)
+
+
+## Digs like a player who touches whatever is left. False when that doesn't work out.
+func _clear_room(mine: MineRules) -> bool:
+	var room := mine.ground.room
+	for hit: int in 2000:
+		if mine.ground.blocks_left() == 0:
+			return true
+		var touched := MineRules.NOWHERE
+		for row: int in range(mine.ground.top(), mine.ground.floor_row()):
+			for column: int in MineRules.COLUMNS:
+				if mine.can_dig(Vector2i(column, row)):
+					touched = Vector2i(column, row)
+		mine.dig(mine.meant_by(touched))
+		if mine.ground.blocks_left() > 0:
+			mine.run(0.2)
+		if mine.ground.room != room:
+			return false
+	return false
 
 
 func _mine() -> MineRules:

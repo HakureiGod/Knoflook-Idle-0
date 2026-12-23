@@ -1,23 +1,60 @@
 class_name MineGround
 extends RefCounted
 ## The blocks of the mine: how many hits each still takes, and where each was before it fell.
-## Cells are (column, row). Row 0 is the first line of dirt; everything above it is open.
+## Cells are (column, row). Row 0 is the first line of dirt.
+## The mine is split into rooms: some rows of dirt with a stone floor under them. Everything above the
+## room you are in is open, and the rooms below it are untouched.
 
 const COLUMNS := 6
 const NONE := -1
 
-## The deepest row that was dug into. -1 is nothing yet.
-var deepest := -1
+## The room you are in. The first one is 0.
+var room := 0
 
 var _hits: int
+var _room_rows: int
 var _tougher_every: int
 ## For each row that changed: first the hits left of each block (0 is open), then how far each fell.
 var _rows: Dictionary[int, PackedInt32Array] = {}
 
 
-func _init(hits: int, tougher_every: int) -> void:
+func _init(hits: int, tougher_every: int, room_rows: int) -> void:
 	_hits = hits
+	_room_rows = room_rows
 	_tougher_every = tougher_every
+
+
+## The highest row of dirt of this room.
+func top() -> int:
+	return room * (_room_rows + 1)
+
+
+func floor_row() -> int:
+	return top() + _room_rows
+
+
+func is_floor(row: int) -> bool:
+	return row >= 0 and room_of(row) * (_room_rows + 1) + _room_rows == row
+
+
+func room_of(row: int) -> int:
+	return floori(float(row) / (_room_rows + 1))
+
+
+## How many blocks of this room still have to go.
+func blocks_left() -> int:
+	var count := 0
+	for row: int in range(top(), floor_row()):
+		for column: int in COLUMNS:
+			if is_solid(Vector2i(column, row)):
+				count += 1
+	return count
+
+
+## Opens the floor of this room and everything above it.
+func go_to_room(number: int) -> void:
+	room = number
+	_rows.clear()
 
 
 func is_inside(cell: Vector2i) -> bool:
@@ -27,7 +64,7 @@ func is_inside(cell: Vector2i) -> bool:
 func is_open(cell: Vector2i) -> bool:
 	if not is_inside(cell):
 		return false
-	return cell.y < 0 or (_rows.has(cell.y) and _rows[cell.y][cell.x] == 0)
+	return cell.y < top() or (_rows.has(cell.y) and _rows[cell.y][cell.x] == 0)
 
 
 func is_solid(cell: Vector2i) -> bool:
@@ -47,21 +84,19 @@ func toughness(row: int) -> int:
 
 
 func hits_left(cell: Vector2i) -> int:
-	if cell.y < 0 or not is_inside(cell):
+	if cell.y < top() or not is_inside(cell):
 		return 0
 	return _rows[cell.y][cell.x] if _rows.has(cell.y) else toughness(cell.y)
 
 
 func take_hits(cell: Vector2i, count: int) -> void:
 	_touch(cell.y)[cell.x] -= mini(count, hits_left(cell))
-	if is_open(cell):
-		deepest = maxi(deepest, cell.y)
 
 
 ## The lowest block in this column that hangs over an open place, or NONE. held: a cell that holds up
 ## what is above it, because someone is there.
 func hanging(column: int, held: Vector2i) -> int:
-	for row: int in range(deepest, 0, -1):
+	for row: int in range(floor_row() - 1, top(), -1):
 		var cell := Vector2i(column, row)
 		if is_open(cell) and cell != held and is_solid(cell + Vector2i.UP):
 			return row - 1
@@ -92,7 +127,6 @@ func to_data() -> Dictionary:
 	return rows
 
 
-## Also reads saves from before blocks could fall, with only the hits.
 func from_data(rows: Dictionary) -> void:
 	_rows.clear()
 	for key: String in rows:
@@ -101,7 +135,7 @@ func from_data(rows: Dictionary) -> void:
 		var values := PackedInt32Array()
 		values.resize(COLUMNS * 2)
 		for column: int in COLUMNS:
-			values[COLUMNS + column] = int(saved[COLUMNS + column]) if saved.size() > COLUMNS else 0
+			values[COLUMNS + column] = int(saved[COLUMNS + column])
 			# An update can make blocks softer.
 			var most := toughness(row - values[COLUMNS + column])
 			values[column] = clampi(int(saved[column]), 0, most)

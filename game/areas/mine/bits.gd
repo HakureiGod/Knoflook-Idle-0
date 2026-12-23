@@ -67,6 +67,19 @@ func landing(cell: Vector2i, strength: float) -> void:
 				"away": Vector2(side * randf_range(8, 30), randf_range(-14, -1)), "age": randf_range(0.0, 0.08)})
 
 
+## A piece of the stone floor breaks into chunks and dust.
+func shatter(cell: Vector2i, picture: Texture2D) -> void:
+	var middle := (Vector2(cell) + Vector2(0.5, 0.5)) * BLOCK
+	for number: int in 7:
+		_pieces.append({"at": middle + Vector2(randf_range(-13, 13), randf_range(-13, 13)),
+			"size": randi_range(4, 8), "age": randf_range(-0.3, 0.1), "picture": picture,
+			"part": Vector2(cell.x * BLOCK + randi_range(2, 22), randi_range(4, 40)),
+			"speed": Vector2(randf_range(-60, 60), randf_range(-140, 20))})
+	for number: int in 3:
+		_dust.append({"at": middle + Vector2(randf_range(-12, 12), randf_range(-8, 12)),
+			"away": Vector2(randf_range(-20, 20), randf_range(-26, -6)), "age": randf_range(-0.15, 0.0)})
+
+
 func pass_time(delta: float) -> void:
 	for piece: Dictionary in _pieces:
 		piece.age += delta
@@ -95,7 +108,7 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 		var at: Vector2 = (piece.at - Vector2(corner) - Vector2(size, size) / 2.0).round()
 		on.draw_texture_rect_region(piece.picture, Rect2(at, Vector2(size, size)), Rect2(piece.part, Vector2(size, size)))
 	for puff: Dictionary in _dust:
-		var share: float = puff.age / DUST_LIFE
+		var share: float = maxf(0.0, puff.age / DUST_LIFE)
 		var at: Vector2 = (puff.at + puff.away * share - Vector2(corner)).round()
 		var size := roundf(lerpf(4.0, 1.0, share))
 		on.draw_rect(Rect2(at - Vector2(size, size - 1.0), Vector2(size * 2.0, size * 2.0 - 2.0)), DUST_COLOR)
