@@ -71,6 +71,33 @@ func test_touching_high_up() -> void:
 	check_equal(mine.meant_by(Vector2i(3, 1)), Vector2i(3, 0), "but not this one")
 
 
+func test_on_top_you_stay_on_top() -> void:
+	for handle: String in ["", "long"]:
+		var mine := _mine()
+		if not handle.is_empty():
+			mine.pickaxe.make(handle)
+		# Holes on both sides of column 3, and column 1 a little lower.
+		for row: int in 5:
+			mine.ground._touch(row)[2] = 0
+			mine.ground._touch(row)[4] = 0
+		mine.ground._touch(0)[1] = 0
+		for top: int in 5:
+			mine.digger = Vector2i(3, top - 1)
+			for row: int in range(top, 5):
+				var block := mine.meant_by(Vector2i(3, row))
+				check_equal(block, Vector2i(3, top), "touching row %d digs the top" % row)
+				check_equal(mine.stand_for(block), mine.digger, "from where you are")
+			if top > 2:
+				check_equal(mine.meant_by(Vector2i(3, 5)), Vector2i(3, top), "touching the floor under it, too")
+			mine.ground._touch(top)[3] = 0
+		mine.digger = Vector2i(0, -1)
+		check_equal(mine.meant_by(Vector2i(1, 3)), Vector2i(1, 1), "another column that is not higher, too")
+	var mine := _mine()
+	_shaft(mine, 3)
+	check_equal(mine.place_in_air(Vector2i(2, 1)), MineRules.NOWHERE, "a tap just over your head still digs down")
+	check_equal(mine.meant_by(Vector2i(2, 1)), Vector2i(2, 3), "the block under you")
+
+
 func test_the_finger() -> void:
 	check_equal(MineFinger.way_of(Vector2(3, -40)), Vector2i(0, -1), "straight up")
 	check_equal(MineFinger.way_of(Vector2(-30, -40)), Vector2i(-1, -1), "up and left")

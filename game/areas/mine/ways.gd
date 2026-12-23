@@ -9,6 +9,7 @@ const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vect
 const HELPS_WITHIN := 2.3
 ## Going sideways through the air is this much worse than over the ground, so you walk first and leap last.
 const AIR := 4
+const OVERHEAD := 2  # rows
 const FAR := 1_000_000
 
 var _ground: MineGround
@@ -34,10 +35,14 @@ func meant_by(cell: Vector2i, digger: Vector2i, reach: int) -> Vector2i:
 	var block := _nearest_block(cell)
 	if block == NOWHERE:
 		return NOWHERE
+	var column := cell.x if _ground.is_dirt(cell) else block.x
+	if digger.y <= top_of(column).y and not _ground.is_under_dirt(digger):
+		# You are not below this column, so you dig it from the top and never jump down beside it.
+		return top_of(column) + Vector2i.DOWN
 	var stand := stand_for(block, digger, reach)
-	if cell.y < digger.y and stand != digger and not has_floor(stand) and not _ground.is_under_dirt(digger):
+	if stand != digger and not has_floor(stand) and not _ground.is_under_dirt(digger):
 		# Too high to hit from the ground: you dig down to it from the top.
-		return top_of(cell.x if _ground.is_dirt(cell) else block.x) + Vector2i.DOWN
+		return top_of(column) + Vector2i.DOWN
 	if stand == digger or not path(digger, stand).is_empty():
 		return block
 	if _ground.is_under_dirt(digger):
@@ -88,9 +93,11 @@ func top_of(column: int) -> Vector2i:
 
 
 ## Where a touch on the open air above you brings you: on top of that column, or out of the hole you are
-## in, on that side. NOWHERE when it isn't open air, or not higher than you are.
+## in, on that side. NOWHERE when it isn't open air, not higher than you are, or right over your head: you
+## sink while you dig down, and then your finger is easily a bit too high.
 func place_in_air(cell: Vector2i, digger: Vector2i) -> Vector2i:
-	if cell.y >= digger.y or not _ground.is_open(cell):
+	var is_overhead := cell.x == digger.x and digger.y - cell.y <= OVERHEAD
+	if cell.y >= digger.y or is_overhead or not _ground.is_open(cell):
 		return NOWHERE
 	var place := top_of(cell.x)
 	return place if place.y < digger.y else place_for(Vector2i(signi(cell.x - digger.x), -1), digger)

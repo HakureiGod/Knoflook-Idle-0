@@ -155,7 +155,7 @@ func _want(wait: float) -> void:
 				block != MineRules.NOWHERE and not rules.can_dig(block)):
 			return  # you are done, or it is still falling into its place
 	if not is_same or not rules.can_dig(block):
-		block = _choose(_cell_at(_finger.at))
+		block = _choose(_cell_at(_finger.at), is_same)
 	_held_block = block
 	if block == MineRules.NOWHERE:
 		return
@@ -163,13 +163,13 @@ func _want(wait: float) -> void:
 	_looked_away = 0.0
 
 
-## What you dig for a touch on this cell.
-func _choose(touched: Vector2i) -> Vector2i:
+## What you dig for a touch on this cell. While you go on holding, you never leave without digging.
+func _choose(touched: Vector2i, goes_on: bool) -> Vector2i:
 	_held_at = _finger.at
 	_goal = MineRules.NOWHERE
 	_way_out_to = MineRules.NOWHERE
 	var is_under: bool = rules.ground.is_under_dirt(rules.digger)
-	if rules.place_in_air(touched) != MineRules.NOWHERE:
+	if not goes_on and rules.place_in_air(touched) != MineRules.NOWHERE:
 		_looked_away = 0.0
 		_finger.finish()
 		if is_under:
@@ -192,6 +192,9 @@ func _go_on_after(block: Vector2i) -> Vector2i:
 			return rules.top_of(_goal.x) + Vector2i.DOWN
 		_finger.finish()
 		return MineRules.NOWHERE
+	var under_you: Vector2i = rules.digger + Vector2i.DOWN
+	if block.x == under_you.x and block.y < under_you.y and rules.can_dig(under_you) and not rules.is_under(block.x):
+		return under_you  # on down, wherever the view is by now
 	var following: Vector2i = rules.next_after(block)
 	if following == MineRules.NOWHERE and block.x != rules.digger.x:
 		# Done here: on to the one behind it.

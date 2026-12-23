@@ -73,6 +73,8 @@ How digging works, chosen on 23 December 2026:
 - **Moving:** touching digs, a quick flick moves. Up: one big leap out of the hole, to the side you flick to,
   or to the side with the most dirt. Sideways: a hop, over a hole too. Down: into the deepest hole next to you.
   Touching the open air above you also brings you there. Moves are quick, and a new touch turns you halfway.
+- **On top you stay on top:** a column that is not higher than you is always dug from its top, wherever you touch
+  it. You only go down beside it when you flick down.
 - **High blocks:** what you can't reach from the ground you dig from the top of its column, down to the block
   you touched. The Long handle still reaches 2 blocks from where you stand.
 - **Hold or tap:** holding digs at a steady pace, tapping is up to twice as fast.
