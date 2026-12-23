@@ -1,0 +1,13 @@
+{
+  "title": "Mushroom cellar",
+  "picture": "mushroom",
+  "spots": 9,
+  "grow_seconds": 12,
+  "worker_seconds": 4,
+  "items": {
+    "mushroom": {"name": "Mushroom", "picture": "mushroom", "sells_for": 1}
+  },
+  "unlocks": {
+    "mushroom_cellar": {"name": "Mushroom cellar", "needs": {"skills": {"mining": 3}}}
+  }
+}
