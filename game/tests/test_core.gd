@@ -4,6 +4,22 @@ extends TestCase
 const FILE := "user://test_save.json"
 
 
+class Miner extends AreaRules:
+	var busy := 0.0
+
+	func _init() -> void:
+		id = "miner"
+
+	func seconds_to_next() -> float:
+		return 1.0 - busy
+
+	func run(seconds: float) -> void:
+		busy += seconds
+		if busy >= 1.0 - Clock.SAME_MOMENT:
+			busy = 0.0
+			earn("copper_ore", 1)
+
+
 class Sawmill extends AreaRules:
 	var busy := 0.0
 
@@ -83,6 +99,8 @@ func test_unlocks_open_once_and_stay_open() -> void:
 	check(unlocks.is_open("first") and unlocks.is_open("second"), "both open")
 	bag.take({"gold": 10})
 	check(unlocks.is_open("first"), "it stays open without the gold")
+	unlocks.from_data(JSON.parse_string(JSON.stringify(unlocks.to_data())))
+	check(unlocks.is_open("first"), "also after saving")
 
 
 func test_time_away_goes_in_time_order() -> void:
@@ -132,7 +150,6 @@ func test_save_and_load() -> void:
 	loaded.from_data(file.read())
 	check_equal(loaded.bag.amount("gold"), 123_456_789_012_345, "gold")
 	check_equal(loaded.skills.experience("mining"), 1000, "experience")
-	check(loaded.unlocks.is_open("test_secret"), "what was open is open")
 	check_near(loaded.seen, 1000.0, 0.01, "the time")
 	var again := loaded.to_data()
 	check_equal(int(again.areas.area_from_the_future.fish), 4, "an unknown area is kept")
@@ -157,6 +174,6 @@ func test_broken_save_uses_the_backup() -> void:
 
 func _game() -> Game:
 	var game := Game.new()
-	game.add_area(TestWorker.new())
+	game.add_area(Miner.new())
 	game.seen = 1000.0
 	return game

@@ -1,42 +1,4 @@
 {
-  "mine": {
-    "rows": 30,
-    "surface_row": 5,
-    "dug": [
-      "      ",
-      "      ",
-      "      ",
-      "      ",
-      "      ",
-      "##  ##",
-      "##  ##",
-      "##12##"
-    ],
-    "ores": [
-      {"picture": "ore_copper", "block": [1, 6], "spots": [[4, 6], [18, 12], [9, 19]]},
-      {"picture": "ore_coal", "block": [5, 7], "spots": [[5, 5], [17, 8], [10, 19]]},
-      {"picture": "ore_copper_big", "block": [3, 9], "spots": [[3, 5], [17, 14]]},
-      {"picture": "ore_coal", "block": [0, 10], "spots": [[5, 14], [17, 5]]},
-      {"picture": "ore_tin", "block": [4, 11], "spots": [[5, 5], [16, 16], [4, 19]]},
-      {"picture": "ore_iron", "block": [1, 13], "spots": [[5, 6], [18, 10], [8, 19]]},
-      {"picture": "ore_coal_big", "block": [5, 14], "spots": [[3, 4], [17, 15]]},
-      {"picture": "ore_silver", "block": [2, 16], "spots": [[5, 5], [17, 14]]},
-      {"picture": "ore_iron_big", "block": [4, 18], "spots": [[4, 4], [16, 15]]},
-      {"picture": "ruby", "block": [0, 19], "spots": [[9, 10]]},
-      {"picture": "ore_gold", "block": [3, 21], "spots": [[4, 6], [18, 9], [9, 19]]},
-      {"picture": "ore_silver_big", "block": [1, 23], "spots": [[4, 5], [16, 15]]},
-      {"picture": "diamond", "block": [5, 24], "spots": [[9, 10]]},
-      {"picture": "ore_mithril", "block": [2, 25], "spots": [[5, 6], [17, 14]]},
-      {"picture": "emerald", "block": [4, 26], "spots": [[9, 10]]}
-    ],
-    "workers": [
-      {"at": [6, 5], "color": "blue", "face": 2, "look": "right"},
-      {"at": [34, 5], "color": "green", "face": 14, "look": "right"},
-      {"at": [135, 5], "color": "red", "face": 8, "look": "left"},
-      {"at": [166, 5], "color": "yellow", "face": 31, "look": "left"},
-      {"at": [70, 7.28], "color": "pink", "face": 20, "look": "right"}
-    ]
-  },
   "clearing": {
     "start": [15, 24],
     "ground": [

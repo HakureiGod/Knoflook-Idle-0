@@ -47,11 +47,6 @@ func take_report() -> Dictionary:
 	return report
 
 
-## For the test page: as if the game was closed for this long.
-func skip(seconds: float) -> void:
-	game.seen -= seconds
-
-
 func start_over() -> void:
 	_file.erase()
 	_start({})
@@ -60,7 +55,6 @@ func start_over() -> void:
 
 func _start(data: Dictionary) -> void:
 	game = Game.new()
-	game.add_area(TestWorker.new())
 	for id: String in AreaList.ids():
 		game.add_area(AreaList.make_rules(id))
 	if data.is_empty():

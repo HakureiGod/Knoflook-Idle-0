@@ -1,7 +1,7 @@
 extends TestCase
 ## Every area in areas/areas.json has all its parts, and closed areas stand still.
 
-const PARTS: Array[String] = ["content.json", "rules.gd", "view.gd", "window.gd"]
+const PARTS: Array[String] = ["content.json", "rules.gd", "view.gd"]
 
 
 class Hidden extends AreaRules:
@@ -20,6 +20,7 @@ func test_every_area_is_complete() -> void:
 		for part: String in PARTS:
 			check(ResourceLoader.exists(AreaList.file(id, part)) or FileAccess.file_exists(AreaList.file(id, part)),
 				"%s has %s" % [id, part])
+		check(AreaList.has_own_tab(id) or ResourceLoader.exists(AreaList.file(id, "window.gd")), "%s has a window" % id)
 		check(DirAccess.dir_exists_absolute(AreaList.file(id, "tests")), "%s has tests" % id)
 		check(AreaList.content(id).has_all(["title", "picture"]), "%s has a title and a picture" % id)
 		check(Art.picture(AreaList.content(id).picture) != null, "%s has a real picture" % id)

@@ -1,0 +1,12 @@
+{
+  "title": "Mine",
+  "picture": "ore_gold_big",
+  "own_tab": true,
+  "hits": 3,
+  "tougher_every": 25,
+  "experience": 1,
+  "hold_seconds": 0.36,
+  "tap_seconds": 0.18,
+  "items": {},
+  "unlocks": {}
+}

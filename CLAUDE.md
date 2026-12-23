@@ -3,7 +3,7 @@
 An idle mining game for Android phones, upright and played with one thumb. Rebuilt from zero in
 Godot 4.8 with GDScript. The full plan is `docs/plan.md`: read it before starting any work.
 
-**Now:** Milestone 0, step 6: the fake area (Mushroom cellar) is built, waiting for Dennis' verdict and his call on the Milestone 0 gate. Steps 1 to 5 are done, and he measured about 60 fps in the mine and the forest. Update this line whenever a step is finished.
+**Now:** Milestone 1, step 1: digging is built (`game/areas/mine/`), waiting for Dennis' verdict. Milestone 0 is done: Dennis called its gate met on 23 December 2026. Update this line whenever a step is finished.
 
 ## Working with Dennis
 

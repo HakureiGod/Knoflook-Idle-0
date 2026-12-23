@@ -66,6 +66,15 @@ A line at the top of the screen always shows the next gate and what it still nee
 
 You tap or hold to dig, straight down through seven layers you already know. Each layer ends at a sealed gate, so depth is something you earn.
 
+How digging works, chosen on 23 December 2026:
+
+- **You are a Worker** with a lantern and a pickaxe. You hop to the block you touch.
+- **Dig freely:** every block that touches a dug-out place can be dug, down or sideways.
+- **Hold or tap:** holding digs at a steady pace, tapping is up to twice as fast.
+- **Hits:** the first dirt takes 3 hits, and deeper dirt gets tougher.
+- **Breaking** throws pieces of the block and dust, with a small shake, a tick of vibration and a sound.
+- **Looking back:** drag to look up your shaft; the view returns when you dig.
+
 ### Gates
 
 Every gate needs all four of its requirements before the boss appears. The depths and amounts are first proposals, to be tuned by playing.

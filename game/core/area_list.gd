@@ -24,6 +24,11 @@ static func content(id: String) -> Dictionary:
 	return _contents[id]
 
 
+## The mine has its own tab. All other areas are cards on the Surface.
+static func has_own_tab(id: String) -> bool:
+	return content(id).get("own_tab", false)
+
+
 static func file(id: String, part: String) -> String:
 	return "%s%s/%s" % [FOLDER, id, part]
 

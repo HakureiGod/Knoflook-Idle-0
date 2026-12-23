@@ -1,6 +1,6 @@
 class_name ItemLine
 extends HBoxContainer
-## One line with an item's picture, its name and a number.
+## One line with an item's picture, its name and a number, or only the picture and the number.
 
 ## Every picture gets a place this wide, so the names line up, in art pixels.
 const PLACE_WIDTH := 14
@@ -12,11 +12,12 @@ var _number := Label.new()
 var _art: Texture2D
 
 
-func _init(item: String) -> void:
+func _init(item: String, with_name := true) -> void:
 	_art = Art.picture(Content.item(item).get("picture", "ore_copper"))
 	_picture.texture = _art
 	_name.text = Content.item_name(item)
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name.visible = with_name
 	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_SCALE

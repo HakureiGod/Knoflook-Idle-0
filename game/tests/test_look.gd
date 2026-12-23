@@ -1,5 +1,5 @@
 extends TestCase
-## The shared pixel size, the mine wall and the forest clearing of the look test.
+## The shared pixel size, the forest clearing of the look test.
 
 
 func test_pixels_are_whole_and_six_blocks_fit() -> void:
@@ -8,27 +8,6 @@ func test_pixels_are_whole_and_six_blocks_fit() -> void:
 		var pixel := PixelSize.on(screen)
 		check(PixelSize.MINE_WIDTH * pixel <= screen.x, "6 blocks fit on %s" % screen)
 	check(PixelSize.on(Vector2i(1080, 2340)) == 5, "a 1080 wide phone gets 5 by 5, as in the old game")
-
-
-func test_blocks_get_darker_further_down() -> void:
-	var wall := MineWall.new(LookScreen.content().mine)
-	var found: Array[String] = []
-	for row: int in [5, 6, 12, 19]:
-		found.append(wall.picture_at(0, row).trim_suffix("_1").trim_suffix("_2").trim_suffix("_3"))
-	check(found == ["blocks_top", "blocks_under", "blocks_deep", "blocks_deepest"], "got %s" % [found])
-	wall.free()
-
-
-func test_every_mine_picture_exists() -> void:
-	var data: Dictionary = LookScreen.content().mine
-	var wall := MineWall.new(data)
-	for row: int in wall.rows:
-		for column: int in MineWall.COLUMNS:
-			var picture := wall.picture_at(column, row)
-			check(picture.is_empty() or Art.picture(picture) != null, "%s is missing" % picture)
-	for ore: Dictionary in data.ores:
-		check(Art.picture(ore.picture) != null, "%s is missing" % ore.picture)
-	wall.free()
 
 
 func test_clearing_is_whole_and_workers_stay_on_land() -> void:

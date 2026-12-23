@@ -29,7 +29,7 @@ func refresh() -> void:
 	for card: Node in _cards.get_children():
 		card.queue_free()
 	for area: AreaRules in Session.game.areas:
-		if area.id in AreaList.ids() and area.is_open():
+		if area.is_open() and not AreaList.has_own_tab(area.id):
 			_cards.add_child(_card(area))
 
 
