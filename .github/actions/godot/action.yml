@@ -1,0 +1,36 @@
+name: Godot
+description: Installs Godot 4.8 with the export templates for web and Android, and imports the project.
+runs:
+  using: composite
+  steps:
+    - name: Keep Godot between builds
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/godot
+          ~/.local/share/godot/export_templates
+        key: godot-4.8-stable-1
+
+    - name: Download Godot
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        from=https://github.com/godotengine/godot/releases/download/4.8-stable
+        templates=~/.local/share/godot/export_templates/4.8.stable
+        mkdir -p ~/godot "$templates"
+        cd "$RUNNER_TEMP"
+        curl -fsSL --retry 3 -o godot.zip "$from/Godot_v4.8-stable_linux.x86_64.zip"
+        curl -fsSL --retry 3 -o templates.zip "$from/Godot_v4.8-stable_export_templates.tpz"
+        unzip -qo godot.zip
+        mv Godot_v4.8-stable_linux.x86_64 ~/godot/godot
+        unzip -qoj templates.zip 'templates/web_nothreads_*' templates/android_debug.apk \
+          templates/android_release.apk templates/version.txt -d "$templates"
+        rm godot.zip templates.zip
+
+    - name: Import the project
+      shell: bash
+      run: |
+        echo "$HOME/godot" >> "$GITHUB_PATH"
+        ~/godot/godot --headless --path game --import

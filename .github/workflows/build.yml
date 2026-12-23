@@ -1,0 +1,120 @@
+name: Build
+
+# Tests every change. On main, passing changes also go online: the web page on GitHub Pages and
+# the Android app as a download. When a test fails, the old versions stay online.
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/godot
+      - name: Run the tests
+        working-directory: game
+        run: godot --headless --path . -s res://tests/run_tests.gd
+
+  web:
+    name: Web page
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_again.outputs.page_url }}
+    env:
+      # Its own name for every attempt: "Re-run failed jobs" would otherwise find two uploads and stop.
+      UPLOAD: github-pages-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/set_build_number.sh "$GITHUB_RUN_NUMBER"
+      - uses: ./.github/actions/godot
+      - run: tools/build_web.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: ${{ env.UPLOAD }}
+          path: builds/web
+      - name: Put it online
+        id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ env.UPLOAD }}
+      # GitHub sometimes doesn't list an upload right away.
+      - name: Wait a moment
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 20
+      - name: Put it online, second try
+        id: deploy_again
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ env.UPLOAD }}
+
+  android:
+    name: Android app
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_SIGNING_KEY != '' }}
+    steps:
+      - name: Check for the signing key
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::No app was built, because the secret ANDROID_SIGNING_KEY is missing. See README.md."
+
+      - uses: actions/checkout@v7
+        if: env.HAS_KEY == 'true'
+
+      - run: tools/set_build_number.sh "$GITHUB_RUN_NUMBER"
+        if: env.HAS_KEY == 'true'
+
+      - uses: ./.github/actions/godot
+        if: env.HAS_KEY == 'true'
+
+      # Godot 4.8 asks for exactly these versions.
+      - name: Install the Android tools
+        if: env.HAS_KEY == 'true'
+        run: |
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "build-tools;36.1.0" "platforms;android-36" "platform-tools" > /dev/null
+
+      - name: Build and sign the app
+        if: env.HAS_KEY == 'true'
+        env:
+          ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          tools/build_android.sh
+
+      - name: Put the app online
+        if: env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's|^config/version="\(.*\)"|\1|p' game/project.godot)"
+          title="Test app: $version, build $GITHUB_RUN_NUMBER"
+          notes="Built from $GITHUB_SHA. On your phone, tap knoflook-idle.apk and install it over the old one."
+          gh release view test-app > /dev/null 2>&1 ||
+            gh release create test-app --prerelease --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+          gh release upload test-app builds/android/knoflook-idle.apk --clobber
+          gh release edit test-app --title "$title" --notes "$notes"

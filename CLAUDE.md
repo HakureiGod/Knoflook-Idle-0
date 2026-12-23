@@ -3,7 +3,7 @@
 An idle mining game for Android phones, upright and played with one thumb. Rebuilt from zero in
 Godot 4.8 with GDScript. The full plan is `docs/plan.md`: read it before starting any work.
 
-**Now:** Milestone 0, step 1 is built and waits for Dennis' verdict. Next: step 2. Update this line whenever a step is finished.
+**Now:** Milestone 0, step 2 is built and waits for Dennis' GitHub settings and verdict. Update this line whenever a step is finished.
 
 ## Working with Dennis
 

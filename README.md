@@ -3,7 +3,23 @@
 An idle mining game for Android, upright and played with one thumb, made with Godot 4.8. This is the
 rebuild; the first version is at https://github.com/HakureiGod/Knoflook-Idle.
 
-Status: **Milestone 0 (foundation and look)**, step 1 of 6. The whole plan is in `docs/plan.md`.
+Status: **Milestone 0 (foundation and look)**, step 2 of 6. The whole plan is in `docs/plan.md`.
+
+## Testing on a phone
+
+GitHub builds both at every change to `main`, after the tests pass:
+
+- **Web page:** https://hakureigod.github.io/Knoflook-Idle-0/ (quick checks; slower than the app)
+- **Android app:** https://github.com/HakureiGod/Knoflook-Idle-0/releases/download/test-app/knoflook-idle.apk
+
+The start screen shows the version and build number. The number is the same on the web page and in the app.
+
+### GitHub settings (once)
+
+1. **Settings → Pages → Source:** GitHub Actions.
+2. **Settings → Secrets and variables → Actions → New repository secret:** name `ANDROID_SIGNING_KEY`,
+   value the one line `password:keystore as base64`. Keep a copy somewhere safe: an app signed with another
+   key can't be installed over the old one. Without the secret, only the web page is built.
 
 ## Running the game
 
