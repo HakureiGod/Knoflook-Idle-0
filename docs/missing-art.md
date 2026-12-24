@@ -154,3 +154,12 @@ The boss, its faces, its fist and its health bar are yours. Made in code (`game/
 | A stunned face for the boss, now the calm face with stars | about 60 x 33 |
 
 Your plain shield is used for blocking.
+
+## Workers (Milestone 2)
+
+Their bodies and faces are yours. Made in code or borrowed for now:
+
+| Picture | Size now |
+| --- | --- |
+| A waving hand (`game/areas/mine/crew_digger.gd`) | 5 x 5 |
+| A pile of fallen rocks, now your darkest blocks with cracks | 32 x 32 each, 4 of them |

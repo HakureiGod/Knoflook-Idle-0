@@ -194,8 +194,9 @@ func _draw_side(cell: Vector2i, cave: Array[Vector2i]) -> void:
 	if cell in cave:
 		var block: Dictionary = _rules.caves.ore_at(cell)
 		if not block.is_empty():
-			_blocks.draw_texture(Art.picture("blocks_under_%d" % kind(cell)), at)
-			_draw_inside(Art.picture(Content.item(block.ore).picture), at, 0)
+			_blocks.draw_texture(Art.picture("blocks_%s_%d" % ["under" if block.ore != "" else "deep", kind(cell)]), at)
+			if block.ore != "":
+				_draw_inside(Art.picture(Content.item(block.ore).picture), at, 0)
 			var stage := ceili(3.0 * (block.whole - block.left) / block.whole)
 			if stage > 0:
 				_blocks.draw_texture(MineCracks.picture(stage, kind(cell)), at)

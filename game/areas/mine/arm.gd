@@ -5,8 +5,10 @@ extends RefCounted
 
 ## How often you made it better. 0 is not bought yet.
 var level := 0
-## It digs now. Only the screen knows this.
+## Nobody touches the screen, and you or your Worker dig on. Only the screen knows this.
 var is_on := false
+## You look at the mine. Behind another tab only your Worker digs.
+var is_watched := true
 
 var _content: Dictionary = AreaList.content("mine").arm
 var _rules: MineRules
@@ -17,6 +19,16 @@ var _owed_doors := 0
 
 func _init(rules: MineRules) -> void:
 	_rules = rules
+
+
+## If the mine goes on when you let go.
+func is_used() -> bool:
+	return level > 0 or _rules.helper.is_here()
+
+
+## You dig yourself now, slowly.
+func digs() -> bool:
+	return is_on and is_watched and level > 0
 
 
 ## If you are deep enough to know about it.
@@ -66,8 +78,11 @@ func starts_after() -> float:
 
 ## What the last block of this room is kept for: "crack", "door", "boss", or "" when it can go.
 func waits_for() -> String:
-	if not is_on:
-		return ""
+	return kept_for() if is_on else ""
+
+
+## The same, but also while you play: your Worker never takes that block.
+func kept_for() -> String:
 	if not _rules.caves.crack().is_empty():
 		return "crack"
 	if _rules.door.is_due():
@@ -96,6 +111,12 @@ func enter_room() -> void:
 		elif _owed_doors > 0:
 			_owed_doors -= 1
 			_rules.door.ask_here()
+
+
+## The mine is on the screen now, or not any more. Without you everything there goes on by itself.
+func watch(watched: bool) -> void:
+	is_watched = watched
+	is_on = not watched and is_used()
 
 
 func to_data() -> Dictionary:

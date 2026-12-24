@@ -30,6 +30,9 @@ var door: MineDoor
 var boss: MineBoss
 var gate: MineGate
 var arm: MineArm
+var helper: MineHelper
+## The column you dug in last.
+var last_column := START.x
 
 var _content: Dictionary = AreaList.content("mine")
 ## Decides what lies where. 0 is a mine without ores.
@@ -54,6 +57,7 @@ func _init() -> void:
 	boss = MineBoss.new(self)
 	gate = MineGate.new(self)
 	arm = MineArm.new(self)
+	helper = MineHelper.new(self)
 	_loose = MineLoose.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
 
@@ -103,12 +107,7 @@ func go_on(block: Vector2i) -> Vector2i:
 	var following := next_after(block)
 	if following != NOWHERE:
 		return following
-	var from_top := pickaxe.digs_from_top()
-	var side := signi(block.x - digger.x) if block != NOWHERE else 0
-	var behind := block + Vector2i(side, 0)
-	if side != 0 and not from_top and (can_dig(behind) or next_after(behind) == behind):
-		return behind
-	return _ways.next_block(digger, side, from_top)
+	return _ways.go_on(block, digger, pickaxe.digs_from_top(), helper.own_column(), next_after)
 
 
 func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
@@ -121,17 +120,18 @@ func dig(block: Vector2i) -> Dictionary:
 	if not can_dig(block) or arm.rests():
 		return {}
 	move_to(stand_for(block))
+	last_column = block.x
 	if not arm.is_on:
 		charges.fill(book.more(Book.POWER, 1))
 	var extra := pickaxe.extra_hits(ground, block, _luck)
-	var result := _hit(block, power())
+	var result := hit(block, power())
 	result.extra = [] as Array[Dictionary]
 	var dug: Array[int] = [block.x]  # the columns you broke something in
 	var any_broke: bool = result.broke
 	for hit: Dictionary in extra:
 		if arm.rests():
 			break
-		var done := _hit(hit.cell, hit.damage)
+		var done := hit(hit.cell, hit.damage)
 		done.from = hit.from
 		result.extra.append(done)
 		if done.broke:
@@ -156,41 +156,26 @@ func aim(way: Vector2i, cell: Vector2i) -> Vector2i:
 ## how many blocks broke or fell, bonus, stop: where a dash ends}, or {} without a charge or dirt. A dash at a crack breaks
 ## the whole row, and opens the side cave.
 func strike(way: Vector2i, cell: Vector2i) -> Dictionary:
-	var blocks := charges.blocks(way, cell)
-	var opens: bool = caves.is_aimed(way, cell) and cell.y == caves.crack().row
-	if (blocks.is_empty() and not opens) or not charges.use():
-		return {}
-	var hits: Array[Dictionary] = []
-	var dug: Array[int] = []
-	var count := 0
-	for block: Vector2i in blocks:
-		var damage := maxi(power() * charges.strength(), ground.hits_left(block) if opens else 0)
-		hits.append(_hit(block, damage, int(_content.power.ore)))
-		if hits[-1].broke:
-			count += 1
-			dug.append(block.x)
+	return MinePower.strike(self, way, cell)
+
+
+## Where a power move leaves you, before you fall. A dash takes you to the end of its row.
+func move_through(way: Vector2i, row: int) -> Vector2i:
 	if way.y == 0:
-		digger = _ways.end_of_row(way.x, cell.y, digger)
+		digger = _ways.end_of_row(way.x, row, digger)
 	_rests_for = 0.0
 	var stop := digger
 	_fall()
-	# What comes down because of this counts too, one for each column.
-	for column: int in dug:
-		count += 1 if way.y == 0 and hanging(column) != MineGround.NONE else 0
+	return stop
+
+
+func let_loose(dug: Array[int]) -> void:
 	_find_loose(dug)
 	_loose.hurry(digger.x)
-	var bonus := charges.bonus(count)
-	_give(bonus)
-	if way == MineCharges.UP:
-		_give(events.blow(true))
-	check_cleared()
-	if opens:
-		caves.open(ground.toughness(cell.y), finds.pick(book), gate.is_near_handle())
-	return {"hits": hits, "count": count, "bonus": bonus, "stop": stop}
 
 
 ## bonus: {gold, experience}, or {}.
-func _give(bonus: Dictionary) -> void:
+func give(bonus: Dictionary) -> void:
 	if not bonus.is_empty():
 		earn(Bag.GOLD, book.more(Book.GOLD, int(bonus.gold)))
 		_learn(int(bonus.experience))
@@ -201,7 +186,7 @@ func find_at(cell: Vector2i) -> String:
 
 
 ## ore_count: how many you get when there is an ore in it.
-func _hit(cell: Vector2i, damage: int, ore_count := 1) -> Dictionary:
+func hit(cell: Vector2i, damage: int, ore_count := 1, is_yours := true) -> Dictionary:
 	var origin := ground.origin(cell)
 	var ore := ground.ore_at(cell)
 	var find := find_at(cell)
@@ -209,7 +194,7 @@ func _hit(cell: Vector2i, damage: int, ore_count := 1) -> Dictionary:
 	var broke := is_open_cell(cell)
 	ore_count *= ground.ore_times(origin.y)
 	if broke:
-		break_open(ground.whole_hits(origin), ore, ore_count)
+		break_open(ground.whole_hits(origin), ore, ore_count, is_yours)
 	var full := book.add(find) if broke and find != "" else ""
 	var gold := book.more(Book.GOLD, events.gold_per_block()) if broke else 0
 	if gold > 0:
@@ -218,6 +203,18 @@ func _hit(cell: Vector2i, damage: int, ore_count := 1) -> Dictionary:
 		sight.light_vein(origin)
 	return {"cell": cell, "origin": origin, "damage": damage, "broke": broke, "ore": ore, "ore_count": ore_count,
 		"find": find, "full": full, "gold": gold}
+
+
+## A hit of your Worker, on top of a column. You get all of the ore, and half of the experience.
+func help(cell: Vector2i, damage: int, ore_count: int) -> Dictionary:
+	var result := hit(cell, damage, ore_count, false)
+	result.experience = _experience_for(ground.whole_hits(result.origin))
+	if result.broke:
+		if digger.x == cell.x:
+			_fall()
+		_find_loose()
+		check_cleared()
+	return result
 
 
 ## Goes to an open cell. What you held up there can come down.
@@ -259,7 +256,7 @@ func status() -> String:
 
 
 func seconds_to_next() -> float:
-	return INF if _is_waiting() else maxf(0.0, minf(events.seconds_to_next(), minf(_opens_in, _loose.seconds_to_next())))
+	return INF if _is_waiting() else maxf(0.0, minf(minf(events.seconds_to_next(), helper.seconds_to_next()), minf(_opens_in, _loose.seconds_to_next())))
 
 
 ## In the air without digging, you drop to the ground after a moment. See also _is_waiting.
@@ -273,6 +270,7 @@ func run(seconds: float) -> void:
 	for column: int in COLUMNS:
 		if _loose.falls_after(column, seconds):
 			_drop_column(column)
+	helper.run(seconds)
 	_opens_in -= seconds
 	if _opens_in <= Clock.SAME_MOMENT:
 		_open_floor()
@@ -300,6 +298,12 @@ func next_after(cell: Vector2i) -> Vector2i:
 
 func is_loose(column: int) -> bool:
 	return _loose.has(column)
+
+
+## While the game is closed your Worker rests, for now.
+func start_counting() -> void:
+	super()
+	helper.is_on = false
 
 
 func to_data() -> Dictionary:
@@ -355,11 +359,11 @@ func _open_floor() -> void:
 
 
 ## Counts a broken block, and gives you what was in it and the experience.
-func break_open(tough: int, ore: String, ore_count: int) -> void:
+func break_open(tough: int, ore: String, ore_count: int, is_yours := true) -> void:
 	broken += 1
 	if not ore.is_empty():
 		earn(ore, book.more(Book.ORE, ore_count))
-	_learn(_experience_for(tough))
+	_learn(_experience_for(tough) if is_yours else helper.half(_experience_for(tough)))
 
 
 func _learn(experience: int) -> void:

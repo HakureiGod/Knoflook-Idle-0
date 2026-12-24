@@ -6,7 +6,7 @@ extends RefCounted
 ## A flick without a charge: go to this block and hit it once. NOWHERE when there is nothing.
 signal struck_small(block: Vector2i)
 signal shaken(pixels: float, seconds: float)
-signal struck
+signal struck(result: Dictionary)
 ## A block with something for your book broke.
 signal found(hit: Dictionary)
 
@@ -121,7 +121,7 @@ func _strike() -> void:
 		wait += NEXT_AFTER
 	if not result.bonus.is_empty():
 		_later.append({"wait": wait + BONUS_AFTER, "show": _show_bonus.bind(result.bonus)})
-	struck.emit()
+	struck.emit(result)
 
 
 func _show_hit(hit: Dictionary) -> void:

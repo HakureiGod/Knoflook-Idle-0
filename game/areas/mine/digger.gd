@@ -72,8 +72,8 @@ func _init(rules: MineRules) -> void:
 	_rules = rules
 	for right: bool in [false, true]:
 		_bodies[right] = Outline.around(
-			WorkerPicture.make("blue", 2, "right" if right else "left"), Color.BLACK)
-	feet = _ground(rules.digger)
+			_picture("right" if right else "left"), Color.BLACK)
+	feet = _ground(_cell())
 	rules.pickaxe.changed.connect(_take_pickaxe)
 	_take_pickaxe()
 
@@ -133,12 +133,26 @@ func is_walking() -> bool:
 	return _in_cave and feet != _walks_to
 
 
+func look_to(side: int) -> void:
+	_faces_right = side > 0
+
+
 func leave_cave() -> void:
 	_in_cave = false
 
 
 func is_there() -> bool:
-	return not is_riding() and _moves.is_empty() and _ground(_rules.digger).y - feet.y < FALLS_FROM
+	return not is_riding() and _moves.is_empty() and _ground(_cell()).y - feet.y < FALLS_FROM
+
+
+## You are where you should be, at once.
+func settle_now() -> void:
+	if not _in_cave:
+		stop()
+		_rides = Callable()
+		_fall_speed = 0.0
+		_floor_broke = false
+		feet = _ground(_cell())
 
 
 ## The floor is gone: you fall, slowly at first.
@@ -151,7 +165,7 @@ func drop() -> void:
 ## You come down into another room from this many blocks up.
 func drop_in(blocks: float) -> void:
 	_rides = Callable()
-	feet = _ground(_rules.digger) - Vector2(0.0, blocks * BLOCK)
+	feet = _ground(_cell()) - Vector2(0.0, blocks * BLOCK)
 	drop()
 
 
@@ -173,7 +187,7 @@ func stop() -> void:
 func ground_height() -> float:
 	if _in_cave:
 		return _walks_to.y
-	var cell := _rules.digger
+	var cell := _cell()
 	while not _rules.has_floor(cell):
 		cell += Vector2i.DOWN
 	return _ground(cell).y
@@ -241,7 +255,11 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 		on.draw_circle(ghost - Vector2(0.0, MIDDLE_UP - 1.0), 10.0 - number * 1.6, shade)
 	var size := body.get_size() + Vector2(1.0, -1.0) * roundf(_squash)
 	on.draw_texture_rect(body, Rect2(at - Vector2(floorf(size.x / 2.0), size.y - 1.0), size), false)
-	# The pickaxe turns around your hand. Mirrored when you face left.
+	_draw_tool(on, at)
+
+
+## The pickaxe turns around your hand. Mirrored when you face left.
+func _draw_tool(on: CanvasItem, at: Vector2) -> void:
 	var side := 1.0 if _faces_right else -1.0
 	var hand := at + Vector2(7.0 * side, -8.0 + roundf(_squash / 2.0)) + _stretch()
 	if _trail.a > 0.0 and _swing < 1.0:
@@ -253,6 +271,15 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 	_draw_glow(on)
 	on.draw_texture(_pickaxe, Vector2(-floorf(_pickaxe.get_width() / 2.0), _grip - _pickaxe.get_height()))
 	on.draw_set_transform(Vector2.ZERO)
+
+
+## Where they are now for the rules.
+func _cell() -> Vector2i:
+	return _rules.digger
+
+
+func _picture(look: String) -> Texture2D:
+	return WorkerPicture.make("blue", 2, look)
 
 
 ## With a charge ready, your pickaxe has a bright edge. More charges make it stay on longer, all of them always.
@@ -310,7 +337,7 @@ func _walk(delta: float) -> void:
 func _ride(delta: float) -> void:
 	_rides_for += delta
 	var height: float = _rides.call()
-	var place := _ground(_rules.digger) - Vector2(0.0, height)
+	var place := _ground(_cell()) - Vector2(0.0, height)
 	var share := minf(1.0, _rides_for / POP)
 	feet = _ride_from.lerp(place, 1.0 - pow(1.0 - share, 2.0))
 	_squash = -3.0 * (1.0 - share)
@@ -321,7 +348,7 @@ func _ride(delta: float) -> void:
 
 ## Falls to the ground, or sinks along with the block you are digging away under you.
 func _settle(delta: float) -> void:
-	var goal := _ground(_rules.digger)
+	var goal := _ground(_cell())
 	feet.x = move_toward(feet.x, goal.x, SINK_SPEED * delta)
 	if feet.y == goal.y:
 		return

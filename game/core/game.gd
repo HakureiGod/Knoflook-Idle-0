@@ -9,6 +9,7 @@ const AWAY_FROM := 5.0
 var bag := Bag.new()
 var skills := Skills.new()
 var book := Book.new()
+var crew := Crew.new()
 var unlocks := Unlocks.new(bag, skills)
 var areas: Array[AreaRules] = []
 
@@ -27,6 +28,7 @@ func add_area(area: AreaRules) -> void:
 	area.bag = bag
 	area.skills = skills
 	area.book = book
+	area.crew = crew
 	area.unlocks = unlocks
 	areas.append(area)
 
@@ -66,6 +68,7 @@ func to_data() -> Dictionary:
 		"bag_marks": bag.marks_to_data(),
 		"skills": skills.to_data(),
 		"book": book.to_data(),
+		"crew": crew.to_data(),
 		"unlocks": unlocks.to_data(),
 		"new": unlocks.new_to_data(),
 		"areas": parts,
@@ -79,6 +82,7 @@ func from_data(data: Dictionary) -> void:
 	bag.marks_from_data(data.get("bag_marks", {}))
 	skills.from_data(data.get("skills", {}))
 	book.from_data(data.get("book", {}))
+	crew.from_data(data.get("crew", {}))
 	unlocks.from_data(data.get("unlocks", []), data.get("new", []))
 	_unknown_areas = data.get("areas", {}).duplicate(true)
 	for area: AreaRules in areas:

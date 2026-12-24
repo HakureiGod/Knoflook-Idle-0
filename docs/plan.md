@@ -363,6 +363,23 @@ taps and uses power moves.
 
 ## Workers and time away
 
+### Your first Worker (chosen by Dennis, 24 December 2026)
+
+- **Where:** the first side cave you open deeper than 30 m. You hear calls through the wall. The handle of the gate goes
+  first when you still miss it past 60 m. If you walk out without choosing, they are in the next cave.
+- **Freeing them:** three Workers wave behind fallen rocks, twice as tough as the dirt there. You break the rocks, and
+  choose who joins you for nothing. The other two walk home, and can be hired later.
+- **Each is different:** a name, a colour, a face, a rarity and a trait. The first three are common, with Quick hands (a
+  quarter faster), Strong arms (hits ore twice as hard) or Golden touch (1 in 4 ores gives one more).
+- **In the shaft:** they dig a column of their own from the top, at a quarter of your holding speed, and then take the
+  next free one. They never touch your column, unless it is the last one with more than one block.
+- **What it gives:** all ore goes in your bag, you get half of the Mining experience, and the Worker their own. No crystals.
+- **Power moves:** they jump up in time, and cheer when 5 blocks or more break.
+- **When you let go:** the Steady arm still digs, and your Worker digs on. Rooms you don't dig yourself have no caves or
+  doors; those come later. In a room with a crack, a door or the boss next, the last block is for you.
+- **Behind another tab** only your Worker digs on. While the game is closed they rest, until step 3.
+- **In a boss fight** they step aside.
+
 Workers are people you raise, not numbers you buy. A handful of strong ones you know by name should matter more than a crowd.
 
 - **Own level:** every Worker gains experience from the job they do, from level 1 to 50.
@@ -580,6 +597,18 @@ Later milestones get their own step list when they start, from your answers at t
 | 7. First gate | The gate icon, its requirements and the opening show | You always know what to do next |
 
 In Milestone 1 the first gate only asks for the handle and Mining 10. The copper pickaxe and the Worker join in Milestone 2, when both exist.
+
+### Milestone 2: Workers and Workshop
+
+| Step | What it delivers | How we test it |
+| --- | --- | --- |
+| 1. First Worker | Three trapped Workers, you choose one, who digs beside you; the Workers tab | You like who you chose, and digging together feels better than alone |
+| 2. Levels and talents | Workers get faster with their level; one of two talents at level 10, 20, 30 and 40 | You are proud of a Worker you raised |
+| 3. Time away | The crew digs on while the game is closed; the screen when you come back | After a night away you understand at once what happened |
+| 4. Furnace and Anvil | Bars from ore, and the first bronze and copper gear | You know why you want each ore |
+| 5. First Drill | A Drill with a rider, its coal and its upgrades | A Drill feels like a machine, not like a second Worker |
+| 6. The Caverns | Its own ores and looks, down to 250 m | You want to see what is deeper |
+| 7. Its gate and boss | The second gate, with what it needs | You always know what to do next |
 
 ## Risks
 

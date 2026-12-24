@@ -9,6 +9,8 @@ const CHEST := "chest"
 const FIND := "find"
 const CAMP := "camp"
 const HANDLE := "handle"
+const ROCK := "rock"
+const TRAPPED := "trapped"
 ## The shape of a cave from its entrance: the steps away from the shaft, and the rows up.
 const SHAPE: Array[Vector2i] = [
 	Vector2i(1, 0),
@@ -21,6 +23,8 @@ const MIDDLE := 4
 ## A vein fills the back. You dig it from the top down, so nothing hangs in the air.
 const VEIN_STEPS: Array[Vector2i] = [
 	Vector2i(4, 1), Vector2i(4, 0), Vector2i(5, 1), Vector2i(5, 0), Vector2i(6, 1), Vector2i(6, 0)]
+## A pile of rocks, with the trapped Workers behind it.
+const ROCK_STEPS: Array[Vector2i] = [Vector2i(3, 1), Vector2i(4, 1), Vector2i(3, 0), Vector2i(4, 0)]
 const NO_ROOM := -1
 
 ## How many you have opened.
@@ -114,10 +118,10 @@ func spots() -> Array[Dictionary]:
 	return found
 
 
-## The block of ore in this cell of the cave, or {}.
+## The block of ore or rock in this cell of the cave, or {}.
 func ore_at(cell: Vector2i) -> Dictionary:
 	for spot: Dictionary in spots():
-		if spot.kind == VEIN and spot.at == cell:
+		if spot.kind in [VEIN, ROCK] and spot.at == cell:
 			return spot
 	return {}
 
@@ -127,9 +131,13 @@ func is_open(cell: Vector2i) -> bool:
 
 
 ## Opens the cave behind the crack. find: something for your book that you don't have, or "".
-## has_handle: the handle of the gate lies in front.
-func open(tough: int, find: String, has_handle := false) -> void:
+## has_handle: the handle of the gate lies in front. trapped: who waits in here to be freed.
+func open(tough: int, find: String, has_handle := false, trapped: Array[Worker] = []) -> void:
 	var there := crack()
+	if not trapped.is_empty():
+		_inside = {"side": there.side, "row": there.row, "spots": []}
+		_trap(tough, trapped)
+		return
 	var luck := RandomNumberGenerator.new()
 	luck.seed = hash(Vector3i(_seed, _ground.room, 4))
 	var kind := MineTurns.pick(_content.kinds, opened, _seed)
@@ -159,17 +167,27 @@ func open(tough: int, find: String, has_handle := false) -> void:
 	_opened_room = _ground.room
 
 
+func _trap(tough: int, trapped: Array[Worker]) -> void:
+	var hits := tough * int(AreaList.content("mine").helper.rocks_tougher)
+	for step: Vector2i in ROCK_STEPS:
+		_inside.spots.append({"kind": ROCK, "at": _cell(step), "ore": "", "count": 0, "whole": hits, "left": hits})
+	_inside.spots.append({"kind": TRAPPED, "at": _cell(Vector2i(4, 0)),
+		"who": trapped.map(func(worker: Worker) -> Dictionary: return worker.to_data())})
+	opened += 1
+	_opened_room = _ground.room
+
+
 ## The next thing to do in here, or {}.
 func next() -> Dictionary:
 	return spots()[0] if not spots().is_empty() else {}
 
 
 ## Does the next thing: hits the ore, or takes what is there. Returns its spot with done, and full: the set of
-## your book it finished, or "".
-func do_next(rules: MineRules) -> Dictionary:
+## your book it finished, or "". choice: which of the trapped Workers joins you.
+func do_next(rules: MineRules, choice := 0) -> Dictionary:
 	var spot := next()
 	var is_done := true
-	if spot.kind == VEIN:
+	if spot.kind in [VEIN, ROCK]:
 		rules.charges.fill(rules.book.more(Book.POWER, 1))
 		spot.left = maxi(0, spot.left - rules.power())
 		is_done = spot.left == 0
@@ -180,7 +198,7 @@ func do_next(rules: MineRules) -> Dictionary:
 		return result
 	_inside.spots.pop_front()
 	match spot.kind:
-		VEIN:
+		VEIN, ROCK:
 			rules.break_open(rules.ground.toughness(rules.ground.top()), spot.ore, spot.count)
 		CHEST:
 			for item: String in spot.gives:
@@ -188,6 +206,14 @@ func do_next(rules: MineRules) -> Dictionary:
 				rules.earn(item, result.gives[item])
 		CAMP:
 			rules.charges.fill_all()
+		TRAPPED:
+			for number: int in spot.who.size():
+				var worker := Worker.from_data(spot.who[number])
+				if number == choice:
+					worker.job = MineHelper.AREA
+					rules.crew.add(worker)
+				else:
+					rules.crew.at_home.append(worker)
 		HANDLE:
 			rules.gate.has_handle = true
 		FIND:

@@ -29,6 +29,11 @@ func _init(rules: MineRules, wall: MineWall, bits: MineBits) -> void:
 	rules.fell.connect(_on_fell)
 
 
+## Everything is down at once, because you were not looking.
+func forget() -> void:
+	_falls.clear()
+
+
 func is_falling(column: int) -> bool:
 	return _falls.any(func(fall: Dictionary) -> bool: return fall.column == column)
 

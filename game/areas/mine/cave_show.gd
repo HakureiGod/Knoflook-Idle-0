@@ -5,6 +5,10 @@ extends RefCounted
 
 signal shaken(pixels: float, seconds: float)
 signal noted(text: String)
+## The Workers are free: who joins you?
+signal choice_wanted
+## This one comes along out of the cave.
+signal joined(figure: MineCrewDigger)
 
 enum State { OUT, ARRIVING, INSIDE, LEAVING }
 
@@ -41,6 +45,10 @@ var _stands: Dictionary = {}
 var _lifted: Texture2D
 var _lifted_for := LIFT_FOR
 var _told_room := -1
+var _trapped: MineTrappedShow
+var _has_asked := false
+## The window to choose is open.
+var is_choosing := false
 
 
 func _init(rules: MineRules, digger: MineDigger, wall: MineWall, bits: MineBits, loot: MineLoot) -> void:
@@ -49,6 +57,7 @@ func _init(rules: MineRules, digger: MineDigger, wall: MineWall, bits: MineBits,
 	_wall = wall
 	_bits = bits
 	_loot = loot
+	_trapped = MineTrappedShow.new(rules, bits)
 	if rules.caves.is_inside():  # you closed the game in here
 		_look_around()
 		_digger.enter_cave(Vector2(_middle_of(3), _floor()))
@@ -79,25 +88,46 @@ func pass_time(delta: float) -> void:
 	slide = lerpf(slide, _slide_goal(), 1.0 - exp(-SLIDES * delta))
 	if absf(slide - _slide_goal()) < 0.5:
 		slide = _slide_goal()
+	_trapped.pass_time(delta)
 	match state:
 		State.OUT:
 			if _rules.caves.is_inside() and not _digger.is_moving():
 				_arrive()
 			else:
 				_tell()
+				if not _rules.caves.crack().is_empty() and _rules.helper.is_near_trapped():
+					_trapped.call_from_wall(delta)
 		State.ARRIVING:
 			if not _digger.is_walking():
 				state = State.INSIDE
 				_rest = LOOKS_FOR
 		State.INSIDE:
-			if _wanted >= 0.0 and _rest <= 0.0 and not _digger.is_walking():
+			if _trapped.is_done():
+				_leave()
+			elif _trapped.can_choose() and not _has_asked:
+				_ask_choice()
+			elif _wanted >= 0.0 and _rest <= 0.0 and not _digger.is_walking():
 				_go_on()
 		State.LEAVING:
 			if not _digger.is_walking():
 				state = State.OUT
 				_rules.caves.leave()
 				_digger.leave_cave()
+				var along := _trapped.leave()
+				if along:
+					joined.emit(along)
 				_wall.redraw()
+
+
+## The Workers you can choose from now.
+func trapped() -> Array[Worker]:
+	var who: Array[Worker] = []
+	who.assign(_rules.caves.next().who.map(Worker.from_data))
+	return who
+
+
+func choose(number: int) -> void:
+	_trapped.choose(number)
 
 
 ## Holds something for your book over your head, and says what it is. full: the set it finished, or "".
@@ -138,6 +168,7 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 	_draw_crack(on, corner)
 	if is_active():
 		_draw_stands(on, corner)
+		_trapped.draw(on, corner)
 		for spot: Dictionary in _rules.caves.spots():
 			if spot.kind in LIFTED:
 				_draw_standing(on, Art.picture(spot.find) if spot.kind == MineCaves.FIND else MineGatePicture.handle(), _middle(spot.at) - corner.x, corner.y, roundf(sin(_time * 4.0) * 1.5) - 3.0)
@@ -164,11 +195,22 @@ func _tell() -> void:
 		return
 	_told_room = room
 	Sounds.play("hollow")
-	if _rules.caves.opened == 0:
+	if _rules.helper.is_near_trapped():
+		noted.emit("Someone calls behind the wall!")
+	elif _rules.caves.opened == 0:
 		noted.emit("A crack in the wall! Flick at it")
 
 
+func _ask_choice() -> void:
+	if not is_choosing:
+		_has_asked = true
+		is_choosing = true
+		choice_wanted.emit()
+
+
 func _look_around() -> void:
+	_trapped.enter()
+	_has_asked = false
 	var last: Dictionary = _rules.caves.spots()[-1] if not _rules.caves.spots().is_empty() else {}
 	_stands = {"kind": last.kind, "at": last.at} if last.get("kind", "") in [MineCaves.CHEST, MineCaves.CAMP] else {}
 
@@ -190,18 +232,24 @@ func _arrive() -> void:
 func _go_on() -> void:
 	var spot := _rules.caves.next()
 	if spot.is_empty():
-		_leave()
+		if not _trapped.is_here():
+			_leave()
+		return
+	if spot.kind == MineCaves.TRAPPED:
+		_wanted = -1.0
+		if _trapped.can_choose():
+			_ask_choice()
 		return
 	var before := 0 if spot.kind in LIFTED else _rules.caves.side()
 	var stand := Vector2i(spot.at.x - before, _rules.caves.row())
 	if absf(_digger.feet.x - _middle(stand)) > 1.0:
 		_digger.walk(_middle(stand), _floor())
 		return
-	_rest = _wanted if spot.kind == MineCaves.VEIN else REST
+	_rest = _wanted if spot.kind in [MineCaves.VEIN, MineCaves.ROCK] else REST
 	_wanted = -1.0
 	var result := _rules.caves.do_next(_rules)
 	match spot.kind:
-		MineCaves.VEIN:
+		MineCaves.VEIN, MineCaves.ROCK:
 			_show_hit(result, stand)
 		MineCaves.CHEST:
 			_show_chest(result)
@@ -219,10 +267,11 @@ func _go_on() -> void:
 
 func _show_hit(result: Dictionary, stand: Vector2i) -> void:
 	_digger.swing_at(result.at, stand)
-	_bits.hit(result.at, Art.picture("blocks_under_1"), (stand - result.at).sign(),
+	_bits.hit(result.at, Art.picture("blocks_%s_1" % ("deep" if result.ore == "" else "under")), (stand - result.at).sign(),
 		{"broke": result.done, "damage": _rules.power()})
 	Sounds.play("break" if result.done else "hit")
-	Sounds.play("hit_" + _rules.ore_sound(result.ore))
+	if result.ore != "":
+		Sounds.play("hit_" + _rules.ore_sound(result.ore))
 	if result.done:
 		shaken.emit(1.5, 0.12)
 		for number: int in result.count:
@@ -245,6 +294,7 @@ func _leave() -> void:
 	state = State.LEAVING
 	_wanted = -1.0
 	_digger.walk(_middle_of(0), _floor())
+	_trapped.walk_out()
 
 
 func _slide_goal() -> float:

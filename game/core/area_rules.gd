@@ -14,6 +14,7 @@ var bag: Bag
 var skills: Skills
 var book: Book
 var unlocks: Unlocks
+var crew: Crew
 
 
 ## An area without an unlock of its own is always open. A closed area stands still.

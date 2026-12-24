@@ -33,6 +33,7 @@
       {"gold": 1000, "percent": 60}, {"gold": 2500, "percent": 75}
     ]
   },
+  "helper": {"from_depth": 30, "trapped": 3, "rocks_tougher": 2, "percent": 25, "moves_seconds": 0.5},
   "caves": {
     "every": 5,
     "first_room": 2,

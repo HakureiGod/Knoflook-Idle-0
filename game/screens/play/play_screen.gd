@@ -10,6 +10,7 @@ const GOLD_RUNS := 7.0  # higher counts up faster
 static var shows_speed := false
 
 var _surface := SurfaceList.new()
+var _workers := WorkersList.new()
 var _mine: AreaView
 var _area: AreaView
 var _area_window: GameWindow
@@ -25,6 +26,7 @@ var _shown_gold := 0.0
 @onready var _note: Label = %Note
 @onready var _tabs: HBoxContainer = %Tabs
 @onready var _mine_tab := TabButton.new("Mine", AreaList.content("mine").picture)
+@onready var _workers_tab := TabButton.new("Workers", "worker_icon")
 @onready var _surface_tab := TabButton.new("Surface", "bush")
 
 
@@ -34,18 +36,22 @@ func _ready() -> void:
 	_gold.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mine = _make_view("mine")
 	_top.add_child(_mine.top_part)
-	for part: Control in [_mine, _surface]:
+	for part: Control in [_mine, _workers, _surface]:
 		_put_in_middle(part)
-	for tab: TabButton in [_mine_tab, _surface_tab]:
+	for tab: TabButton in [_mine_tab, _workers_tab, _surface_tab]:
 		_tabs.add_child(tab)
 	add_child(_coins)
 	_shown_gold = Session.game.bag.amount(Bag.GOLD)
 	_mine_tab.pressed.connect(_show_mine)
+	_workers_tab.pressed.connect(_show_workers)
 	_surface_tab.pressed.connect(_show_surface)
 	_surface.area_chosen.connect(show_area)
 	%Leave.pressed.connect(_show_surface)
 	%About.pressed.connect(_show_area_window)
 	Session.game.unlocks.opened.connect(func(_id: String) -> void: _show_news())
+	Session.game.crew.joined.connect(func(worker: Worker) -> void:
+		_show_news()
+		_show_note("%s joins you!" % worker.name))
 	Session.game.skills.level_reached.connect(func(skill: String, level: int) -> void:
 		_show_note("%s level %d!" % [Content.file("skills").skills[skill].name, level]))
 	super()
@@ -58,7 +64,8 @@ func _fit() -> void:
 	_coins.pixel = pixel
 	_mine.fit(pixel)
 	_surface.fit(pixel)
-	for tab: TabButton in [_mine_tab, _surface_tab]:
+	_workers.fit(pixel)
+	for tab: TabButton in [_mine_tab, _workers_tab, _surface_tab]:
 		tab.fit(pixel)
 	if _area:
 		_area.fit(pixel)
@@ -115,6 +122,16 @@ func _show_mine() -> void:
 	_show_part(_mine)
 
 
+func _show_workers() -> void:
+	_leave_area()
+	Session.game.crew.mark_seen()
+	_workers.refresh()
+	_note_left = 0.0
+	%NoteBox.visible = false
+	_show_part(_workers)
+	_show_news()
+
+
 func _show_surface() -> void:
 	_leave_area()
 	for area: AreaRules in Session.game.areas:
@@ -154,14 +171,15 @@ func _leave_area() -> void:
 
 ## Shows one part of the middle. A hidden part isn't drawn, which saves the battery.
 func _show_part(shown: Control) -> void:
-	for part: Control in [_mine, _surface]:
+	for part: Control in [_mine, _workers, _surface]:
 		part.visible = part == shown
 	for part: PixelPane in [_mine]:
 		part.view.set_active(part == shown)
 		part.process_mode = Node.PROCESS_MODE_INHERIT if part == shown else Node.PROCESS_MODE_DISABLED
 	_head.visible = _area != null
 	_mine_tab.show_chosen(shown == _mine)
-	_surface_tab.show_chosen(shown != _mine)
+	_workers_tab.show_chosen(shown == _workers)
+	_surface_tab.show_chosen(shown not in [_mine, _workers])
 
 
 func _put_in_middle(part: Control) -> void:
@@ -170,7 +188,7 @@ func _put_in_middle(part: Control) -> void:
 	_middle.add_child(part)
 
 
-## The Surface tab appears with the first open area, with a dot and a note until you look.
+## The Workers tab appears with your first Worker, and the Surface tab with the first open area, with a dot and a note until you look.
 func _show_news() -> void:
 	var new_titles: PackedStringArray = []
 	var any_open := false
@@ -180,7 +198,11 @@ func _show_news() -> void:
 		any_open = true
 		if Session.game.unlocks.is_new(area.id):
 			new_titles.append(area.title)
-	%TabBox.visible = any_open  # with only the mine there is nothing to choose
+	var has_crew := not Session.game.crew.workers.is_empty()
+	_surface_tab.visible = any_open
+	_workers_tab.visible = has_crew
+	_workers_tab.show_dot(Session.game.crew.has_new())
+	%TabBox.visible = any_open or has_crew  # with only the mine there is nothing to choose
 	_surface_tab.show_dot(not new_titles.is_empty())
 	if not new_titles.is_empty():
 		_show_note("New: %s" % ", ".join(new_titles))

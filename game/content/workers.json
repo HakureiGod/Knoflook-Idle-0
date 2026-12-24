@@ -1,0 +1,15 @@
+{
+  "highest_level": 50,
+  "names": ["Bram", "Floor", "Joep", "Sanne", "Kees", "Lotte", "Pim", "Noor", "Teun", "Fenna", "Gijs", "Roos", "Bas", "Mies",
+    "Thijs", "Anouk", "Wout", "Ilse", "Daan", "Femke", "Stijn", "Lieke", "Ruud", "Jet", "Koen", "Saar", "Hidde", "Tess",
+    "Niels", "Fleur", "Job", "Isa", "Luuk", "Merel", "Sem", "Evi", "Mats", "Zoe", "Otto", "Puck"],
+  "colors": ["green", "light_green", "red", "pink", "orange", "yellow"],
+  "rarities": {
+    "common": {"name": "Common", "color": "c0cbdc"}
+  },
+  "traits": {
+    "quick_hands": {"name": "Quick hands", "text": "Digs a quarter faster", "speed": 1.25},
+    "strong_arms": {"name": "Strong arms", "text": "Hits ore twice as hard", "ore_damage": 2},
+    "golden_touch": {"name": "Golden touch", "text": "1 in 4 ores gives one more", "extra_ore": 0.25}
+  }
+}
