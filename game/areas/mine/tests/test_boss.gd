@@ -20,7 +20,7 @@ func test_a_punch() -> void:
 	for how: String in ["hurt", "blocked", "parried", "missed"]:
 		var mine := _at_the_boss()
 		var seen := _until_warned(mine, "punch")
-		check_equal(mine.boss.columns, [mine.digger.x] as Array[int], "where you stand")
+		check_equal(mine.boss.hits[0].columns, [mine.digger.x], "where you stand")
 		_answer(mine, how)
 		check_equal(seen[-1].outcome, how, how)
 		check_equal(mine.boss.hearts, 4 if how == "hurt" else 5, how)
@@ -74,7 +74,7 @@ func test_no_hits_behind_your_shield() -> void:
 func test_waving_your_shield_is_no_parry() -> void:
 	var mine := _at_the_boss()
 	var seen := _until_warned(mine, "punch")
-	while mine.boss.warning_share() < 0.95:
+	while mine.boss.warning_share(mine.digger.x) < 0.95:
 		mine.boss.run(STEP)
 		mine.boss.lower_shield()
 		mine.boss.raise_shield()
@@ -88,7 +88,7 @@ func test_losing_tells_you_why() -> void:
 	for step: int in 5000:
 		mine.boss.run(STEP)
 	check_equal(mine.boss.state, MineBoss.State.LOST, "standing still doesn't work")
-	check(mine.boss.worst() in ["punch", "slam"], "it knows what hit you")
+	check(mine.boss.worst() in ["punch", "slam", "wave"], "it knows what hit you")
 	mine.boss.start()
 	check_equal(mine.boss.hearts, 5, "again with all hearts")
 	check_equal(mine.boss.health, mine.boss.most_health(), "and it, too")
@@ -105,8 +105,8 @@ func test_only_blocking_loses() -> void:
 func test_a_good_player_wins() -> void:
 	var mine := _at_the_boss()
 	mine.pickaxe.sharpened = 4
-	while mine.boss.state in [MineBoss.State.WAKING, MineBoss.State.FIGHTING]:
-		if mine.boss.is_parry_time():
+	while not mine.boss.is_over():
+		if mine.boss.is_parry_time(mine.digger.x):
 			mine.boss.raise_shield()
 		else:
 			mine.boss.lower_shield()
@@ -118,6 +118,7 @@ func test_a_good_player_wins() -> void:
 
 func _at_the_boss() -> MineRules:
 	var mine := _mine()
+	mine.boss._luck.seed = 3
 	mine.boss.start_test()
 	return mine
 
@@ -138,7 +139,7 @@ func _answer(mine: MineRules, how: String) -> void:
 	elif how == "missed":
 		check(mine.boss.dash(1), "a dash")
 	while mine.boss.attack != "":
-		if how == "parried" and mine.boss.is_parry_time():
+		if how == "parried" and mine.boss.is_parry_time(mine.digger.x):
 			mine.boss.raise_shield()
 		mine.boss.run(STEP)
 
@@ -150,3 +151,52 @@ func test_nothing_else_happens_in_its_room() -> void:
 		var room := mine.ground.room
 		check(not mine.caves.is_in_room(room) and not mine.door.is_in_room(room) and not mine.events.is_in_room(room), "seed %d" % number)
 		check(mine.caves.crack().is_empty() and not mine.door.is_here(), "no crack and no door")
+
+
+func test_a_wave() -> void:
+	var mine := _at_the_boss()
+	var seen := _until_warned(mine, "wave")
+	var times := range(6).map(mine.boss.time_to)
+	check(times[0] != times[5] and absf(absf(times[1] - times[0]) - absf(times[5] - times[4])) < 0.001, "one after another")
+	_answer(mine, "hurt")
+	check_equal(seen.size(), 6, "every column")
+	check_equal(mine.boss.hearts, 4, "hurts once")
+	mine = _at_the_boss()
+	seen = _until_warned(mine, "wave")
+	_answer(mine, "parried")
+	check(mine.boss.is_stunned() and mine.boss.hits.is_empty(), "a parry stops all of it")
+
+
+func test_it_breaks_loose() -> void:
+	var mine := _at_the_boss()
+	_until_warned(mine, "punch")
+	mine.boss.hearts = 1
+	mine.pickaxe.sharpened = 5000
+	mine.boss.ask_hit()
+	mine.boss.run(STEP)
+	check_equal(mine.boss.health, mine.boss.most_health() / 2, "never past the half at once")
+	check_equal(mine.boss.state, MineBoss.State.BREAKING_LOOSE, "it breaks loose")
+	check_equal(mine.boss.hearts, 3, "you get your breath back")
+	mine.boss.ask_hit()
+	check(not mine.boss.dash(1), "wait")
+	for step: int in 140:
+		mine.boss.run(STEP)
+	check(mine.boss.is_above, "above you")
+	for step: int in 10:
+		mine.boss.ask_hit()
+		mine.boss.run(STEP)
+	check_equal(mine.boss.state, MineBoss.State.WON, "now you can win")
+
+
+func test_falling_rocks() -> void:
+	var mine := _at_the_boss()
+	mine.boss.is_above = true
+	var seen := _until_warned(mine, "rocks")
+	check_equal(mine.boss.hits.size(), 4, "four rocks")
+	check(mine.boss.time_to(mine.digger.x) < INF, "one of them on you")
+	var before := _ore_count(mine)
+	var ores := mine.boss.hits.filter(func(hit: Dictionary) -> bool: return hit.ore != "" and mine.digger.x not in hit.columns).size()
+	_answer(mine, "hurt")
+	check_equal(seen.size(), 4, "all came down")
+	check_equal(_ore_count(mine), before + ores, "ore from the ones that missed you")
+	check_equal(mine.boss.hearts, 4, "one heart")

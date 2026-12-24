@@ -49,6 +49,10 @@ func _ready() -> void:
 		mine.pickaxe.sharpened = maxi(mine.pickaxe.sharpened, 4)  # about what you have at 100 m
 		mine.boss.start_test()
 		_message.text = "The boss wakes up. Go back now")
+	%BossAbove.pressed.connect(func() -> void:
+		%Boss.pressed.emit()
+		Session.game.area("mine").boss.skip_to_second_half()
+		_message.text = "The second half. Go back now")
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed
 		_message.text = "The speed is %s" % ("shown" if PlayScreen.shows_speed else "hidden"))

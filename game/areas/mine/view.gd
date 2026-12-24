@@ -65,7 +65,7 @@ func set_rules(area_rules: AreaRules) -> void:
 	_door.shaken.connect(_shake_by)
 	_door.noted.connect(noted.emit)
 	_door.entered.connect(_open_vault)
-	_boss = MineBossShow.new(rules, _digger, _bits, _finger)
+	_boss = MineBossShow.new(rules, _digger, _bits, _loot, _finger)
 	_boss.shaken.connect(_shake_by)
 	_boss.noted.connect(noted.emit)
 	_boss.window_wanted.connect(window_wanted.emit)
@@ -353,7 +353,7 @@ func _shake_by(pixels: float, seconds: float) -> void:
 
 
 func _camera_goal() -> float:
-	return _digger.ground_height() - MineDigger.MIDDLE_UP - size.y / pixel * EYES
+	return _digger.ground_height() - MineDigger.MIDDLE_UP - size.y / pixel * EYES - _boss.looks_up()
 
 
 ## The art pixel of the mine at the top left of the picture.

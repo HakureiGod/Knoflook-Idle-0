@@ -4,17 +4,22 @@ extends RefCounted
 ## Only the screen lets its time pass, so the fight waits when you look somewhere else.
 
 signal warned(kind: String)
-## {kind, columns, outcome: PARRIED, BLOCKED, HURT or MISSED, hearts: how many it cost}
+## A part of an attack: {kind, columns, outcome: PARRIED, BLOCKED, HURT or MISSED, hearts: how many it cost, ore: what
+## you got from a rock, or ""}
 signal landed(attack: Dictionary)
 ## {damage, is_strong}
 signal struck(hit: Dictionary)
 signal recovered
+## Half of its health is gone: from now on it hangs above you.
+signal broke_loose
 signal ended(is_won: bool)
 
-enum State { AWAY, WAKING, FIGHTING, LOST, WON }
+enum State { AWAY, WAKING, FIGHTING, BREAKING_LOOSE, LOST, WON }
 
 const PUNCH := "punch"
 const SLAM := "slam"
+const WAVE := "wave"
+const ROCKS := "rocks"
 const PARRIED := "parried"
 const BLOCKED := "blocked"
 const HURT := "hurt"
@@ -26,12 +31,14 @@ var health := 0
 var hearts := 0
 ## The attack that is coming, or "".
 var attack := ""
-var columns: Array[int] = []
+## What it still has to do, in order: {columns, in: seconds, whole: how long it was announced, ore}.
+var hits: Array[Dictionary] = []
+var is_above := false
 
 var _content: Dictionary = AreaList.content("mine").boss
 var _rules: MineRules
 var _luck := RandomNumberGenerator.new()
-## Seconds until the next thing: it wakes up, it starts an attack, or that attack lands.
+## Seconds until it wakes up, or starts its next attack.
 var _wait := 0.0
 var _stunned := 0.0
 ## How long your shield is up, or DOWN.
@@ -71,21 +78,37 @@ func is_shielded() -> bool:
 	return _shield_for != DOWN
 
 
-## How far the attack is: 0 at its first warning, 1 when it lands.
-func warning_share() -> float:
-	return 0.0 if attack == "" else clampf(1.0 - _wait / _warning(), 0.0, 1.0)
+## Seconds until something hits this column, or INF.
+func time_to(column: int) -> float:
+	for hit: Dictionary in hits:
+		if column in hit.columns:
+			return hit.in
+	return INF
 
 
-## If raising your shield now would be a parry.
-func is_parry_time() -> bool:
-	return attack != "" and _wait <= float(_content.parry_seconds)
+## How far that is: 0 at its first warning, 1 when it lands.
+func warning_share(column: int) -> float:
+	for hit: Dictionary in hits:
+		if column in hit.columns:
+			return clampf(1.0 - hit.in / hit.whole, 0.0, 1.0)
+	return 0.0
+
+
+## If raising your shield now would be a parry in this column.
+func is_parry_time(column: int) -> bool:
+	return time_to(column) <= float(_content.parry_seconds)
+
+
+func is_over() -> bool:
+	return state == State.LOST or state == State.WON
 
 
 func start() -> void:
 	state = State.WAKING
 	health = most_health()
 	hearts = most_hearts()
-	attack = ""
+	is_above = false
+	_forget_attack()
 	_wait = float(_content.wakes_for)
 	_stunned = 0.0
 	_shield_for = DOWN
@@ -101,6 +124,12 @@ func start_test() -> void:
 		_rules.ground.take_hits(cell, _rules.ground.hits_left(cell))
 	_rules.digger = Vector2i(MineRules.START.x, _rules.ground.floor_row() - 1)
 	start()
+
+
+## For the test menu: with half of its health gone, above you.
+func skip_to_second_half() -> void:
+	health = roundi(most_health() * float(_content.breaks_loose_at))
+	is_above = true
 
 
 ## The fight is over, and the floor breaks like any other.
@@ -147,7 +176,7 @@ func strike() -> bool:
 
 
 func run(seconds: float) -> void:
-	if state != State.WAKING and state != State.FIGHTING:
+	if state == State.AWAY or is_over():
 		return
 	_shield_down_for += seconds
 	_shield_for += seconds if is_shielded() else 0.0
@@ -166,16 +195,18 @@ func run(seconds: float) -> void:
 			_wait = _rest()
 			recovered.emit()
 		return
+	if attack != "":
+		_go_on_with_attack(seconds)
+		return
 	_wait -= seconds
 	if _wait > Clock.SAME_MOMENT:
 		return
-	if state == State.WAKING:
-		state = State.FIGHTING
-		_wait = _rest()
-	elif attack == "":
+	if state == State.FIGHTING:
 		_warn()
 	else:
-		_land()
+		is_above = is_above or state == State.BREAKING_LOOSE
+		state = State.FIGHTING
+		_wait = _rest()
 
 
 ## Which attack took most of your hearts.
@@ -188,43 +219,98 @@ func worst() -> String:
 
 
 func _warn() -> void:
-	attack = PUNCH if _luck.randf() < float(_content.punch_chance) else SLAM
-	if attack == _last and _same >= int(_content.most_same):
-		attack = SLAM if attack == PUNCH else PUNCH
+	attack = _pick()
 	_same = _same + 1 if attack == _last else 1
 	_last = attack
-	columns.assign([_rules.digger.x] if attack == PUNCH else range(MineRules.COLUMNS))
-	_wait = _warning()
+	var warning := float(_content.attacks[attack].warning) * _haste()
+	var every := float(_content.attacks[attack].get("every", 0.0)) * _haste()
+	hits.clear()
+	match attack:
+		PUNCH:
+			_add_hit([_rules.digger.x], warning)
+		SLAM:
+			_add_hit(range(MineRules.COLUMNS), warning)
+		WAVE:
+			var order := range(MineRules.COLUMNS)
+			if _luck.randf() < 0.5:
+				order.reverse()
+			for number: int in order.size():
+				_add_hit([order[number]], warning + number * every)
+		ROCKS:
+			var others := range(MineRules.COLUMNS).filter(func(column: int) -> bool: return column != _rules.digger.x)
+			var places: Array[int] = [_rules.digger.x]
+			while places.size() < int(_content.attacks.rocks.count):
+				places.append(others.pop_at(_luck.randi_range(0, others.size() - 1)))
+			for number: int in places.size():
+				var ore := MineOres.pick(_luck) if _luck.randf() < float(_content.attacks.rocks.ore_chance) else ""
+				_add_hit([places[number]], warning + number * every, ore)
 	warned.emit(attack)
 
 
-func _land() -> void:
-	var kind := attack
+## Not the same one more than a few times in a row.
+func _pick() -> String:
+	var picks: Dictionary = _content.picks_above if is_above else _content.picks
+	var kinds := picks.keys().filter(func(kind: String) -> bool: return kind != _last or _same < int(_content.most_same))
+	return kinds[_luck.rand_weighted(PackedFloat32Array(kinds.map(func(kind: String) -> float: return picks[kind])))]
+
+
+func _add_hit(places: Array, after: float, ore := "") -> void:
+	hits.append({"columns": places, "in": after, "whole": after, "ore": ore})
+
+
+func _forget_attack() -> void:
 	attack = ""
-	_wait = _rest()
+	hits.clear()
+
+
+func _go_on_with_attack(seconds: float) -> void:
+	for hit: Dictionary in hits:
+		hit.in -= seconds
+	while state == State.FIGHTING and not hits.is_empty() and hits[0].in <= Clock.SAME_MOMENT:
+		_land(hits.pop_front())
+	if hits.is_empty() and attack != "":
+		_forget_attack()
+		_wait = _rest()
+
+
+func _land(hit: Dictionary) -> void:
+	var kind := attack
 	var outcome := MISSED
 	var cost := 0
-	if _rules.digger.x in columns:
+	if _rules.digger.x in hit.columns:
 		outcome = HURT
 		if is_shielded():
 			outcome = PARRIED if _shield_for <= float(_content.parry_seconds) else BLOCKED
 		cost = int(_content.attacks[kind].get(outcome, 0))
 	if outcome == PARRIED:
 		_stunned = float(_content.stun_seconds)
+		_forget_attack()
 	hearts = maxi(0, hearts - cost)
 	_taken[kind] = _taken.get(kind, 0) + cost
-	landed.emit({"kind": kind, "columns": columns, "outcome": outcome, "hearts": cost})
+	var ore: String = hit.ore if outcome != HURT else ""
+	if ore != "":
+		_rules.earn(ore, _rules.book.more(Book.ORE, 1))
+	landed.emit({"kind": kind, "columns": hit.columns, "outcome": outcome, "hearts": cost, "ore": ore})
 	if hearts == 0:
+		_forget_attack()
 		state = State.LOST
 		ended.emit(false)
 
 
 func _hurt_it(damage: int, is_strong: bool) -> void:
 	var done := damage * (int(_content.stun_damage) if is_stunned() else 1)
-	health = maxi(0, health - done)
+	var turns_at := roundi(most_health() * float(_content.breaks_loose_at))
+	health = maxi(0 if is_above else turns_at, health - done)
 	struck.emit({"damage": done, "is_strong": is_strong})
+	if not is_above and health == turns_at:
+		_forget_attack()
+		_stunned = 0.0
+		state = State.BREAKING_LOOSE
+		_wait = float(_content.breaks_for)
+		hearts = mini(most_hearts(), hearts + int(_content.hearts_back))
+		broke_loose.emit()
 	if health == 0:
-		attack = ""
+		_forget_attack()
 		state = State.WON
 		ended.emit(true)
 
@@ -232,10 +318,6 @@ func _hurt_it(damage: int, is_strong: bool) -> void:
 ## The less health it has, the faster it gets.
 func _haste() -> float:
 	return lerpf(float(_content.fastest), 1.0, float(health) / most_health())
-
-
-func _warning() -> float:
-	return float(_content.attacks[attack].warning) * _haste()
 
 
 func _rest() -> float:

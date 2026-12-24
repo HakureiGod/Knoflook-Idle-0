@@ -218,8 +218,11 @@ One memorable boss at each gate replaces a boss every 100 m. Holding a finger to
 1. **The fight on the floor.** The stone floor opens its eyes. You have 5 hearts. A punch comes up where you stand (1
    heart, none behind your shield, and you can dash away). A slam hits the whole floor (2 hearts, 1 behind your shield).
    A parry costs nothing and stuns it for 2 seconds, in which every hit counts double. For now only from the test menu.
-2. **Wave, falling rocks and the second phase.** Fists that come up from one side to the other, rocks with shadows, some
-   with ore in them. Halfway it breaks loose and hangs above you.
+2. **Wave, falling rocks and the second phase.** In a wave, fists come up one after another from one side to the other
+   (1 heart, none behind your shield). At half of its health it tears itself loose and hangs above you: you get 2 hearts
+   back, hit it from below and flick up for a heavy hit. Its fists now come down, and a slam drops all of it on you.
+   There it also lets 4 rocks fall where you see shadows (1 heart). About half of them hold ore, which is yours unless
+   that rock hits you.
 3. **Winning, losing and rewards.** Losing throws you back into the room above without costing anything, with a line
    about what hit you most. The first win gives a big chest, the heavy handle, a fourth crystal and a trophy in the
    book. You can fight it again.

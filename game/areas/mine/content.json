@@ -60,9 +60,12 @@
   "boss": {
     "name": "The Gatekeeper",
     "row": 100,
-    "health": 1400,
+    "health": 2800,
     "hearts": 5,
     "wakes_for": 2.2,
+    "breaks_loose_at": 0.5,
+    "breaks_for": 2.6,
+    "hearts_back": 2,
     "rests": 1.5,
     "fastest": 0.65,
     "parry_seconds": 0.3,
@@ -71,11 +74,14 @@
     "stun_damage": 2,
     "dash_columns": 2,
     "dash_rests": 0.25,
-    "punch_chance": 0.6,
+    "picks": {"punch": 4, "slam": 2, "wave": 3},
+    "picks_above": {"punch": 2, "slam": 2, "wave": 2, "rocks": 3},
     "most_same": 2,
     "attacks": {
       "punch": {"warning": 1.2, "hurt": 1, "tip": "The ground cracks before a punch. Flick away, or hold to block."},
-      "slam": {"warning": 1.6, "hurt": 2, "blocked": 1, "tip": "Its mouth opens before a slam. Press just before it lands to parry."}
+      "slam": {"warning": 1.6, "hurt": 2, "blocked": 1, "tip": "Its mouth opens before a slam. Press just before it lands to parry."},
+      "wave": {"warning": 1.1, "every": 0.2, "hurt": 1, "tip": "The wave comes from one side. Hold to block when it gets to you."},
+      "rocks": {"warning": 1.3, "every": 0.35, "count": 4, "ore_chance": 0.5, "hurt": 1, "tip": "Rocks fall where you see shadows. Flick to a free place."}
     }
   },
   "finds": {"first_room": 3, "chance": 0.15},

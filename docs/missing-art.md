@@ -139,11 +139,12 @@ of gold, about 42 x 24 (`game/areas/mine/vault_picture.gd` makes it from coins n
 
 ## The first boss (Milestone 1)
 
-The boss, its faces, its fist and its health bar are yours. Made in code (`game/areas/mine/boss_picture.gd`):
+The boss, its faces, its fist and its health bar are yours. Made in code (`game/areas/mine/boss_signs.gd`):
 
 | Picture | Size now |
 | --- | --- |
 | Heart, full and empty | 13 x 11 |
+| A falling rock, now a piece of the boss with an outline | 20 x 20 |
 | A stunned face for the boss, now the calm face with stars | about 60 x 33 |
 
 Your plain shield is used for blocking.
