@@ -28,7 +28,7 @@ func set_seed(number: int) -> void:
 func is_in_room(room: int) -> bool:
 	if room == _asked_room:
 		return true
-	if _seed == 0:
+	if _seed == 0 or _ground.is_boss_room(room):
 		return false
 	var every := int(_content.every)
 	var part := room / every
@@ -64,7 +64,7 @@ func one_in() -> int:
 
 func pass_by(rules: MineRules) -> void:
 	_done_room = _ground.room
-	rules.go_on_after_door()
+	rules.check_cleared()
 
 
 ## What you chose. Returns {gold, gem, won}. The same door always has the same luck.

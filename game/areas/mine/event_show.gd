@@ -7,13 +7,10 @@ signal shaken(pixels: float, seconds: float)
 signal noted(text: String)
 
 const BLOCK := PixelSize.BLOCK
-const FONT := preload("res://assets/fonts/clear_font.woff2")
-const FONT_SIZE := 18  # its pixels twice as big, so the name is easy to read
 const COLORS: Dictionary[String, Color] = {
 	MineEvents.RUSH: Color("ffd23f"), MineEvents.GAS: Color("8bd450"),
 	MineEvents.CAVE_IN: Color("e08a5a"), MineEvents.DARK: Color("9db4ff"),
 }
-const NAME_FOR := 2.4  # seconds
 const BAR := Vector2(110, 7)
 const BAR_TOP := 24.0  # under the note
 const DARK_FADE := 3.0  # higher goes faster
@@ -27,9 +24,7 @@ var dark := 0.0
 var _rules: MineRules
 var _bits: MineBits
 var _content: Dictionary = AreaList.content("mine").events
-var _name := ""
-var _color := Color.WHITE
-var _name_for := NAME_FOR
+var _name := MineBigName.new()
 var _time := 0.0
 var _gas := 0.0
 ## Clouds of gas that fly up: {at, speed, size, age}.
@@ -46,7 +41,7 @@ func _init(rules: MineRules, bits: MineBits) -> void:
 
 func pass_time(delta: float) -> void:
 	_time = fmod(_time + delta, 60.0)
-	_name_for += delta
+	_name.pass_time(delta)
 	var events := _rules.events
 	dark = move_toward(dark, 1.0 if events.is_on(MineEvents.DARK) and not _rules.caves.is_inside() else 0.0, DARK_FADE * delta)
 	_gas = move_toward(_gas, events.gas, 2.0 * delta)
@@ -74,14 +69,11 @@ func draw_over(on: CanvasItem, corner: Vector2i, width: int) -> void:
 	if not _rules.caves.is_inside():
 		_draw_gas(on, corner)
 		_draw_bar(on, width)
-	if _name_for < NAME_FOR:
-		_draw_name(on, width)
+	_name.draw(on, width)
 
 
 func _on_warned(kind: String) -> void:
-	_name = _content.names[kind]
-	_color = COLORS[kind]
-	_name_for = 0.0
+	_name.show(_content.names[kind], COLORS[kind])
 	Sounds.play("rumble")
 	Input.vibrate_handheld(300)
 	shaken.emit(3.0, float(_content.warning))
@@ -152,16 +144,3 @@ func _draw_bar(on: CanvasItem, width: int) -> void:
 	on.draw_rect(Rect2(at - Vector2(2, 2), BAR + Vector2(4, 4)), Color.WHITE)
 	on.draw_rect(Rect2(at - Vector2(1, 1), BAR + Vector2(2, 2)), Color("1a1420"))
 	on.draw_rect(Rect2(at, Vector2(roundf(BAR.x * share), BAR.y)), Color.WHITE if is_nearly_over else COLORS[kind])
-
-
-## Drops in from above, stays, and shrinks away.
-func _draw_name(on: CanvasItem, width: int) -> void:
-	var text_width := FONT.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	var arrives := minf(1.0, _name_for / 0.25)
-	if _name_for > NAME_FOR - 0.4 and fmod(_time, 0.12) < 0.06:
-		return
-	var at := Vector2(roundf((width - text_width) / 2.0), roundf(lerpf(20.0, 78.0, 1.0 - pow(1.0 - arrives, 3.0))))
-	for x: int in [-2, 0, 2]:
-		for y: int in [-2, 0, 2, 4]:
-			on.draw_string(FONT, at + Vector2(x, y), _name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
-	on.draw_string(FONT, at, _name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, _color)

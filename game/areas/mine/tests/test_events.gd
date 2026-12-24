@@ -10,7 +10,7 @@ func test_about_one_event_in_seven_rooms() -> void:
 			if mine.events.is_in_room(room):
 				rooms += 1
 				check(not mine.caves.is_in_room(room), "never with a side cave")
-		check_equal(rooms, 10, "10 in 70 rooms")
+		check(rooms in [9, 10], "10 in 70 rooms, or one less because of the boss: %d" % rooms)
 	check(not _mine().events.is_in_room(4), "none without a seed")
 
 

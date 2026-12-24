@@ -50,7 +50,7 @@ func set_seed(number: int) -> void:
 
 ## If something happens in this room: one in every few rooms, and never together with a side cave.
 func is_in_room(room: int) -> bool:
-	if _seed == 0:
+	if _seed == 0 or _ground.is_boss_room(room):
 		return false
 	var every := int(_content.every)
 	var part := room / every

@@ -10,7 +10,7 @@ func test_about_one_door_in_eight_rooms() -> void:
 			if mine.door.is_in_room(room):
 				rooms += 1
 				check(not mine.caves.is_in_room(room), "never with a side cave")
-		check_equal(rooms, 10, "10 in 80 rooms")
+		check(rooms in [9, 10], "10 in 80 rooms, or one less because of the boss: %d" % rooms)
 	check(not _mine().door.is_in_room(5), "none without a seed")
 
 
@@ -78,5 +78,5 @@ func _at_a_door(number: int) -> MineRules:
 	for cell: Vector2i in mine.ground.dirt_left():
 		mine.ground.take_hits(cell, 999)
 	mine._fall()
-	mine._check_cleared()
+	mine.check_cleared()
 	return mine

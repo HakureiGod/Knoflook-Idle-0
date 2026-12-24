@@ -10,6 +10,9 @@ const GLOW := Color(1.0, 0.8, 0.3)
 const GLOWS_EVERY := 1.0  # seconds
 const POPS_FOR := 0.45
 
+## In a fight they are away.
+var are_off := false
+
 var _rules: MineRules
 ## Your chest, without the frame around it.
 var _bag := TabButton.new("Bag", "tab_inventory", Rect2i(5, 5, 26, 23))
@@ -55,9 +58,9 @@ func fit(pixel: int) -> void:
 
 func _process(delta: float) -> void:
 	_time = fmod(_time + delta, GLOWS_EVERY)
-	_show(_bag, _rules.bag.was_used() or not _rules.book.is_empty())
+	_show(_bag, not are_off and (_rules.bag.was_used() or not _rules.book.is_empty()))
 	_bag.show_dot(_rules.bag.has_new() or _rules.book.has_new())
-	_show(_pickaxe, _pickaxe.visible or _rules.bag.amount(Bag.GOLD) > 0 or _rules.pickaxe.sharpened > 0 or _can_improve())
+	_show(_pickaxe, not are_off and (_pickaxe.visible or _rules.bag.amount(Bag.GOLD) > 0 or _rules.pickaxe.sharpened > 0 or _can_improve()))
 	var glow := 0.5 - 0.5 * cos(_time / GLOWS_EVERY * TAU)
 	_pickaxe.modulate = Color.WHITE.lerp(GLOW, glow) if _can_improve() else Color.WHITE
 

@@ -43,6 +43,11 @@ func is_floor(row: int) -> bool:
 	return row >= 0 and room_of(row) * (_room_rows + 1) + _room_rows == row
 
 
+## The room of the first boss. Nothing else happens there.
+func is_boss_room(number: int) -> bool:
+	return number == room_of(int(AreaList.content("mine").boss.row))
+
+
 func room_of(row: int) -> int:
 	return floori(float(row) / (_room_rows + 1))
 

@@ -66,6 +66,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "A door in this room"
 
+[node name="Boss" type="Button" parent="Middle/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fight the boss"
+
 [node name="Speed" type="Button" parent="Middle/Lines"]
 unique_name_in_owner = true
 layout_mode = 2

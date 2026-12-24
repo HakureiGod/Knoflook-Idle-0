@@ -104,7 +104,7 @@ func lift(find: String, full: String) -> void:
 	_lifted_for = 0.0
 	Sounds.play("find")
 	_bits.shout(_digger.middle() + Vector2(0.0, 42.0), Book.find_name(find), NAME_COLOR)
-	noted.emit("%s: a find for your book" % Book.find_name(find))
+	noted.emit("Found: %s" % Book.find_name(find))
 	if full != "":
 		Sounds.play("bonus")
 		noted.emit("%s complete! %s" % [Book.sets()[full].name, Book.sets()[full].text])

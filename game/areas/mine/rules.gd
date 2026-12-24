@@ -27,6 +27,7 @@ var caves: MineCaves
 var finds: MineFinds
 var events: MineEvents
 var door: MineDoor
+var boss: MineBoss
 
 var _content: Dictionary = AreaList.content("mine")
 ## Decides what lies where. 0 is a mine without ores.
@@ -48,6 +49,7 @@ func _init() -> void:
 	finds = MineFinds.new(ground, caves)
 	events = MineEvents.new(ground, caves, finds)
 	door = MineDoor.new(ground, caves)
+	boss = MineBoss.new(self)
 	_loose = MineLoose.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
 
@@ -129,7 +131,7 @@ func dig(block: Vector2i) -> Dictionary:
 	if any_broke or digger != stood:
 		_find_loose(dug)
 	if any_broke:
-		_check_cleared()
+		check_cleared()
 	return result
 
 
@@ -169,7 +171,7 @@ func strike(way: Vector2i, cell: Vector2i) -> Dictionary:
 	_give(bonus)
 	if way == MineCharges.UP:
 		_give(events.blow(true))
-	_check_cleared()
+	check_cleared()
 	if opens:
 		caves.open(ground.toughness(cell.y), finds.pick(book))
 	return {"hits": hits, "count": count, "bonus": bonus, "stop": stop}
@@ -238,17 +240,18 @@ func tap_seconds() -> float:
 func status() -> String:
 	if caves.is_inside():
 		return "Side cave · %d m" % (caves.row() + 1)
+	if boss.is_here():
+		return "Boss · %d m" % depth()
 	return "%d left · %d m" % [ground.blocks_left(), depth()]
 
 
 func seconds_to_next() -> float:
-	return INF if caves.is_inside() or door.is_here() else maxf(0.0, minf(events.seconds_to_next(), minf(_opens_in, _loose.seconds_to_next())))
+	return INF if _is_waiting() else maxf(0.0, minf(events.seconds_to_next(), minf(_opens_in, _loose.seconds_to_next())))
 
 
-## In the air without digging, you drop to the ground after a moment. In a side cave, and
-## while a door stands there, the shaft waits.
+## In the air without digging, you drop to the ground after a moment. See also _is_waiting.
 func run(seconds: float) -> void:
-	if caves.is_inside() or door.is_here():
+	if _is_waiting():
 		return
 	events.run(seconds, self)
 	_rests_for += seconds
@@ -260,6 +263,11 @@ func run(seconds: float) -> void:
 	_opens_in -= seconds
 	if _opens_in <= Clock.SAME_MOMENT:
 		_open_floor()
+
+
+## In a side cave, while a door stands there, and in a fight with the boss the shaft waits.
+func _is_waiting() -> bool:
+	return caves.is_inside() or door.is_here() or boss.is_here()
 
 
 ## How far the floor has cracked: 0 for not, up to 1 when it breaks.
@@ -314,7 +322,7 @@ func from_data(data: Dictionary) -> void:
 	_loose.clear()
 	_fall()
 	_find_loose()
-	_check_cleared()
+	check_cleared()
 
 
 ## For the test menu: goes some rooms down at once.
@@ -325,15 +333,12 @@ func skip_rooms(count: int) -> void:
 	_loose.clear()
 
 
-func _check_cleared() -> void:
+## Starts what comes after the last block. Also call this when a door or the boss is gone.
+func check_cleared() -> void:
 	events.check()
 	if _opens_in == INF and ground.blocks_left() == 0 and not door.is_here():
 		_opens_in = float(_content.collapse_seconds)
 		floor_cracked.emit()
-
-
-func go_on_after_door() -> void:
-	_check_cleared()
 
 
 func _open_floor() -> void:
@@ -383,7 +388,7 @@ func _drop_column(column: int) -> void:
 	fell.emit({"column": column, "by": by, "rows": rows, "carried": carried, "from": from})
 	_fall()
 	_find_loose()
-	_check_cleared()
+	check_cleared()
 
 
 ## Drops you to the ground.

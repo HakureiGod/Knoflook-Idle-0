@@ -57,6 +57,27 @@
     "hints": {"rush": "Every block gives gold. Dig!", "gas": "Flick up to blow the gas away", "cave_in": "The rocks hold ore", "dark": "Look for the glints of ore"}
   },
   "door": {"every": 8, "first_room": 5, "gold": 30, "risk_times": 3, "one_in": 2},
+  "boss": {
+    "name": "The Gatekeeper",
+    "row": 100,
+    "health": 1400,
+    "hearts": 5,
+    "wakes_for": 2.2,
+    "rests": 1.5,
+    "fastest": 0.65,
+    "parry_seconds": 0.3,
+    "shield_rests": 0.35,
+    "stun_seconds": 2,
+    "stun_damage": 2,
+    "dash_columns": 2,
+    "dash_rests": 0.25,
+    "punch_chance": 0.6,
+    "most_same": 2,
+    "attacks": {
+      "punch": {"warning": 1.2, "hurt": 1, "tip": "The ground cracks before a punch. Flick away, or hold to block."},
+      "slam": {"warning": 1.6, "hurt": 2, "blocked": 1, "tip": "Its mouth opens before a slam. Press just before it lands to parry."}
+    }
+  },
   "finds": {"first_room": 3, "chance": 0.15},
   "parts": {
     "hammer": {"slot": "head", "name": "Hammer", "text": "Half damage to the blocks around it",

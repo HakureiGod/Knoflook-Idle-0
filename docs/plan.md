@@ -208,7 +208,23 @@ One memorable boss at each gate replaces a boss every 100 m. Holding a finger to
 - Each boss has two phases, clear warnings before every attack, and one trick of its own.
 - The trick fits the layer: the Crystal Caves boss hides behind mirrors, and the Deep Dark boss puts out your lantern.
 - Gear and food make a fight easier, but good timing can win one early.
+- **The controls, chosen by Dennis:** a tap hits, holding is your shield, raising it just before an attack lands is a
+  parry. A flick to a side dashes two places, a flick towards the boss spends a crystal on a heavy hit.
 - Beaten bosses can be fought again for their materials. Workers can’t do this for you.
+
+**The first boss, the Gatekeeper,** guards the gate at 100 m. Built in three parts:
+
+1. **The fight on the floor.** The stone floor opens its eyes. You have 5 hearts. A punch comes up where you stand (1
+   heart, none behind your shield, and you can dash away). A slam hits the whole floor (2 hearts, 1 behind your shield).
+   A parry costs nothing and stuns it for 2 seconds, in which every hit counts double. For now only from the test menu.
+2. **Wave, falling rocks and the second phase.** Fists that come up from one side to the other, rocks with shadows, some
+   with ore in them. Halfway it breaks loose and hangs above you.
+3. **Winning, losing and rewards.** Losing throws you back into the room above without costing anything, with a line
+   about what hit you most. The first win gives a big chest, the heavy handle, a fourth crystal and a trophy in the
+   book. You can fight it again.
+
+With a pickaxe you normally have at 100 m, the whole fight takes about 1.5 minutes, and most people win the second or
+third time.
 
 ## Workers and time away
 

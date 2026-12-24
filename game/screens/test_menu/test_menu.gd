@@ -44,6 +44,11 @@ func _ready() -> void:
 	%Door.pressed.connect(func() -> void:
 		Session.game.area("mine").door.ask_here()
 		_message.text = "A door when this room is empty")
+	%Boss.pressed.connect(func() -> void:
+		var mine: MineRules = Session.game.area("mine")
+		mine.pickaxe.sharpened = maxi(mine.pickaxe.sharpened, 4)  # about what you have at 100 m
+		mine.boss.start_test()
+		_message.text = "The boss wakes up. Go back now")
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed
 		_message.text = "The speed is %s" % ("shown" if PlayScreen.shows_speed else "hidden"))

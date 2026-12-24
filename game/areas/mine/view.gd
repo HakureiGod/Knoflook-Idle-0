@@ -7,9 +7,6 @@ const BLOCK := PixelSize.BLOCK
 const JUMP_EARLY := 0.16
 ## Where you are on the screen, as a share of its height.
 const EYES := 0.42
-const FOLLOWS := 7.0  # higher follows faster
-const LOOK_ABOVE := 6  # rows
-const LOOK_BELOW := 4
 const SHAKE := 0.12
 const SHAKE_BREAK := 1.5  # art pixels
 const HAMMER_SHAKE := 1.5
@@ -27,11 +24,7 @@ var _block := MineRules.NOWHERE
 ## The next hit to do: {block, wait}. {} for none.
 var _next: Dictionary = {}
 var _rest := 0.0  # until you can hit again
-var _camera := 0.0
-var _looked_away := 0.0
-var _glide := FingerDrag.new()
-var _shake := 0.0
-var _shake_size := 0.0
+var _camera := MineCamera.new()
 var _falls: MineFalls
 var _loot: MineLoot
 var _buttons: MineButtons
@@ -40,6 +33,7 @@ var _strikes: MineStrikes
 var _cave: MineCaveShow
 var _event: MineEventShow
 var _door: MineDoorShow
+var _boss: MineBossShow
 var _had := 0  # charges, a moment ago
 var _hand := MineHand.new()
 ## The hand shows this until your first hit.
@@ -71,6 +65,11 @@ func set_rules(area_rules: AreaRules) -> void:
 	_door.shaken.connect(_shake_by)
 	_door.noted.connect(noted.emit)
 	_door.entered.connect(_open_vault)
+	_boss = MineBossShow.new(rules, _digger, _bits, _finger)
+	_boss.shaken.connect(_shake_by)
+	_boss.noted.connect(noted.emit)
+	_boss.window_wanted.connect(window_wanted.emit)
+	_finger.pressed.connect(_boss.press)
 	_had = rules.charges.count()
 	_shows_hand = rules.broken == 0
 	_finger.tapped.connect(_on_tapped)
@@ -92,13 +91,15 @@ func set_rules(area_rules: AreaRules) -> void:
 		_draw_ores()
 		_cave.draw(_front, _corner())
 		_door.draw(_front, _corner())
+		_boss.draw_behind(_front, _corner())
 		_bits.draw(_front, _corner())
-		if not _door.hides_worker():
-			_digger.draw(_front, _corner())
+		if not _door.hides_worker() and not _boss.hides_worker():
+			_digger.draw(_front, _corner() + Vector2i(0, _boss.lift()))
 		_cave.draw_lifted(_front, _corner())
 		_effects.draw(_front, _corner())
 		_loot.draw(_front, _corner())
 		_event.draw_over(_front, _corner(), view.world_size().x)
+		_boss.draw_over(_front, _corner(), view.world_size().x)
 		if _shows_hand:
 			_hand.draw(_front, _hand_place())
 		elif _door.hand_place() != Vector2.INF:
@@ -111,15 +112,19 @@ func set_rules(area_rules: AreaRules) -> void:
 func _fit_world(world_size: Vector2i) -> void:
 	_wall.fit(world_size)
 	_buttons.fit(pixel)
-	_camera = _camera_goal()
+	_boss.fit(pixel)
+	_camera.top = _camera_goal()
 
 
 func _gui_input(event: InputEvent) -> void:
-	_glide.read(event)
+	_camera.read(event)
 	_finger.read(event, pixel)
 
 
 func _on_tapped() -> void:
+	if _boss.is_active():
+		_boss.tap()
+		return
 	if _door.is_active():
 		_tap_door()
 		return
@@ -137,6 +142,9 @@ func _open_vault() -> void:
 
 
 func _on_flicked(way: Vector2i, from: Vector2) -> void:
+	if _boss.is_active():
+		_boss.flick(way)
+		return
 	if _door.is_active():
 		return
 	if _cave.is_active():
@@ -145,7 +153,7 @@ func _on_flicked(way: Vector2i, from: Vector2) -> void:
 	_strikes.ask(way, _cell_at(from))
 	_block = MineRules.NOWHERE
 	_next = {}
-	_looked_away = 0.0
+	_camera.look_back()
 
 
 func _process(delta: float) -> void:
@@ -155,6 +163,8 @@ func _process(delta: float) -> void:
 	_cave.pass_time(delta)
 	_event.pass_time(delta)
 	_door.pass_time(delta)
+	_boss.pass_time(delta)
+	_buttons.are_off = _boss.is_active()
 	if _finger.state == MineFinger.State.HOLDING and _next.is_empty() and _rest <= JUMP_EARLY:
 		_want(rules.hold_seconds())
 	_dig_when_ready()
@@ -164,8 +174,7 @@ func _process(delta: float) -> void:
 	_loot.pass_time(delta, _digger.middle())
 	_effects.pass_time(delta)
 	_hand.pass_time(delta)
-	_move_camera(delta)
-	_shake = maxf(0.0, _shake - delta)
+	_camera.pass_time(delta, _camera_goal(), _finger.state, rules.ground.floor_row(), size, pixel, _cave.is_active() or _boss.is_active())
 	_wall.look_from(_corner())
 	var lights: PackedVector2Array = [_digger.middle()] if _event.is_lit() else []
 	lights.append_array(_cave.lights())
@@ -183,7 +192,7 @@ func _want(wait: float) -> void:
 	if _cave.is_active():
 		_cave.want(wait)
 		return
-	if _strikes.is_busy() or _door.is_active():
+	if _strikes.is_busy() or _door.is_active() or _boss.is_active():
 		return
 	if not rules.can_dig(_block):
 		_block = rules.go_on(_block)
@@ -194,7 +203,7 @@ func _want(wait: float) -> void:
 func _dig_soon(block: Vector2i, wait: float) -> void:
 	_block = block
 	_next = {"block": block, "wait": wait}
-	_looked_away = 0.0
+	_camera.look_back()
 
 
 func _dig_when_ready() -> void:
@@ -340,28 +349,7 @@ func _on_dropped() -> void:
 
 
 func _shake_by(pixels: float, seconds: float) -> void:
-	_shake_size = maxf(pixels, _shake_size if _shake > 0.0 else 0.0)
-	_shake = maxf(seconds, _shake)
-
-
-## Follows you down, unless you are looking around.
-func _move_camera(delta: float) -> void:
-	var moved := _glide.take(delta)
-	if _finger.state == MineFinger.State.LOOKING or (_finger.state == MineFinger.State.UP and _looked_away != 0.0):
-		_looked_away -= moved.y / pixel
-	else:
-		_glide.stop()
-	if _cave.is_active():
-		_looked_away = 0.0
-	var goal := _camera_goal()
-	var highest := -LOOK_ABOVE * BLOCK - goal
-	var lowest: float = maxf(0.0, (rules.ground.floor_row() + LOOK_BELOW) * BLOCK - size.y / pixel * 0.7 - goal)
-	_looked_away = clampf(_looked_away, minf(0.0, highest), lowest)
-	goal += _looked_away
-	if _finger.state == MineFinger.State.LOOKING:
-		_camera = goal
-	else:
-		_camera = lerpf(_camera, goal, 1.0 - exp(-FOLLOWS * delta))
+	_camera.shake_by(pixels, seconds)
 
 
 func _camera_goal() -> float:
@@ -370,14 +358,10 @@ func _camera_goal() -> float:
 
 ## The art pixel of the mine at the top left of the picture.
 func _corner() -> Vector2i:
-	var shaken := Vector2i.ZERO
-	if _shake > 0.0:
-		var most := ceili(_shake_size * minf(1.0, _shake / 0.12))
-		shaken = Vector2i(randi_range(-most, most) / 2, randi_range(-most, most))
-	return Vector2i(-(view.world_size().x - PixelSize.MINE_WIDTH) / 2 + roundi(_cave.slide), floori(_camera)) + shaken
+	return Vector2i(-(view.world_size().x - PixelSize.MINE_WIDTH) / 2 + roundi(_cave.slide), floori(_camera.top)) + _camera.shaken()
 
 
 func _cell_at(at: Vector2) -> Vector2i:
-	var corner := Vector2(-(view.world_size().x - PixelSize.MINE_WIDTH) / 2, floori(_camera))
+	var corner := Vector2(-(view.world_size().x - PixelSize.MINE_WIDTH) / 2, floori(_camera.top))
 	var cell := Vector2i(((at / pixel + corner) / BLOCK).floor())
 	return Vector2i(clampi(cell.x, 0, MineRules.COLUMNS - 1), cell.y)

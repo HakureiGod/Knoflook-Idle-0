@@ -136,3 +136,14 @@ The glowing crack (`game/areas/mine/cave_show.gd`) is made in code, about 12 x 3
 
 Your own door. The vault behind it uses your blocks, coins and gems, so nothing is missing. Welcome if you like: a heap
 of gold, about 42 x 24 (`game/areas/mine/vault_picture.gd` makes it from coins now).
+
+## The first boss (Milestone 1)
+
+The boss, its faces, its fist and its health bar are yours. Made in code (`game/areas/mine/boss_picture.gd`):
+
+| Picture | Size now |
+| --- | --- |
+| Heart, full and empty | 13 x 11 |
+| A stunned face for the boss, now the calm face with stars | about 60 x 33 |
+
+Your plain shield is used for blocking.

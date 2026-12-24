@@ -3,7 +3,7 @@
 An idle mining game for Android phones, upright and played with one thumb. Rebuilt from zero in
 Godot 4.8 with GDScript. The full plan is `docs/plan.md`: read it before starting any work.
 
-**Now:** Milestone 1, step 4: discoveries, in three parts. Part 1 (side caves and the collection book) is approved. Part 2 (four events) is approved. Part 3 (the mystery door) is built, waiting for Dennis' verdict. Steps 1 (digging), 2 (ores and gold) and 3 (tool builds and power moves) are approved. Milestone 0 is done: Dennis called its gate met on 23 December 2026. Update this line whenever a step is finished.
+**Now:** Milestone 1, step 5: the first boss, in three parts. Part 1 (the fight on the floor, from the test menu) is built, waiting for Dennis' verdict. Then part 2 (wave, falling rocks and the phase above you) and part 3 (winning, losing and rewards). Steps 1 (digging), 2 (ores and gold), 3 (tool builds and power moves) and 4 (discoveries) are approved. Milestone 0 is done: Dennis called its gate met on 23 December 2026. Update this line whenever a step is finished.
 
 ## Working with Dennis
 
