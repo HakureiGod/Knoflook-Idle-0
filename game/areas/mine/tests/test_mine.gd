@@ -153,7 +153,7 @@ func test_no_ore_gets_lost() -> void:
 func test_saves_the_same_ores() -> void:
 	var mine := _mine(123)
 	mine.bag.add(Bag.GOLD, 20)
-	mine.sharpen()
+	MineBench.sharpen(mine)
 	mine.dig(Vector2i(4, 0))
 	var loaded := _mine(9)
 	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))

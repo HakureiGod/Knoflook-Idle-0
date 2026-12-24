@@ -136,10 +136,14 @@ Each layer has its own set, and only digging yourself can find them. Chosen on 2
    - The book is a tab in the bag, with 4 sets of 6: fossils (+5% experience), lost kingdom (+5% gold), old miner
      (crystals fill 10% faster) and strange things (+5% ore). A full set works for good. You find them in caves and
      now and then in the dirt, never the same one twice.
-2. **Events:** gold rush, cave-in, gas leak and lights out. First a warning with a rumble and its name, then about 20
-   seconds with a bar for the time. A bad one only costs time or work, never gold or ore.
-   - Gold rush: every block you break gives gold. Cave-in: rocks fall in and fill part of the room, with extra ore.
-   - Gas leak: gas slows you down until a flick up blows it away. Lights out: only glints of ore in the dark, and more of them.
+2. **Events**
+   - About one room in 7, never one with a side cave. First a rumble and its name, then about 20 seconds with a bar
+     for the time, also into the next room. You see all four before one comes back. It never costs gold or ore.
+   - Gold rush: every block you break gives gold, more the deeper you are.
+   - Gas leak: gas fills the room and makes you up to 2.2 times slower. A flick up with a charge blows it all away, for
+     a small bonus. Without a charge it only helps a bit.
+   - Cave-in: starts when the room is half empty. Loose rocks fill it up again, each with ore in it. Never on you.
+   - Lights out: your lantern goes out, 8 blocks of the room turn into ore, and all ore glints in the dark.
 3. **Mystery door:** about every 8 rooms your door stands on the stone floor of a cleared room. Tap it to go in, or
    tap elsewhere to leave it. Behind it is a vault: take some gold and leave, or dig for more with half a chance of
    much more and a gem, and half a chance of nothing. The buttons say exactly what you can get and the chance.

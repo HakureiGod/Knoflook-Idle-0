@@ -25,6 +25,7 @@ var charges: MineCharges
 var sight: MineSight
 var caves: MineCaves
 var finds: MineFinds
+var events: MineEvents
 
 var _content: Dictionary = AreaList.content("mine")
 ## Decides what lies where. 0 is a mine without ores.
@@ -44,6 +45,7 @@ func _init() -> void:
 	sight = MineSight.new(ground)
 	caves = MineCaves.new(ground)
 	finds = MineFinds.new(ground, caves)
+	events = MineEvents.new(ground, caves, finds)
 	_loose = MineLoose.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
 
@@ -53,6 +55,7 @@ func set_seed(number: int) -> void:
 	ground.ores = MineOres.new(number, int(_content.room_rows))
 	caves.set_seed(number)
 	finds.set_seed(number)
+	events.set_seed(number)
 
 
 func is_open_cell(cell: Vector2i) -> bool:
@@ -174,13 +177,20 @@ func strike(way: Vector2i, cell: Vector2i) -> Dictionary:
 	_find_loose(dug)
 	_loose.hurry(digger.x)
 	var bonus := charges.bonus(count)
-	if not bonus.is_empty():
-		earn(Bag.GOLD, book.more(Book.GOLD, int(bonus.gold)))
-		_learn(int(bonus.experience))
+	_give(bonus)
+	if way == MineCharges.UP:
+		_give(events.blow(true))
 	_check_cleared()
 	if opens:
 		caves.open(ground.toughness(cell.y), finds.pick(book))
 	return {"hits": hits, "count": count, "bonus": bonus, "stop": stop}
+
+
+## bonus: {gold, experience}, or {}.
+func _give(bonus: Dictionary) -> void:
+	if not bonus.is_empty():
+		earn(Bag.GOLD, book.more(Book.GOLD, int(bonus.gold)))
+		_learn(int(bonus.experience))
 
 
 func find_at(cell: Vector2i) -> String:
@@ -197,10 +207,13 @@ func _hit(cell: Vector2i, damage: int, ore_count := 1) -> Dictionary:
 	if broke:
 		break_open(ground.whole_hits(origin), ore, ore_count)
 	var full := book.add(find) if broke and find != "" else ""
+	var gold := book.more(Book.GOLD, events.gold_per_block()) if broke else 0
+	if gold > 0:
+		earn(Bag.GOLD, gold)
 	if pickaxe.shows_veins() and not ore.is_empty():
 		sight.light_vein(origin)
 	return {"cell": cell, "origin": origin, "damage": damage, "broke": broke, "ore": ore, "ore_count": ore_count,
-		"find": find, "full": full}
+		"find": find, "full": full, "gold": gold}
 
 
 ## Goes to an open cell. What you held up there can come down.
@@ -220,36 +233,17 @@ func power() -> int:
 	return pickaxe.power()
 
 
-func sharpen() -> bool:
-	if not spend({Bag.GOLD: pickaxe.sharpen_cost()}):
-		return false
-	pickaxe.sharpen()
-	return true
-
-
-func can_make(part: String) -> bool:
-	return not pickaxe.is_made(part) and bag.has(pickaxe.part(part).cost)
-
-
-## Makes a part from what is in your bag, and puts it on.
-func make_part(part: String) -> bool:
-	if not can_make(part) or not spend(pickaxe.part(part).cost):
-		return false
-	pickaxe.make(part)
-	return true
-
-
 ## Metres under the surface.
 func depth() -> int:
 	return digger.y + 1
 
 
 func hold_seconds() -> float:
-	return float(_content.hold_seconds) / pickaxe.speed()
+	return float(_content.hold_seconds) / pickaxe.speed() * events.slowness()
 
 
 func tap_seconds() -> float:
-	return float(_content.tap_seconds) / pickaxe.speed()
+	return float(_content.tap_seconds) / pickaxe.speed() * events.slowness()
 
 
 func status() -> String:
@@ -259,13 +253,14 @@ func status() -> String:
 
 
 func seconds_to_next() -> float:
-	return INF if caves.is_inside() else maxf(0.0, minf(_opens_in, _loose.seconds_to_next()))
+	return INF if caves.is_inside() else maxf(0.0, minf(events.seconds_to_next(), minf(_opens_in, _loose.seconds_to_next())))
 
 
 ## In the air without digging, you drop to the ground after a moment. In a side cave the shaft waits.
 func run(seconds: float) -> void:
 	if caves.is_inside():
 		return
+	events.run(seconds, self)
 	_rests_for += seconds
 	if _rests_for > hold_seconds() * 1.5:
 		_fall()
@@ -299,7 +294,7 @@ func is_loose(column: int) -> bool:
 func to_data() -> Dictionary:
 	return {"digger": [digger.x, digger.y], "room": ground.room, "broken": broken,
 		"pickaxe": pickaxe.to_data(), "charges": charges.to_data(),
-		"caves": caves.to_data(), "seed": _seed, "rows": ground.to_data()}
+		"caves": caves.to_data(), "events": events.to_data(), "added": ground.added_to_data(), "seed": _seed, "rows": ground.to_data()}
 
 
 func from_data(data: Dictionary) -> void:
@@ -308,11 +303,13 @@ func from_data(data: Dictionary) -> void:
 	pickaxe.from_data(data.get("pickaxe", {"sharpened": data.get("sharpened", 0)}))
 	charges.from_data(int(data.get("charges", 0)))
 	caves.from_data(data.get("caves", {}))
+	events.from_data(data.get("events", {}))
 	sight.forget()
 	if data.has("seed"):
 		set_seed(int(data.seed))
 	if data.has("room"):
 		ground.go_to_room(int(data.room))
+		ground.added_from_data(data.get("added", []))
 		# A save from before there were ores: the same room, but fresh.
 		ground.from_data(data.rows if data.has("seed") else {})
 	else:
@@ -338,6 +335,7 @@ func skip_rooms(count: int) -> void:
 
 
 func _check_cleared() -> void:
+	events.check()
 	if _opens_in == INF and ground.blocks_left() == 0:
 		_opens_in = float(_content.collapse_seconds)
 		floor_cracked.emit()
@@ -349,6 +347,8 @@ func _open_floor() -> void:
 	var block_experience := _experience_for(ground.toughness(row))
 	_opens_in = INF
 	ground.go_to_room(ground.room + 1)
+	if events.is_on(MineEvents.DARK):
+		events.add_dark_ores()
 	_fall()
 	floor_opened.emit(row)
 	_learn(int(_content.clear_bonus) * block_experience)

@@ -129,7 +129,7 @@ func open(tough: int, find: String) -> void:
 	var there := crack()
 	var luck := RandomNumberGenerator.new()
 	luck.seed = hash(Vector3i(_seed, _ground.room, 4))
-	var kind := _next_kind(luck)
+	var kind := MineTurns.pick(_content.kinds, opened, _seed)
 	if kind == FIND and find.is_empty():
 		kind = CHEST
 	_inside = {"side": there.side, "row": there.row, "spots": []}
@@ -140,11 +140,11 @@ func open(tough: int, find: String) -> void:
 	elif kind == CAMP:
 		_inside.spots.append({"kind": CAMP, "at": _cell(Vector2i(5, 0))})
 	elif kind == VEIN:
-		var ore := _pick_ore(luck, false)
+		var ore := MineOres.pick(luck)
 		var has_gem := luck.randf() < float(_content.vein_gem)
 		for number: int in VEIN_STEPS.size():
 			var is_gem := has_gem and number == VEIN_STEPS.size() - 1
-			var inside := _pick_ore(luck, true) if is_gem else ore
+			var inside := MineOres.pick(luck, MineOres.GEMS) if is_gem else ore
 			var hits := tough + int(AreaList.content("mine").ores[inside].extra_hits)
 			_inside.spots.append({"kind": VEIN, "at": _cell(VEIN_STEPS[number]), "ore": inside,
 				"count": 1 if is_gem else int(_content.vein_ore), "whole": hits, "left": hits})
@@ -220,36 +220,14 @@ func _cell(step: Vector2i) -> Vector2i:
 	return Vector2i(first + step.x * _inside.side, _inside.row - step.y)
 
 
-## Every four caves you see each kind once. The first four always come in the order of the content.
-func _next_kind(luck: RandomNumberGenerator) -> String:
-	var kinds: Array = _content.kinds.duplicate()
-	var part := opened / kinds.size()
-	if part > 0:
-		var order := RandomNumberGenerator.new()
-		order.seed = hash(Vector3i(_seed, part, 5))
-		for last: int in range(kinds.size() - 1, 0, -1):
-			var other := order.randi_range(0, last)
-			var kept: String = kinds[last]
-			kinds[last] = kinds[other]
-			kinds[other] = kept
-	return kinds[opened % kinds.size()]
-
-
 func _chest(luck: RandomNumberGenerator) -> Dictionary:
 	var gives := {Bag.GOLD: int(_content.chest_gold) + _ground.top() / int(_content.chest_gold_rows)}
 	for number: int in int(_content.chest_ores):
-		var ore := _pick_ore(luck, false)
+		var ore := MineOres.pick(luck)
 		gives[ore] = gives.get(ore, 0) + 1
 	if luck.randf() < float(_content.chest_gem):
-		gives[_pick_ore(luck, true)] = 1
+		gives[MineOres.pick(luck, MineOres.GEMS)] = 1
 	return gives
-
-
-func _pick_ore(luck: RandomNumberGenerator, is_gem: bool) -> String:
-	var ores: Dictionary = AreaList.content("mine").ores
-	var names := ores.keys().filter(func(ore: String) -> bool: return (ores[ore].sound == "gem") == is_gem)
-	var chances := PackedFloat32Array(names.map(func(ore: String) -> float: return ores[ore].chance))
-	return names[luck.rand_weighted(chances)]
 
 
 ## A number that is always the same for this seed.

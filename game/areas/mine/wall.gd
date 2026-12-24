@@ -63,14 +63,15 @@ func look_from(corner: Vector2i) -> void:
 		redraw()
 
 
-## middles: the lanterns, in art pixels of the mine.
-func light(middles: PackedVector2Array) -> void:
+## middles: the lanterns, in art pixels of the mine. dark: 0 for normal, 1 when all light is gone.
+func light(middles: PackedVector2Array, dark: float) -> void:
 	var lights := middles.duplicate()
 	lights.resize(MOST_LIGHTS)
 	for layer: CanvasItem in [_back, _shown_blocks]:
 		var material: ShaderMaterial = layer.material
 		material.set_shader_parameter("lights", lights)
 		material.set_shader_parameter("light_count", mini(middles.size(), MOST_LIGHTS))
+		material.set_shader_parameter("dark", dark)
 		material.set_shader_parameter("scroll", Vector2(_corner))
 
 
@@ -122,6 +123,8 @@ static func kind(cell: Vector2i) -> int:
 func _whole_picture(cell: Vector2i) -> String:
 	if _rules.is_open_cell(cell + Vector2i.UP):
 		return "blocks_top"
+	if _rules.ground.is_rock(cell):
+		return "blocks_deep"
 	var under := _rooms_under(cell.y)
 	return "blocks_under" if under == 0 else DARKER[mini(under, DARKER.size()) - 1]
 

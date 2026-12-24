@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 func _can_improve() -> bool:
 	var pickaxe := _rules.pickaxe
 	return (_rules.bag.amount(Bag.GOLD) >= pickaxe.sharpen_cost()
-		or pickaxe.all_parts().any(_rules.can_make))
+		or pickaxe.all_parts().any(func(part: String) -> bool: return MineBench.can_make(_rules, part)))
 
 
 ## The first time, it pops up with a small bounce.

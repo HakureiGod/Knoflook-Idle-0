@@ -37,6 +37,25 @@
     "vein_ore": 2,
     "vein_gem": 0.5
   },
+  "events": {
+    "every": 7,
+    "first_room": 4,
+    "kinds": ["rush", "gas", "cave_in", "dark"],
+    "from_blocks_left": {"rush": 25, "gas": 25, "cave_in": 15, "dark": 25},
+    "warning": 1.8,
+    "seconds": 20,
+    "rush_gold": 2,
+    "rush_gold_rows": 20,
+    "gas_seconds": 7,
+    "gas_slows": 2.2,
+    "gas_small_blow": 0.4,
+    "gas_bonus": {"gold": 10, "experience": 15},
+    "rock_every": 1.2,
+    "rock_height": 8,
+    "dark_ores": 8,
+    "names": {"rush": "Gold rush!", "gas": "Gas leak!", "cave_in": "Cave-in!", "dark": "Lights out!"},
+    "hints": {"rush": "Every block gives gold. Dig!", "gas": "Flick up to blow the gas away", "cave_in": "The rocks hold ore", "dark": "Look for the glints of ore"}
+  },
   "finds": {"first_room": 3, "chance": 0.15},
   "parts": {
     "hammer": {"slot": "head", "name": "Hammer", "text": "Half damage to the blocks around it",

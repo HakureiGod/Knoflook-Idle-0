@@ -3,6 +3,9 @@ extends RefCounted
 ## What is hidden in the dirt. Ores lie in veins: a few blocks of the same kind that touch each other.
 ## The same seed always gives the same mine, so only the seed is saved.
 
+## Kinds to pick from.
+const PLAIN := "plain"
+const GEMS := "gems"
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
 
 var _content: Dictionary = AreaList.content("mine")
@@ -28,9 +31,12 @@ func ore_at(cell: Vector2i) -> String:
 	return _rooms[room].get(cell, "")
 
 
-func extra_hits(cell: Vector2i) -> int:
-	var ore := ore_at(cell)
-	return 0 if ore.is_empty() else int(_content.ores[ore].extra_hits)
+## Any ore of this kind, the common ones more often.
+static func pick(luck: RandomNumberGenerator, which := PLAIN) -> String:
+	var ores: Dictionary = AreaList.content("mine").ores
+	var names := ores.keys().filter(func(ore: String) -> bool: return (ores[ore].sound == "gem") == (which == GEMS))
+	var chances := PackedFloat32Array(names.map(func(ore: String) -> float: return ores[ore].chance))
+	return names[luck.rand_weighted(chances)]
 
 
 func _fill(room: int) -> Dictionary:
@@ -47,11 +53,11 @@ func _fill(room: int) -> Dictionary:
 		var first: Dictionary = _content.first_vein
 		_add_vein(first.ore, Vector2i(int(first.at[0]), int(first.at[1])), free, found, luck)
 	for number: int in luck.randi_range(int(_content.veins[0]), int(_content.veins[1])):
-		_add_vein(_pick_ore(luck), free[luck.randi_range(0, free.size() - 1)], free, found, luck)
+		_add_vein(_pick_any(luck), free[luck.randi_range(0, free.size() - 1)], free, found, luck)
 	return found
 
 
-func _pick_ore(luck: RandomNumberGenerator) -> String:
+func _pick_any(luck: RandomNumberGenerator) -> String:
 	var ores: Dictionary = _content.ores
 	var names: Array = ores.keys()
 	var chances := PackedFloat32Array(names.map(func(ore: String) -> float: return ores[ore].chance))

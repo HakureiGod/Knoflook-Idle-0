@@ -26,6 +26,12 @@ func pop(ore: String, cell: Vector2i) -> void:
 		"speed": Vector2(randf_range(-35, 35), randf_range(-170, -130))})
 
 
+## A coin from every block, while there is a gold rush.
+func pop_gold(hit: Dictionary) -> void:
+	if hit.gold > 0:
+		pop(Bag.GOLD, hit.cell)
+
+
 ## to: where your Worker is.
 func pass_time(delta: float, to: Vector2) -> void:
 	for ore: Dictionary in _ores:

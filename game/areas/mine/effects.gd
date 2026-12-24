@@ -105,8 +105,10 @@ func _draw_beams(on: CanvasItem, corner: Vector2i) -> void:
 
 
 ## A glint now and then on ores you can see. Each in its own rhythm.
-func draw_glint(on: CanvasItem, at: Vector2, cell: Vector2i) -> void:
-	var beat := fmod(_glints + absi(hash(cell)) % 100 / 100.0 * GLINT_EVERY, GLINT_EVERY) / GLINT_FOR
+## In the dark they glint all the time.
+func draw_glint(on: CanvasItem, at: Vector2, cell: Vector2i, is_dark := false) -> void:
+	var every := GLINT_EVERY / 4.0 if is_dark else GLINT_EVERY
+	var beat := fmod(_glints + absi(hash(cell)) % 100 / 100.0 * every, every) / GLINT_FOR
 	if beat < 1.0:
 		var picture := Art.picture("sparkle_%d" % (int(beat * 3.0) + 1))
 		on.draw_texture(picture, (at + Vector2(21, 11) - picture.get_size() / 2.0).round())

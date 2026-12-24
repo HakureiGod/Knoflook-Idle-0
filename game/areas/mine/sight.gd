@@ -31,6 +31,11 @@ func uncovered() -> Dictionary[Vector2i, String]:
 	return _ores_where(is_uncovered)
 
 
+## Every ore of the room, for in the dark.
+func all() -> Dictionary[Vector2i, String]:
+	return _ores_where(func(_cell: Vector2i) -> bool: return true)
+
+
 func is_uncovered(cell: Vector2i) -> bool:
 	return MineWays.SIDES.any(func(side: Vector2i) -> bool: return _ground.is_open(cell + side))
 

@@ -66,6 +66,8 @@ func pass_time(delta: float) -> void:
 	elif _rules.charges.count() == 0:
 		if is_for_crack:
 			_bits.shout(_digger.middle() + Vector2(0.0, -20.0), "No crystal yet", COLOR)
+		if _way == MineCharges.UP:
+			_rules.events.blow(false)
 		struck_small.emit(_small_block())
 		_way = Vector2i.ZERO
 	elif _way.y == 0:
@@ -123,6 +125,7 @@ func _strike() -> void:
 
 
 func _show_hit(hit: Dictionary) -> void:
+	_loot.pop_gold(hit)
 	if hit.find != "" and hit.broke:
 		found.emit(hit)
 	_bits.hit(hit.cell, Art.picture("blocks_under_1"), Vector2i.ZERO, hit, COLOR)

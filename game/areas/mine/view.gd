@@ -38,6 +38,7 @@ var _buttons: MineButtons
 var _effects: MineEffects
 var _strikes: MineStrikes
 var _cave: MineCaveShow
+var _event: MineEventShow
 var _had := 0  # charges, a moment ago
 var _hand := MineHand.new()
 ## The hand shows this until your first hit.
@@ -62,6 +63,9 @@ func set_rules(area_rules: AreaRules) -> void:
 	_cave = MineCaveShow.new(rules, _digger, _wall, _bits, _loot)
 	_cave.shaken.connect(_shake_by)
 	_cave.noted.connect(noted.emit)
+	_event = MineEventShow.new(rules, _bits)
+	_event.shaken.connect(_shake_by)
+	_event.noted.connect(noted.emit)
 	_had = rules.charges.count()
 	_shows_hand = rules.broken == 0
 	_finger.tapped.connect(func() -> void: _want(rules.tap_seconds()))
@@ -77,6 +81,7 @@ func set_rules(area_rules: AreaRules) -> void:
 	view.add_world(_wall)
 	view.add_world(_front)
 	_front.draw.connect(func() -> void:
+		_event.draw_behind(_front, _corner())
 		_draw_ores()
 		_cave.draw(_front, _corner())
 		_bits.draw(_front, _corner())
@@ -84,6 +89,7 @@ func set_rules(area_rules: AreaRules) -> void:
 		_cave.draw_lifted(_front, _corner())
 		_effects.draw(_front, _corner())
 		_loot.draw(_front, _corner())
+		_event.draw_over(_front, _corner(), view.world_size().x)
 		if _shows_hand:
 			_hand.draw(_front, _hand_place())
 		elif _cave.shows_flick() and not _strikes.is_busy():
@@ -117,6 +123,7 @@ func _process(delta: float) -> void:
 	_finger.pass_time(delta)
 	_strikes.pass_time(delta)
 	_cave.pass_time(delta)
+	_event.pass_time(delta)
 	if _finger.state == MineFinger.State.HOLDING and _next.is_empty() and _rest <= JUMP_EARLY:
 		_want(rules.hold_seconds())
 	_dig_when_ready()
@@ -129,9 +136,9 @@ func _process(delta: float) -> void:
 	_move_camera(delta)
 	_shake = maxf(0.0, _shake - delta)
 	_wall.look_from(_corner())
-	var lights: PackedVector2Array = [_digger.middle()]
+	var lights: PackedVector2Array = [_digger.middle()] if _event.is_lit() else []
 	lights.append_array(_cave.lights())
-	_wall.light(lights)
+	_wall.light(lights, _event.dark)
 	_front.queue_redraw()
 
 
@@ -187,6 +194,7 @@ func _dig_when_ready() -> void:
 		Sounds.play("hit_" + rules.ore_sound(result.ore))
 		if result.broke:
 			_loot.pop(result.ore, block)
+	_loot.pop_gold(result)
 	_show_find(result)
 	_show_extra(block, result)
 	if rules.charges.count() > _had:
@@ -250,6 +258,7 @@ func _show_extra(block: Vector2i, result: Dictionary) -> void:
 		has_lightning = has_lightning or hit.from == MinePickaxe.LIGHTNING
 		if hit.broke:
 			Sounds.play("break", 0.5)
+			_loot.pop_gold(hit)
 			_show_find(hit)
 			if not hit.ore.is_empty():
 				_loot.pop(hit.ore, hit.cell)
@@ -261,8 +270,9 @@ func _draw_ores() -> void:
 	var lit: Dictionary[Vector2i, String] = rules.sight.lit()
 	for cell: Vector2i in lit:
 		_effects.draw_vein_block(_front, _place_of(cell), lit[cell])
-	for cell: Vector2i in rules.sight.uncovered():
-		_effects.draw_glint(_front, _place_of(cell), cell)
+	var is_dark := _event.dark > 0.5
+	for cell: Vector2i in rules.sight.all() if is_dark else rules.sight.uncovered():
+		_effects.draw_glint(_front, _place_of(cell), cell, is_dark)
 	for cell: Vector2i in rules.sight.finds(rules.book, rules.finds):
 		_effects.draw_glint(_front, _place_of(cell), cell)
 

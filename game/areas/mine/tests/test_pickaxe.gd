@@ -4,9 +4,9 @@ extends MineCase
 
 func test_a_sharper_pickaxe() -> void:
 	var mine := _mine()
-	check(not mine.sharpen(), "no gold")
+	check(not MineBench.sharpen(mine), "no gold")
 	mine.bag.add(Bag.GOLD, 70)
-	check(mine.sharpen() and mine.sharpen(), "two times")
+	check(MineBench.sharpen(mine) and MineBench.sharpen(mine), "two times")
 	check_equal(mine.bag.amount(Bag.GOLD), 6, "20 and 44 gold")
 	check_equal(mine.power(), 3, "damage")
 	check(mine.dig(Vector2i(2, 0)).broke, "dirt breaks at once")
@@ -14,13 +14,13 @@ func test_a_sharper_pickaxe() -> void:
 
 func test_making_parts() -> void:
 	var mine := _mine()
-	check(not mine.make_part("hammer"), "nothing to make it from")
+	check(not MineBench.make_part(mine, "hammer"), "nothing to make it from")
 	mine.bag.add("stone", 8)
 	mine.bag.add("copper_ore", 5)
 	mine.bag.add(Bag.GOLD, 40)
-	check(mine.make_part("hammer"), "made")
+	check(MineBench.make_part(mine, "hammer"), "made")
 	check_equal(mine.bag.amount("copper_ore"), 1, "it cost 4 copper")
-	check(not mine.can_make("hammer"), "only once")
+	check(not MineBench.can_make(mine, "hammer"), "only once")
 	check_equal(mine.pickaxe.worn("head"), "hammer", "it is on")
 	mine.pickaxe.wear("head", "")
 	mine.pickaxe.wear("head", "chisel")

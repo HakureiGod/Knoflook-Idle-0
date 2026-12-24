@@ -59,14 +59,14 @@ func _on_changed(_item: String) -> void:
 
 
 func _on_sharpen() -> void:
-	if _rules.sharpen():
+	if MineBench.sharpen(_rules):
 		Sounds.play("sharpen")
 	_refresh()
 
 
 func _on_use() -> void:
 	if not _rules.pickaxe.is_made(_chosen):
-		if _rules.make_part(_chosen):
+		if MineBench.make_part(_rules, _chosen):
 			Sounds.play("make")
 	else:
 		_rules.pickaxe.wear(_slot, _chosen)
@@ -84,14 +84,14 @@ func _refresh() -> void:
 	_empty(_slots)
 	for slot: String in MinePickaxe.SLOTS:
 		var cell := _make_cell(slot, pickaxe.worn(slot), SLOT_NAMES[slot], slot == _slot)
-		cell.show_dot(pickaxe.parts_for(slot).any(_rules.can_make))
+		cell.show_dot(pickaxe.parts_for(slot).any(func(part: String) -> bool: return MineBench.can_make(_rules, part)))
 		cell.pressed.connect(_choose.bind(slot, pickaxe.worn(slot)))
 		_slots.add_child(cell)
 	_empty(_parts)
 	for id: String in [""] + pickaxe.parts_for(_slot):
 		var word := "In use" if id == pickaxe.worn(_slot) else "Yours" if pickaxe.is_made(id) else "Make"
 		var cell := _make_cell(_slot, id, word, id == _chosen)
-		cell.show_dot(_rules.can_make(id))
+		cell.show_dot(MineBench.can_make(_rules, id))
 		cell.pressed.connect(_choose.bind(_slot, id))
 		_parts.add_child(cell)
 	_show_chosen()
@@ -115,7 +115,7 @@ func _show_chosen() -> void:
 			_cost.add_child(line)
 	var in_use := pickaxe.worn(_slot) == _chosen
 	_use.text = "In use" if in_use else "Put on" if made else "Make"
-	_switch(_use, not in_use and (made or _rules.can_make(_chosen)))
+	_switch(_use, not in_use and (made or MineBench.can_make(_rules, _chosen)))
 
 
 func _choose(slot: String, id: String) -> void:

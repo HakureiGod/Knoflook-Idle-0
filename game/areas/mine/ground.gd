@@ -7,11 +7,15 @@ extends RefCounted
 
 const COLUMNS := 6
 const NONE := -1
+## Fallen rocks count as coming from this far above, so they never mix with real blocks.
+const ROCKS_FROM := 100_000
 
 ## The room you are in. The first one is 0.
 var room := 0
 var ores: MineOres
 
+## Ore that came in later, by where its block was at first. Rocks are in here, too.
+var _added: Dictionary[Vector2i, String] = {}
 var _hits: int
 var _room_rows: int
 var _tougher_every: int
@@ -52,6 +56,7 @@ func blocks_left() -> int:
 func go_to_room(number: int) -> void:
 	room = number
 	_rows.clear()
+	_added.clear()
 
 
 func is_inside(cell: Vector2i) -> bool:
@@ -92,12 +97,38 @@ func origin(cell: Vector2i) -> Vector2i:
 
 ## What is hidden in this block, or "" for plain dirt.
 func ore_at(cell: Vector2i) -> String:
-	return ores.ore_at(origin(cell)) if is_solid(cell) else ""
+	return _ore_from(origin(cell)) if is_solid(cell) else ""
+
+
+func _ore_from(from: Vector2i) -> String:
+	return _added[from] if _added.has(from) else ores.ore_at(from)
+
+
+## Turns plain dirt into ore. It gets tougher by what the ore adds.
+func put_ore(cell: Vector2i, ore: String) -> void:
+	var was := whole_hits(origin(cell))
+	_added[origin(cell)] = ore
+	if _rows.has(cell.y):
+		_rows[cell.y][cell.x] += whole_hits(origin(cell)) - was
+
+
+## Puts a loose rock with ore in an open cell.
+func put_rock(cell: Vector2i, ore: String) -> void:
+	var fallen := ROCKS_FROM + _added.size() * (_room_rows + 1)
+	var from := cell - Vector2i(0, fallen)
+	_added[from] = ore
+	_touch(cell.y)[COLUMNS + cell.x] = fallen
+	_rows[cell.y][cell.x] = whole_hits(from)
+
+
+func is_rock(cell: Vector2i) -> bool:
+	return is_solid(cell) and origin(cell).y < 0
 
 
 ## Hits a whole block takes that started in this cell. An ore makes it tougher.
 func whole_hits(from: Vector2i) -> int:
-	return toughness(from.y) + ores.extra_hits(from)
+	var ore := _ore_from(from)
+	return toughness(from.y) + (0 if ore.is_empty() else int(AreaList.content("mine").ores[ore].extra_hits))
 
 
 ## Hits plain dirt of this row takes. Deeper is tougher.
@@ -155,6 +186,17 @@ func drop(column: int, bottom: int, by: int) -> Array[int]:
 		landed.append(row + by)
 		row -= 1
 	return landed
+
+
+func added_to_data() -> Array:
+	return _added.keys().map(func(from: Vector2i) -> Array: return [from.x, from.y, _added[from]])
+
+
+## Before the rows, because an ore makes a block tougher.
+func added_from_data(added: Array) -> void:
+	_added.clear()
+	for line: Array in added:
+		_added[Vector2i(int(line[0]), int(line[1]))] = line[2]
 
 
 func to_data() -> Dictionary:

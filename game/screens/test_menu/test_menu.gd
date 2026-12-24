@@ -5,6 +5,9 @@ extends GameScreen
 const SURE_FOR := 3.0
 const ROOMS := 4
 
+## The last event you asked for. The next one is another kind.
+static var _event := -1
+
 var _sure_left := 0.0
 
 @onready var _message: Label = %Message
@@ -32,6 +35,12 @@ func _ready() -> void:
 		Session.game.area("mine").caves.ask_here()
 		Session.game.area("mine").charges.fill_all()
 		_message.text = "A crack in this room")
+	%Event.pressed.connect(func() -> void:
+		var events: MineEvents = Session.game.area("mine").events
+		var kinds: Array = AreaList.content("mine").events.kinds
+		_event = (_event + 1) % kinds.size()
+		events.warn(kinds[_event])
+		_message.text = "%s Go back now" % AreaList.content("mine").events.names[kinds[_event]])
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed
 		_message.text = "The speed is %s" % ("shown" if PlayScreen.shows_speed else "hidden"))

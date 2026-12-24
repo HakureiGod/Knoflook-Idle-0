@@ -15,6 +15,8 @@ const float FLICKER_STEPS = 3.0;
 uniform vec2 scroll = vec2(0.0);
 uniform vec2 lights[MOST_LIGHTS];  // the middle of each Worker
 uniform int light_count = 0;
+uniform float dark = 0.0;  // 1 when all light is gone
+const float DARKEST = 0.3;
 
 // How a lantern burns right now, from about -1 (low) to 1 (high). A few slow waves together, so it never
 // looks like a machine, and each lantern has its own moment.
@@ -37,5 +39,5 @@ float lantern_light(vec2 at, float time) {
 }
 
 vec3 lit(vec3 color, vec2 at, float time) {
-	return color * mix(NIGHT_TINT, LANTERN_TINT, lantern_light(at, time));
+	return color * mix(NIGHT_TINT, LANTERN_TINT, lantern_light(at, time)) * mix(1.0, DARKEST, dark);
 }
