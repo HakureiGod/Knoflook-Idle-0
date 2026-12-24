@@ -21,6 +21,13 @@ const DOWN := deg_to_rad(65.0)
 ## What is left of a block under your feet, in art pixels lower than a whole one, by its stage.
 const SINKS: Array[int] = [0, 8, 18, 28, 32]
 const MIDDLE_UP := 11.0
+const SOAR := 0.36  # seconds for the high leap of a shock
+const SOAR_OVER := 70.0  # art pixels
+const DASH := 0.17
+const SLAM := 750.0  # speed at the start, in art pixels per second
+## Shadows of yourself behind you in a power move.
+const GHOSTS := 5
+const GLOW_COLOR := Color("5ff2c8")
 const TRAIL := 4  # pieces
 const LONG_GRIP := 4.0
 
@@ -44,6 +51,11 @@ var _aim := Vector2i.DOWN
 var _faces_right := true
 var _bodies: Dictionary[bool, Texture2D] = {}
 var _pickaxe: Texture2D
+var _glow: Texture2D
+var _time := 0.0
+## Where your feet were just now, while a power move goes on.
+var _ghosts: Array[Vector2] = []
+var _leaves_ghosts := false
 var _trail := Color.TRANSPARENT
 ## How far up the handle you hold it, in art pixels.
 var _grip := 0.0
@@ -72,10 +84,24 @@ func is_riding() -> bool:
 	return _rides.is_valid()
 
 
-## A little hop on the spot: there is nowhere to go that way.
-func hop() -> void:
-	if is_there():
-		_start([{"kind": MineMoves.Kind.HOP, "to": _rules.digger, "rows": 0, "seconds": 0.14}])
+## A very high leap, to come down hard.
+func soar(to: Vector2i) -> void:
+	_start([{"kind": MineMoves.Kind.LEAP, "to": to, "rows": 0, "seconds": SOAR, "over": SOAR_OVER}])
+	_leaves_ghosts = true
+
+
+## Straight through a whole row, from one wall towards the other.
+func dash(from: Vector2i, to: Vector2i) -> void:
+	_start([{"kind": MineMoves.Kind.DASH, "to": from, "rows": 0, "seconds": DASH * 0.4},
+		{"kind": MineMoves.Kind.DASH, "to": to, "rows": 0, "seconds": DASH}])
+	_leaves_ghosts = true
+
+
+## Down through a column that just broke.
+func slam() -> void:
+	_moves.clear()
+	_fall_speed = SLAM
+	_leaves_ghosts = true
 
 
 func is_there() -> bool:
@@ -123,6 +149,10 @@ func middle() -> Vector2:
 
 
 func pass_time(delta: float) -> void:
+	_time += delta
+	if _leaves_ghosts:
+		_ghosts.push_front(feet)
+	_ghosts = _ghosts.slice(0, GHOSTS if _leaves_ghosts else _ghosts.size() - 1)
 	_swing = minf(1.0, _swing + delta / SWING)
 	_landed_for += delta
 	_squash = LANDING * maxf(0.0, 1.0 - _landed_for / LANDING_FOR)
@@ -131,6 +161,7 @@ func pass_time(delta: float) -> void:
 		return
 	if _moves.is_empty():
 		_settle(delta)
+		_leaves_ghosts = _leaves_ghosts and _fall_speed > 0.0
 		return
 	_move_for += delta
 	while not _moves.is_empty():
@@ -141,7 +172,7 @@ func pass_time(delta: float) -> void:
 			_faces_right = to.x > _move_from.x
 		if _move_for < takes:
 			var share := _move_for / takes
-			feet = MineMoves.feet(move.kind, _move_from, to, share)
+			feet = MineMoves.feet(move.kind, _move_from, to, share, move.get("over", MineMoves.OVER))
 			_squash = maxf(_squash, 0.0) + MineMoves.squash(move.kind, share)
 			return
 		_move_for -= takes
@@ -157,6 +188,10 @@ func pass_time(delta: float) -> void:
 func draw(on: CanvasItem, corner: Vector2i) -> void:
 	var body := _bodies[_faces_right]
 	var at := (feet - Vector2(corner)).round()
+	for number: int in range(_ghosts.size() - 1, -1, -1):
+		var ghost := (_ghosts[number] - Vector2(corner)).round()
+		var shade := GLOW_COLOR.darkened(0.15 + 0.15 * number)
+		on.draw_circle(ghost - Vector2(0.0, MIDDLE_UP - 1.0), 10.0 - number * 1.6, shade)
 	var size := body.get_size() + Vector2(1.0, -1.0) * roundf(_squash)
 	on.draw_texture_rect(body, Rect2(at - Vector2(floorf(size.x / 2.0), size.y - 1.0), size), false)
 	# The pickaxe turns around your hand. Mirrored when you face left.
@@ -168,14 +203,24 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 			var dot := float(TRAIL - number)
 			on.draw_rect(Rect2((hand + tip * Vector2(side, 1.0)).round(), Vector2(dot, dot)), _trail)
 	on.draw_set_transform(hand, _turn(_swing) * side, Vector2(side, 1.0))
+	_draw_glow(on)
 	on.draw_texture(_pickaxe, Vector2(-floorf(_pickaxe.get_width() / 2.0), _grip - _pickaxe.get_height()))
 	on.draw_set_transform(Vector2.ZERO)
+
+
+## With a charge ready, your pickaxe has a bright edge. More charges make it stay on longer, all of them always.
+func _draw_glow(on: CanvasItem) -> void:
+	var ready := _rules.charges.count()
+	if ready == 0 or fmod(_time, 0.6) / 0.6 > float(ready) / _rules.charges.most():
+		return
+	on.draw_texture(_glow, Vector2(-floorf(_glow.get_width() / 2.0), _grip + 1.0 - _glow.get_height()))
 
 
 func _take_pickaxe() -> void:
 	var gem := _rules.pickaxe.worn(MinePickaxe.GEM)
 	var handle := _rules.pickaxe.worn(MinePickaxe.HANDLE)
 	_pickaxe = MinePickaxePicture.make(_rules.pickaxe.worn(MinePickaxe.HEAD), handle, gem)
+	_glow = Outline.around(_pickaxe, GLOW_COLOR)
 	_trail = MinePickaxePicture.gem_color(gem)
 	_grip = LONG_GRIP if _rules.pickaxe.reach() > 1 else 0.0
 

@@ -46,6 +46,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "+100 gold and ores"
 
+[node name="Power" type="Button" parent="Middle/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fill the crystals"
+
 [node name="Speed" type="Button" parent="Middle/Lines"]
 unique_name_in_owner = true
 layout_mode = 2

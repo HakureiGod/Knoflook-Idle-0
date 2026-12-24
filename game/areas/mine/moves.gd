@@ -2,7 +2,7 @@ class_name MineMoves
 extends RefCounted
 ## Turns a way through cells into natural moves: one leap up, hops sideways, and real falls.
 
-enum Kind { LEAP, REACH, HOP, FALL }
+enum Kind { LEAP, REACH, HOP, FALL, DASH }
 
 const BLOCK := PixelSize.BLOCK
 ## Seconds for a leap over a full column of 5 blocks. Lower ones are quicker.
@@ -52,9 +52,11 @@ static func seconds(move: Dictionary, from: Vector2, to: Vector2) -> float:
 	return HOP * maxf(1.0, absf(to.x - from.x) / BLOCK)
 
 
-## Where your feet are at this share of the move.
-static func feet(kind: Kind, from: Vector2, to: Vector2, share: float) -> Vector2:
+## Where your feet are at this share of the move. over: how far a leap goes over the edge you land on.
+static func feet(kind: Kind, from: Vector2, to: Vector2, share: float, over := OVER) -> Vector2:
 	match kind:
+		Kind.DASH:
+			return from.lerp(to, share)
 		Kind.FALL:
 			return Vector2(lerpf(from.x, to.x, share), lerpf(from.y, to.y, share * share))
 		Kind.HOP:
@@ -63,7 +65,7 @@ static func feet(kind: Kind, from: Vector2, to: Vector2, share: float) -> Vector
 	if kind == Kind.REACH:
 		# The highest point is where you hit the block.
 		return Vector2(lerpf(from.x, to.x, smoothstep(0.5, 1.0, flown)), lerpf(to.y, from.y, pow(1.0 - flown, 2.0)))
-	var top := to.y - OVER
+	var top := to.y - over
 	var y := lerpf(top, from.y, pow(1.0 - flown / HIGHEST_AT, 2.0))
 	if flown > HIGHEST_AT:
 		y = lerpf(top, to.y, pow((flown - HIGHEST_AT) / (1.0 - HIGHEST_AT), 2.0))

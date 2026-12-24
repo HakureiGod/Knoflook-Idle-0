@@ -15,6 +15,16 @@
   "tremble_you_dig": 0.02,
   "sharpen_cost": 20,
   "sharpen_growth": 2.2,
+  "power": {
+    "hits_per_charge": 20,
+    "charges": 3,
+    "strength": 5,
+    "ore": 2,
+    "bonuses": [
+      {"from": 5, "word": "Nice!", "gold": 2, "experience": 5},
+      {"from": 8, "word": "Great!", "gold": 5, "experience": 12}
+    ]
+  },
   "parts": {
     "hammer": {"slot": "head", "name": "Hammer", "text": "Half damage to the blocks around it",
       "cost": {"stone": 8, "copper_ore": 4, "gold": 40}, "around": 0.5},

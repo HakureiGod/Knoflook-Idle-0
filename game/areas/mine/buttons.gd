@@ -1,6 +1,6 @@
 class_name MineButtons
 extends HBoxContainer
-## The buttons over the bottom of the mine: your bag, and your pickaxe. Each shows up once you need it.
+## The buttons over the bottom of the mine: your bag, your charges, and your pickaxe. Each shows up once you need it.
 
 signal bag_pressed
 signal pickaxe_pressed
@@ -14,6 +14,7 @@ var _rules: MineRules
 ## Your chest, without the frame around it.
 var _bag := TabButton.new("Bag", "tab_inventory", Rect2i(5, 5, 26, 23))
 var _pickaxe := TabButton.new("Pickaxe", "prof_mining")
+var _crystals: MineCrystals
 var _time := 0.0
 var _pixel := 0
 
@@ -21,10 +22,9 @@ var _pixel := 0
 func _init(rules: MineRules) -> void:
 	_rules = rules
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var space := Control.new()
-	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for part: Control in [_bag, space, _pickaxe]:
+	_crystals = MineCrystals.new(rules.charges)
+	_crystals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for part: Control in [_bag, _crystals, _pickaxe]:
 		add_child(part)
 	for button: TabButton in [_bag, _pickaxe]:
 		button.size_flags_horizontal = Control.SIZE_FILL
@@ -48,6 +48,7 @@ func fit(pixel: int) -> void:
 	_pixel = pixel
 	for button: TabButton in [_bag, _pickaxe]:
 		button.fit(pixel)
+	_crystals.fit(pixel)
 	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, EDGE * pixel)
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 

@@ -13,11 +13,17 @@ const CORNER := 7.0  # length of the glowing corners
 const LINE_LIFE := 0.26
 const LINE_GROWS := 0.09
 const JAGGED := 5.0
+const BEAM_LIFE := 0.22
+const BEAM_WIDTH := 9.0
+const GLINT_EVERY := 2.2  # seconds
+const GLINT_FOR := 0.3
 
 var _bits: MineBits
 ## Each: {points, color, age}
 var _lines: Array[Dictionary] = []
+var _beams: Array[Dictionary] = []
 var _time := 0.0
+var _glints := 0.0
 
 
 func _init(bits: MineBits) -> void:
@@ -44,12 +50,15 @@ func show_hits(block: Vector2i, hits: Array) -> void:
 
 func pass_time(delta: float) -> void:
 	_time = fmod(_time + delta, VEIN_BEAT)
-	for line: Dictionary in _lines:
+	_glints = fmod(_glints + delta, GLINT_EVERY)
+	for line: Dictionary in _lines + _beams:
 		line.age += delta
+	_beams = _beams.filter(func(beam: Dictionary) -> bool: return beam.age < BEAM_LIFE)
 	_lines = _lines.filter(func(line: Dictionary) -> bool: return line.age < LINE_LIFE)
 
 
 func draw(on: CanvasItem, corner: Vector2i) -> void:
+	_draw_beams(on, corner)
 	for line: Dictionary in _lines:
 		var points: PackedVector2Array = line.points
 		var shown := clampi(ceili(points.size() * line.age / LINE_GROWS), 2, points.size())
@@ -78,6 +87,29 @@ func draw_vein_block(on: CanvasItem, at: Vector2, ore: String) -> void:
 
 func _middle(cell: Vector2i) -> Vector2:
 	return (Vector2(cell) + Vector2(0.5, 0.5)) * BLOCK
+
+
+## A thick straight line that is there at once and gets thinner.
+func add_beam(from: Vector2, to: Vector2, color: Color) -> void:
+	_beams.append({"from": from, "to": to, "color": color, "age": 0.0})
+
+
+func _draw_beams(on: CanvasItem, corner: Vector2i) -> void:
+	for beam: Dictionary in _beams:
+		var wide := ceilf(BEAM_WIDTH * (1.0 - beam.age / BEAM_LIFE))
+		var from: Vector2 = (beam.from - Vector2(corner)).round()
+		var to: Vector2 = (beam.to - Vector2(corner)).round()
+		on.draw_line(from, to, beam.color, wide)
+		if wide > 3.0:
+			on.draw_line(from, to, Color.WHITE, wide - 3.0)
+
+
+## A glint now and then on ores you can see. Each in its own rhythm.
+func draw_glint(on: CanvasItem, at: Vector2, cell: Vector2i) -> void:
+	var beat := fmod(_glints + absi(hash(cell)) % 100 / 100.0 * GLINT_EVERY, GLINT_EVERY) / GLINT_FOR
+	if beat < 1.0:
+		var picture := Art.picture("sparkle_%d" % (int(beat * 3.0) + 1))
+		on.draw_texture(picture, (at + Vector2(21, 11) - picture.get_size() / 2.0).round())
 
 
 func _add_line(from: Vector2, to: Vector2, color: Color) -> void:

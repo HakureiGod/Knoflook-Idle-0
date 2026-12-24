@@ -37,84 +37,6 @@ func test_you_move_like_a_person() -> void:
 			check(at.distance_to(ends[1]) < 0.1, "move %d starts and ends in the right place" % kind)
 
 
-func test_where_a_flick_brings_you() -> void:
-	var mine := _mine()
-	_shaft(mine, 5)
-	check_equal(mine.place_for(Vector2i(-1, -1)), Vector2i(1, -1), "up and left")
-	check_equal(mine.place_for(Vector2i(1, -1)), Vector2i(3, -1), "up and right")
-	check_equal(mine.place_for(Vector2i(0, -1)), Vector2i(3, -1), "straight up, to the side with the most dirt")
-	check_equal(mine.place_for(Vector2i(0, 1)), MineRules.NOWHERE, "nothing is deeper")
-	mine.digger = Vector2i(3, -1)
-	check_equal(mine.place_for(Vector2i(-1, 0)), Vector2i(1, -1), "over the shaft")
-	check_equal(mine.place_for(Vector2i(0, 1)), Vector2i(2, 4), "down into it")
-	check_equal(mine.place_for(Vector2i(0, -1)), MineRules.NOWHERE, "you are at the top")
-	mine.digger = Vector2i(5, -1)
-	check_equal(mine.place_for(Vector2i(1, 0)), MineRules.NOWHERE, "that is the wall")
-	# With steps on the right, one flick still brings you all the way up.
-	mine.digger = Vector2i(2, 4)
-	for row: int in 3:
-		mine.ground._touch(row)[3] = 0
-	check_equal(mine.place_for(Vector2i(1, -1)), Vector2i(4, -1), "past the step")
-
-
-func test_touching_high_up() -> void:
-	var mine := _mine()
-	_shaft(mine, 5)
-	check_equal(mine.meant_by(Vector2i(3, 2)), Vector2i(3, 0), "a high block, from the top")
-	check_equal(mine.meant_by(Vector2i(4, 2)), Vector2i(4, 0), "also when it is inside the dirt")
-	check_equal(mine.meant_by(Vector2i(3, 4)), Vector2i(3, 4), "beside you, from here")
-	check_equal(mine.place_in_air(Vector2i(4, -1)), Vector2i(4, -1), "the air over a column")
-	check_equal(mine.place_in_air(Vector2i(2, 1)), Vector2i(3, -1), "the air in the shaft brings you out")
-	check_equal(mine.place_in_air(Vector2i(2, 4)), MineRules.NOWHERE, "where you are is not up")
-	mine.pickaxe.make("long")
-	check_equal(mine.meant_by(Vector2i(3, 2)), Vector2i(3, 2), "the long handle reaches it from the ground")
-	check_equal(mine.meant_by(Vector2i(3, 1)), Vector2i(3, 0), "but not this one")
-
-
-func test_on_top_you_stay_on_top() -> void:
-	for handle: String in ["", "long"]:
-		var mine := _mine()
-		if not handle.is_empty():
-			mine.pickaxe.make(handle)
-		# Holes on both sides of column 3, and column 1 a little lower.
-		for row: int in 5:
-			mine.ground._touch(row)[2] = 0
-			mine.ground._touch(row)[4] = 0
-		mine.ground._touch(0)[1] = 0
-		for top: int in 5:
-			mine.digger = Vector2i(3, top - 1)
-			for row: int in range(top, 5):
-				var block := mine.meant_by(Vector2i(3, row))
-				check_equal(block, Vector2i(3, top), "touching row %d digs the top" % row)
-				check_equal(mine.stand_for(block), mine.digger, "from where you are")
-			if top > 2:
-				check_equal(mine.meant_by(Vector2i(3, 5)), Vector2i(3, top), "touching the floor under it, too")
-			mine.ground._touch(top)[3] = 0
-		mine.digger = Vector2i(0, -1)
-		check_equal(mine.meant_by(Vector2i(1, 3)), Vector2i(1, 1), "another column that is not higher, too")
-	var mine := _mine()
-	_shaft(mine, 3)
-	check_equal(mine.place_in_air(Vector2i(2, 1)), MineRules.NOWHERE, "a tap just over your head still digs down")
-	check_equal(mine.meant_by(Vector2i(2, 1)), Vector2i(2, 3), "the block under you")
-
-
-func test_going_on_clears_the_room() -> void:
-	for start: Vector2i in [Vector2i(2, 0), Vector2i(5, 0)]:
-		var mine := _mine()
-		var block := start
-		var hits := 0
-		while mine.ground.blocks_left() > 0 and hits < 200:
-			if mine.can_dig(block):
-				mine.dig(block)
-				hits += 1
-			else:
-				block = mine.next_block(0)
-			if mine.ground.blocks_left() > 0:
-				mine.run(0.05)
-		check_equal(mine.ground.blocks_left(), 0, "all gone")
-		check(hits < 91, "without wasting hits: %d" % hits)
-
-
 func test_the_finger() -> void:
 	check_equal(MineFinger.way_of(Vector2(3, -40)), Vector2i(0, -1), "straight up")
 	check_equal(MineFinger.way_of(Vector2(-30, -40)), Vector2i(-1, -1), "up and left")
@@ -127,7 +49,7 @@ func test_the_finger() -> void:
 		shaky.pass_time(0.05)
 	check_equal(shaky.state, MineFinger.State.HOLDING, "a thumb that rolls a little still holds")
 	var late := MineFinger.new()
-	late.flicked.connect(func(way: Vector2i) -> void: check_equal(way, Vector2i(0, -1), "after a short rest"))
+	late.flicked.connect(func(way: Vector2i, _from: Vector2) -> void: check_equal(way, Vector2i(0, -1), "after a short rest"))
 	late.read(_finger_event(Vector2(100, 200), true), 1.0)
 	for frame: int in 5:
 		late.pass_time(0.05)
@@ -137,7 +59,7 @@ func test_the_finger() -> void:
 	for seconds: float in [0.05, 0.3]:
 		var finger := MineFinger.new()
 		var ways: Array[Vector2i] = []
-		finger.flicked.connect(func(way: Vector2i) -> void: ways.append(way))
+		finger.flicked.connect(func(way: Vector2i, _from: Vector2) -> void: ways.append(way))
 		finger.read(_finger_event(Vector2(100, 200), true), 1.0)
 		finger.read(_finger_event(Vector2(100, 189)), 1.0)
 		for frame: int in roundi(seconds / 0.05):
@@ -213,27 +135,17 @@ func test_you_stay_out_from_under_dirt() -> void:
 	check_equal(mine.stand_for(Vector2i(3, 4)), Vector2i(2, 4), "in the open shaft, not under column 4")
 
 
-func test_breaking_out() -> void:
-	var mine := _mine()
-	_shaft(mine, 5)
-	for row: int in 5:
-		mine.ground._rows[row][2] = 3 if row in [1, 2, 3] else 0
-	check_equal(mine.meant_by(Vector2i(4, 0)), Vector2i(2, 3), "first straight up")
-	mine.ground._touch(3)[2] = 0
-	check_equal(mine.meant_by(Vector2i(4, 0)), Vector2i(2, 2), "also when it is higher")
-	mine = _mine()
-	check(mine.meant_by(Vector2i(5, 4)) != MineRules.NOWHERE, "a block deep in the dirt brings you close")
-
-
 func test_a_long_random_dig_never_gets_stuck() -> void:
 	var mine := _mine()
 	var luck := RandomNumberGenerator.new()
 	luck.seed = 9
 	var wrong := 0
 	for hit: int in 3000:
-		var touched := Vector2i(luck.randi_range(0, 5), mine.digger.y + luck.randi_range(-3, 2))
-		var block := mine.meant_by(touched)
-		if block != MineRules.NOWHERE:
+		var block := _any_block(mine, luck)
+		if hit % 9 == 0:
+			var ways: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+			mine.strike(ways[luck.randi_range(0, 3)], Vector2i(luck.randi_range(0, 5), mine.ground.top() + luck.randi_range(0, 4)))
+		elif block != MineRules.NOWHERE:
 			mine.dig(block)
 		mine.run(0.2)
 		if not mine.is_open_cell(mine.digger):

@@ -3,8 +3,8 @@ extends RefCounted
 ## Tells what your finger does: a tap, holding, a quick flick, or slowly looking around.
 
 signal tapped
-## A flick: x and y are -1, 0 or 1. Up and down can lean to a side, sideways never leans.
-signal flicked(way: Vector2i)
+## A flick, and where it started on the screen: x and y are -1, 0 or 1. Up and down can lean to a side, sideways never leans.
+signal flicked(way: Vector2i, from: Vector2)
 
 enum State { UP, WAITING, HOLDING, LOOKING, DONE }
 
@@ -14,11 +14,14 @@ const HOLD_FROM := 0.18
 const ROOM := 9.0
 ## A flick goes this far within this time. A slower finger looks around.
 const FLICK := 13.0  # art pixels
+## While holding, only a clear one counts.
+const FLICK_HOLDING := 22.0
 const FLICK_WITHIN := 0.2  # seconds
 ## Letting go this soon after a slower swipe still makes it a flick.
 const SHORT_SWIPE := 0.4
-## Also when you had just started to hold: a finger often rests for a moment first.
-const FLICK_AFTER_HOLD := 0.35
+## While you hold, you can flick too, without letting go first: only the last moment counts. After a flick
+## you go on holding once your finger rests this long.
+const MOMENT := 0.15
 ## A slow frame counts for no more than this, so it is never taken for holding.
 const LONGEST_FRAME := 0.05
 ## Sideways has to be this much more than up or down.
@@ -33,6 +36,7 @@ var at := Vector2.ZERO
 var _pressed_at := Vector2.ZERO
 var _down_for := 0.0
 var _moved := false
+var _moment := 0.0
 
 
 ## pixel: the size of one art pixel.
@@ -50,36 +54,38 @@ func read(event: InputEvent, pixel: float) -> void:
 		state = State.UP
 		if was == State.WAITING:
 			if _moved:
-				flicked.emit(way_of(at - _pressed_at))
+				flicked.emit(way_of(at - _pressed_at), _pressed_at)
 			else:
 				tapped.emit()
 		elif was == State.LOOKING and _down_for < SHORT_SWIPE and at.distance_to(_pressed_at) > FLICK * pixel:
-			flicked.emit(way_of(at - _pressed_at))
+			flicked.emit(way_of(at - _pressed_at), _pressed_at)
 	var motion := event as InputEventMouseMotion
 	if motion and state != State.UP:
 		at = motion.position
 		var far := at.distance_to(_pressed_at)
 		_moved = _moved or far > ROOM * pixel
-		var can_flick := state == State.WAITING or (state == State.HOLDING and _down_for < FLICK_AFTER_HOLD)
-		if can_flick and far > FLICK * pixel:
+		if state in [State.WAITING, State.HOLDING] and far > (FLICK if state == State.WAITING else FLICK_HOLDING) * pixel:
 			state = State.DONE
-			flicked.emit(way_of(at - _pressed_at))
+			_moment = 0.0
+			flicked.emit(way_of(at - _pressed_at), _pressed_at)
 
 
 func pass_time(delta: float) -> void:
 	_down_for += minf(delta, LONGEST_FRAME)
+	if state in [State.HOLDING, State.DONE]:
+		_moment += minf(delta, LONGEST_FRAME)
+		if _moment >= MOMENT:
+			var rested := at.distance_to(_pressed_at) < 1.0
+			_moment = 0.0
+			_pressed_at = at
+			if state == State.DONE and rested:
+				state = State.HOLDING
 	if state != State.WAITING:
 		return
 	if _moved and _down_for >= FLICK_WITHIN:
 		state = State.LOOKING
 	elif not _moved and _down_for >= HOLD_FROM:
 		state = State.HOLDING
-
-
-## Nothing happens any more until you touch again.
-func finish() -> void:
-	if state != State.UP:
-		state = State.DONE
 
 
 static func way_of(moved: Vector2) -> Vector2i:

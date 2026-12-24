@@ -116,3 +116,12 @@ Made in code in the colours of your own pickaxe (`game/areas/mine/pickaxe_pictur
 | Long handle | 4 x 16 |
 | Light handle | 4 x 8 |
 | A small gem in the head, per gem | 4 x 4 |
+
+## Power moves (Milestone 1)
+
+Made in code (`game/areas/mine/crystals.gd`):
+
+| Picture | Size now |
+| --- | --- |
+| Charge crystal, full | 15 x 19 |
+| Charge crystal, empty | 15 x 19 |

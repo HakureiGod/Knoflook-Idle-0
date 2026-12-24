@@ -64,9 +64,9 @@ func test_gems() -> void:
 	var mine := _mine(5)
 	mine.pickaxe.make("amethyst")
 	_break(mine, Vector2i(2, 0))
-	check(mine.lit_blocks().is_empty(), "dirt lights nothing up")
+	check(mine.sight.lit().is_empty(), "dirt lights nothing up")
 	mine.dig(Vector2i(2, 1))
-	var lit := mine.lit_blocks()
+	var lit := mine.sight.lit()
 	check(lit.size() >= 2 and lit.values().all(func(ore: String) -> bool: return ore == "copper_ore"), "the vein")
 	mine = _with_parts(["topaz"], 0)
 	var bolts := 0
@@ -81,16 +81,20 @@ func test_gems() -> void:
 func test_builds_differ() -> void:
 	var seconds: Dictionary = {}
 	for build: Array in [[], ["hammer"], ["chisel"], ["light"], ["topaz"], ["hammer", "light", "topaz"], ["chisel", "light", "topaz"]]:
-		for from_top: bool in [false, true]:
-			var mine := _with_parts(build, 1)
-			var before := _hits_done
-			for room: int in 12:
-				check(_clear_room(mine, from_top), "%s clears a room" % [build])
-				mine.run(1.0)
-			seconds[[build, from_top]] = (_hits_done - before) / 12.0 * mine.hold_seconds()
-		print("  %-32s %.1f s per room from below, %.1f s from the top" % [
-			build, seconds[[build, false]], seconds[[build, true]]])
-		var best := minf(seconds[[build, false]], seconds[[build, true]])
-		var plain := minf(seconds[[[], false]], seconds[[[], true]])
-		check(build.is_empty() or (best < plain * 0.95 and best > plain * 0.25), "%s helps, but not too much" % [build])
-	check(seconds[[["chisel"], true]] < seconds[[["chisel"], false]], "the Chisel likes to start at the top")
+		var mine := _with_parts(build, 1)
+		var before := _hits_done
+		for room: int in 12:
+			check(_clear_room(mine), "%s clears a room" % [build])
+			mine.run(1.0)
+		seconds[build] = (_hits_done - before) / 12.0 * mine.hold_seconds()
+		print("  %-32s %.1f s per room" % [build, seconds[build]])
+		var share: float = seconds[build] / seconds[[]]
+		check(build.is_empty() or (share < 0.95 and share > 0.25), "%s helps, but not too much" % [build])
+
+
+func test_the_chisel_starts_at_the_top() -> void:
+	for parts: Array in [[], ["chisel"]]:
+		var mine := _with_parts(parts, 0)
+		_shaft(mine, 5)
+		var next := mine.go_on(MineRules.NOWHERE)
+		check_equal(next.y, 4 if parts.is_empty() else 0, "with %s" % [parts])

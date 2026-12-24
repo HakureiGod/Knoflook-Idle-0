@@ -14,6 +14,7 @@ const FLOOR_SHADES: Array[Color] = [Color.WHITE, Color(0.62, 0.55, 0.68), Color(
 const BACKGROUND_SHADE := Color(0.45, 0.45, 0.45)
 const SIDE_SHADE := Color(0.42, 0.42, 0.5)
 const SIDE_EDGE := Color(0.05, 0.04, 0.07)
+const ORE_SHADE := Color(0.86, 0.82, 0.86)
 const MOST_LIGHTS := 16
 
 const BACK_SHADER := preload("res://assets/shaders/mine_back.gdshader")
@@ -181,9 +182,23 @@ func _draw_block(cell: Vector2i) -> void:
 		if picture.is_empty():
 			return
 		_blocks.draw_texture_rect(Art.picture(picture), Rect2(at, size), false)
+		_draw_ore(cell, at)
 	var stage := cracks_at(cell)
 	if stage > 0:
 		_blocks.draw_texture_rect(MineCracks.picture(stage, kind(_rules.ground.origin(cell))), Rect2(at, size), false)
+
+
+## An ore with an open side can be seen in the dirt. What is dug away of the block, hides it from the top.
+func _draw_ore(cell: Vector2i, at: Vector2) -> void:
+	var ore := _rules.ground.ore_at(cell)
+	if ore.is_empty() or not _rules.sight.is_uncovered(cell):
+		return
+	var picture := Art.picture(Content.item(ore).picture)
+	var top := 0 if _rules.is_covered(cell) else MineDigger.SINKS[_rules.stage(cell)]
+	var place := (Vector2(BLOCK, BLOCK) - picture.get_size()) / 2.0 + Vector2(0.0, 3.0)
+	var hidden := clampf(top + 2.0 - place.y, 0.0, picture.get_height())
+	var part := Rect2(0.0, hidden, picture.get_width(), picture.get_height() - hidden)
+	_blocks.draw_texture_rect_region(picture, Rect2((at + place + part.position).round(), part.size), part, ORE_SHADE)
 
 
 func _draw_floor(cell: Vector2i, at: Vector2) -> void:

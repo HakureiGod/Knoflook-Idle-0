@@ -14,6 +14,7 @@ const BOUNCE := 0.45
 const DUST_LIFE := 0.38
 const DUST_COLOR := Color("8a6a5c")
 const NUMBER_LIFE := 0.55
+const SHOUT_LIFE := 1.2
 const NUMBER_RISE := 18.0
 ## More than this at once would only cost speed.
 const MOST := 80
@@ -64,6 +65,13 @@ func ring(cell: Vector2i) -> void:
 ## A short text that rises from here.
 func say(at: Vector2, text: String, color: Color) -> void:
 	_numbers.append({"at": at, "text": text, "age": 0.0, "color": color})
+
+
+## A word that stays a little longer, in the middle.
+func shout(middle: Vector2, text: String, color: Color) -> void:
+	var width := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	var left := clampf(middle.x - width / 2.0, 3.0, MineRules.COLUMNS * BLOCK - width - 3.0)
+	_numbers.append({"at": Vector2(left, middle.y), "text": text, "age": NUMBER_LIFE - SHOUT_LIFE, "color": color})
 
 
 ## A few crumbs and some dust from under a loose block.
@@ -129,7 +137,7 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 		on.draw_rect(Rect2(at - Vector2(size, size - 1.0), Vector2(size * 2.0, size * 2.0 - 2.0)), DUST_COLOR)
 		on.draw_rect(Rect2(at - Vector2(size - 1.0, size), Vector2(size * 2.0 - 2.0, size * 2.0)), DUST_COLOR)
 	for number: Dictionary in _numbers:
-		var share: float = number.age / NUMBER_LIFE
+		var share: float = maxf(0.0, number.age / NUMBER_LIFE)
 		var rise := NUMBER_RISE * (1.0 - pow(1.0 - share, 2.0))
 		var at: Vector2 = (number.at - Vector2(corner) - Vector2(2.0, rise)).round()
 		for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:

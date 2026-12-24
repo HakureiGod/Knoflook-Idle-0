@@ -12,6 +12,7 @@ const SLOTS: Array[String] = [HEAD, HANDLE, GEM]
 const AROUND := "around"
 const BELOW := "below"
 const LIGHTNING := "lightning"
+const POWER := "power"
 
 ## How many times you made it sharper.
 var sharpened := 0
@@ -80,6 +81,11 @@ func reach() -> int:
 ## How much faster you hit than with the old handle.
 func speed() -> float:
 	return _effect(HANDLE, "speed", 1.0)
+
+
+## With a head that hits what is under it, you start each column at the top.
+func digs_from_top() -> bool:
+	return _effect(HEAD, BELOW, 0.0) > 0.0
 
 
 func shows_veins() -> bool:

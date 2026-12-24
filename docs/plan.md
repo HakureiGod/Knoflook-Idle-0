@@ -68,24 +68,24 @@ You tap or hold to dig, straight down through seven layers you already know. Eac
 
 How digging works, chosen on 23 December 2026:
 
-- **You are a Worker** with a lantern and a pickaxe. You hop to the block you touch.
-- **Dig freely:** every block that touches a dug-out place can be dug, down or sideways.
-- **Moving:** touching digs, a quick flick moves. Up: one big leap out of the hole, to the side you flick to,
-  or to the side with the most dirt. Sideways: a hop, over a hole too. Down: into the deepest hole next to you.
-  Touching the open air above you also brings you there. Moves are quick, and a new touch turns you halfway.
-- **On top you stay on top:** a column that is not higher than you is always dug from its top, wherever you touch
-  it. You only go down beside it when you flick down.
-- **High blocks:** what you can't reach from the ground you dig from the top of its column down. The Long handle still reaches 2 blocks from where you stand.
-- **It goes on by itself:** hold, or tap fast on one spot, and your Worker clears the whole room, block after block,
-  and goes on in the next one. You only choose where to start and when to change.
-- **Hold or tap:** holding digs at a steady pace, tapping is up to twice as fast.
+- **You are a Worker** with a lantern and a pickaxe, who finds their own way through the dirt. Every block has to go,
+  so where to dig is not a choice. You set the pace and you strike when it counts. Changed on 24 December 2026.
+- **Hold or tap anywhere:** holding digs at a steady pace, tapping is up to twice as fast. Where your finger is
+  doesn't matter. Without touching, nothing happens: digging by itself comes from Workers and miner upgrades.
+- **The way:** down under you, then column by column from the ground, from the side. With the Chisel from the top.
+- **Charges:** digging fills three crystals at the bottom, one per 20 hits. With one ready, your pickaxe glows.
+- **Power moves:** a flick uses a charge, and starts where your finger is. Down: a smash through that whole column.
+  Sideways: a dash through that whole row. Up: a high leap and a shock that hits the top block of every column.
+  Each does 5 times your normal damage. Without a charge you go there and give one normal hit.
+- **Good aim pays:** ore broken by a move gives 2 instead of 1. 5 blocks at once is "Nice!", 8 is "Great!", with some
+  gold and experience. Columns that fall because of a dash count too.
 - **Hits:** the first dirt takes 3 hits, and deeper dirt gets tougher.
 - **Breaking** throws pieces of the block and dust, with a small shake, a tick of vibration and a sound.
 - **Rooms:** every 5 rows of dirt lie on a stone floor you can't dig. "12 left" at the top counts the
   blocks that still have to go. When all are gone the floor cracks and collapses, you drop into the
   next room, and you get bonus experience. So you clear everything before you go deeper.
-- **Ores:** hidden, so every block looks the same. You hear it when there is something in it, and it takes
-  more hits. Ores lie in veins of 2 to 5 blocks, gems in 1 or 2, so a find means there may be more beside it.
+- **Ores:** hidden, until one side of the block is open. Then you see them, with a glint now and then, so you can
+  aim at them. An ore takes more hits, and you hear it when you hit one.
 - **Bag and gold:** what you dig up goes into your bag. There you sell one, all of one kind, or everything.
   A lock keeps an item from being sold; gems are locked from the start.
 - **Sharper pickaxe:** gold for +1 damage per hit, more expensive each time. Tool builds go on from here.
@@ -93,9 +93,7 @@ How digging works, chosen on 23 December 2026:
   gold, and the pickaxe button glows when you can pay for it.
 - **Falling dirt:** dirt with nothing under it falls, the whole column up to the first open place. It never
   hurts, never traps you and never stops your digging. A column beside you falls quickly; above you it trembles
-  longer. Each block lands with one hit done. When it falls on you, you pop out on top, ride down on it, and go on in the same direction.
-- **Same spot:** hold your finger at the bottom of a column and it keeps dropping into your pickaxe until it is
-  gone. You stand beside it, and only go under loose dirt when there is no other way.
+  longer. Each block lands with one hit done. When it falls on you, you pop out on top, ride down on it, and go on from there.
 - **Looking back:** drag slowly to look up your shaft; the view returns when you dig.
 
 ### Gates

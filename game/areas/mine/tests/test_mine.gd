@@ -32,13 +32,6 @@ func test_only_blocks_you_can_reach() -> void:
 	check(mine.can_dig(Vector2i(3, 0)), "from below")
 
 
-func test_touching_nearby_helps() -> void:
-	var mine := _mine()
-	check_equal(mine.meant_by(Vector2i(2, -1)), Vector2i(2, 0), "touching yourself digs down")
-	check_equal(mine.meant_by(Vector2i(4, 1)), Vector2i(4, 0), "a buried block means the one above it")
-	check_equal(mine.meant_by(Vector2i(4, 30)), MineRules.NOWHERE, "far away is nothing")
-
-
 func test_deeper_is_tougher_and_gives_more() -> void:
 	var mine := _mine()
 	check_equal(mine.ground.toughness(0), 3, "at the top")
@@ -179,7 +172,7 @@ func test_every_picture_exists() -> void:
 	var luck := RandomNumberGenerator.new()
 	luck.seed = 2
 	for hit: int in 1200:
-		var block := mine.meant_by(Vector2i(luck.randi_range(0, 5), mine.digger.y + luck.randi_range(-1, 2)))
+		var block := _any_block(mine, luck)
 		if block != MineRules.NOWHERE:
 			mine.dig(block)
 		mine.run(0.2)
@@ -190,3 +183,11 @@ func test_every_picture_exists() -> void:
 			check(picture.is_empty() or Art.picture(picture) != null, "%s is missing" % picture)
 			check(wall.cracks_at(Vector2i(column, row)) <= MineCracks.LINES.size(), "cracks exist")
 	wall.free()
+
+
+func test_you_see_ore_once_a_side_is_open() -> void:
+	var mine := _mine(5)
+	check_equal(mine.ground.ore_at(Vector2i(2, 1)), "copper_ore", "the first vein")
+	check(not mine.sight.uncovered().has(Vector2i(2, 1)), "you don't see it yet")
+	_break(mine, Vector2i(2, 0))
+	check_equal(mine.sight.uncovered().get(Vector2i(2, 1)), "copper_ore", "now you do")

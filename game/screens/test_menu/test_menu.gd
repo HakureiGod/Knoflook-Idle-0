@@ -25,6 +25,9 @@ func _ready() -> void:
 		for ore: String in AreaList.content("mine").ores:
 			Session.game.bag.add(ore, 10)
 		_message.text = "Look in your bag")
+	%Power.pressed.connect(func() -> void:
+		Session.game.area("mine").charges.fill_all()
+		_message.text = "3 power moves ready")
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed
 		_message.text = "The speed is %s" % ("shown" if PlayScreen.shows_speed else "hidden"))

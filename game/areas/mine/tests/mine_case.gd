@@ -35,24 +35,29 @@ func _shaft(mine: MineRules, rows: int) -> void:
 		_break(mine, mine.digger + Vector2i.DOWN)
 
 
-## Digs like a player who touches whatever is left. False when that doesn't work out.
-func _clear_room(mine: MineRules, from_top := false) -> bool:
+## Digs like your Worker while you hold: always the next block. False when that doesn't work out.
+func _clear_room(mine: MineRules) -> bool:
 	var room := mine.ground.room
-	for hit: int in 2000:
+	var block := MineRules.NOWHERE
+	for step: int in 4000:
 		if mine.ground.blocks_left() == 0:
 			return true
-		var touched := MineRules.NOWHERE
-		for row: int in range(mine.ground.top(), mine.ground.floor_row()):
-			for column: int in MineRules.COLUMNS:
-				if mine.can_dig(Vector2i(column, row)) and (touched == MineRules.NOWHERE or not from_top):
-					touched = Vector2i(column, row)
-		mine.dig(mine.meant_by(touched))
-		_hits_done += 1
+		if not mine.can_dig(block):
+			block = mine.go_on(block)
+		if mine.can_dig(block):
+			mine.dig(block)
+			_hits_done += 1
 		if mine.ground.blocks_left() > 0:
-			mine.run(0.2)
+			mine.run(0.1)
 		if mine.ground.room != room:
 			return false
 	return false
+
+
+## Any block that can be dug, or NOWHERE.
+func _any_block(mine: MineRules, luck: RandomNumberGenerator) -> Vector2i:
+	var blocks := mine.ground.dirt_left().filter(mine.can_dig)
+	return MineRules.NOWHERE if blocks.is_empty() else blocks[luck.randi_range(0, blocks.size() - 1)]
 
 
 func _ore_count(mine: MineRules) -> int:
