@@ -49,7 +49,7 @@ func all_parts() -> Array:
 	return _content.parts.keys()
 
 
-## {slot, name, text, cost}, and what it does.
+## {slot, name, text, cost}, and what it does. A part you can only win has no cost, but from: how you get it.
 func part(id: String) -> Dictionary:
 	return _content.parts.get(id, {})
 
@@ -63,8 +63,15 @@ func worn(slot: String) -> String:
 
 
 func make(id: String) -> void:
-	_made.append(id)
+	get_part(id)
 	wear(part(id).slot, id)
+
+
+## It is yours, but not on your pickaxe yet.
+func get_part(id: String) -> void:
+	if not is_made(id):
+		_made.append(id)
+		changed.emit()
 
 
 func wear(slot: String, id: String) -> void:
@@ -81,6 +88,11 @@ func reach() -> int:
 ## How much faster you hit than with the old handle.
 func speed() -> float:
 	return _effect(HANDLE, "speed", 1.0)
+
+
+## Damage of one hit on a boss.
+func boss_power() -> int:
+	return roundi(power() * float(_effect(HANDLE, "boss_damage", 1.0)))
 
 
 ## With a head that hits what is under it, you start each column at the top.

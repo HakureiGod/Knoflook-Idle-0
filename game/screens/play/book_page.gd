@@ -1,18 +1,24 @@
 class_name BookPage
 extends VBoxContainer
-## Your collection book: every set with its bonus, and dark shapes for what you still miss.
+## Your collection book: every set with its bonus, dark shapes for what you still miss, and your trophies.
+
+## You want to fight this boss again.
+signal fight_wanted(boss: String)
 
 const DARK := Color(0.0, 0.0, 0.0, 0.55)
-const PLACE := Vector2(24, 18)  # art pixels
-const SPACE := 2
+const PLACE := Vector2(24, 15)  # art pixels
 const FULL_COLOR := Color(0.55, 0.9, 0.5)
 
 var _book: Book
 var _name := Label.new()
 
 
-func _init(book: Book, pixel: int) -> void:
+## can_fight: not while you are busy with something else in the mine.
+func _init(book: Book, pixel: int, can_fight: bool) -> void:
 	_book = book
+	for boss: String in Book.trophies():
+		if book.has_trophy(boss):
+			_add_trophy(boss, pixel, can_fight)
 	for id: String in Book.sets():
 		var content: Dictionary = Book.sets()[id]
 		var head := _add_label("%s %d/%d" % [content.name, book.count(id), content.finds.size()])
@@ -24,11 +30,31 @@ func _init(book: Book, pixel: int) -> void:
 			row.add_child(_make_place(find, pixel))
 		_add_label(content.text)
 		add_child(row)
-		var space := Control.new()
-		space.custom_minimum_size.y = SPACE * pixel
-		add_child(space)
 	_name = _add_label("Tap a find")
 	_name.add_theme_color_override("font_color", GameWindow.HEAD_COLOR)
+
+
+func _add_trophy(boss: String, pixel: int, can_fight: bool) -> void:
+	var trophy := _book.trophy(boss)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 5 * pixel)
+	var picture := TextureRect.new()
+	picture.texture = PixelTheme.enlarged(Art.picture(Book.trophies()[boss].picture), pixel)
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	row.add_child(picture)
+	add_child(row)
+	var words := _add_label("%s\nBest %s, %d win%s" % [Book.trophies()[boss].name, NumberText.clock(trophy.best),
+		trophy.wins, "" if trophy.wins == 1 else "s"])
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	words.reparent(row)
+	var again := Button.new()
+	again.text = "Fight"
+	again.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	again.disabled = not can_fight
+	again.modulate.a = 1.0 if can_fight else 0.4
+	again.pressed.connect(fight_wanted.emit.bind(boss))
+	row.add_child(again)
 
 
 func _make_place(find: String, pixel: int) -> Button:

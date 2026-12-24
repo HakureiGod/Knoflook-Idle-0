@@ -1,0 +1,37 @@
+class_name MineSave
+extends RefCounted
+## The mine's part of the save file.
+
+
+static func to_data(rules: MineRules) -> Dictionary:
+	var data := {"broken": rules.broken, "seed": rules.seed_number, "pickaxe": rules.pickaxe.to_data(),
+		"charges": rules.charges.to_data(), "caves": rules.caves.to_data(), "events": rules.events.to_data(),
+		"door": rules.door.to_data(), "gate": rules.gate.to_data()}
+	data.merge(rules.gate.place_to_data())
+	return data
+
+
+static func from_data(rules: MineRules, data: Dictionary) -> void:
+	var ground := rules.ground
+	rules.broken = int(data.get("broken", 0))
+	# Before there were parts, only the sharpness was saved.
+	rules.pickaxe.from_data(data.get("pickaxe", {"sharpened": data.get("sharpened", 0)}))
+	rules.caves.from_data(data.get("caves", {}))
+	rules.events.from_data(data.get("events", {}))
+	rules.door.from_data(int(data.get("door", MineDoor.NO_ROOM)))
+	if data.has("seed"):
+		rules.set_seed(int(data.seed))
+	# A save from before there were rooms: a fresh room, about as deep as you were.
+	ground.go_to_room(int(data.get("room", ground.room_of(maxi(0, int(data.get("deepest", 0)))))))
+	rules.gate.from_data(data.get("gate", {}))
+	rules.charges.from_data(int(data.get("charges", 0)))  # after the gate, that can give you more of them
+	if data.has("room"):
+		ground.added_from_data(data.get("added", []))
+		# A save from before there were ores: the same room, but fresh.
+		ground.from_data(data.rows if data.has("seed") else {})
+	var at: Array = data.get("digger", [MineRules.START.x, MineRules.START.y])
+	var digger := Vector2i(int(at[0]), int(at[1]))
+	if not rules.is_open_cell(digger) or digger.y < ground.top() - 1:
+		digger = Vector2i(MineRules.START.x, ground.top() - 1)
+	rules.arrive(digger)
+	rules.check_cleared()

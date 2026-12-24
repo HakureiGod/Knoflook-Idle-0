@@ -6,6 +6,9 @@ extends RefCounted
 const DOWN := Vector2i.DOWN
 const UP := Vector2i.UP
 
+## More crystals than you start with.
+var extra := 0
+
 var _content: Dictionary = AreaList.content("mine").power
 var _ground: MineGround
 ## Hits you saved up.
@@ -22,7 +25,7 @@ func count() -> int:
 
 
 func most() -> int:
-	return int(_content.charges)
+	return int(_content.charges) + extra
 
 
 ## How full one of them is, 0 to 1. The first is number 0.

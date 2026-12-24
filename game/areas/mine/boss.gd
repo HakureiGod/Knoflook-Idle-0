@@ -3,6 +3,7 @@ extends RefCounted
 ## The boss of a gate: the stone floor itself. You stand on it and hit it, and block, parry or dodge what it does.
 ## Only the screen lets its time pass, so the fight waits when you look somewhere else.
 
+signal woke
 signal warned(kind: String)
 ## A part of an attack: {kind, columns, outcome: PARRIED, BLOCKED, HURT or MISSED, hearts: how many it cost, ore: what
 ## you got from a rock, or ""}
@@ -34,6 +35,8 @@ var attack := ""
 ## What it still has to do, in order: {columns, in: seconds, whole: how long it was announced, ore}.
 var hits: Array[Dictionary] = []
 var is_above := false
+## How long this fight takes so far.
+var seconds := 0.0
 
 var _content: Dictionary = AreaList.content("mine").boss
 var _rules: MineRules
@@ -104,6 +107,9 @@ func is_over() -> bool:
 
 
 func start() -> void:
+	if _rules.events.kind != "":
+		_rules.events.stop()
+	_rules.digger.y = _rules.ground.floor_row() - 1
 	state = State.WAKING
 	health = most_health()
 	hearts = most_hearts()
@@ -115,15 +121,8 @@ func start() -> void:
 	_hit_in = 0.0
 	_wants_hit = false
 	_taken.clear()
-
-
-## For the test menu: an empty room at the depth of the first gate.
-func start_test() -> void:
-	_rules.skip_rooms(maxi(0, _rules.ground.room_of(int(_content.row)) - _rules.ground.room))
-	for cell: Vector2i in _rules.ground.dirt_left():
-		_rules.ground.take_hits(cell, _rules.ground.hits_left(cell))
-	_rules.digger = Vector2i(MineRules.START.x, _rules.ground.floor_row() - 1)
-	start()
+	seconds = 0.0
+	woke.emit()
 
 
 ## For the test menu: with half of its health gone, above you.
@@ -132,10 +131,11 @@ func skip_to_second_half() -> void:
 	is_above = true
 
 
-## The fight is over, and the floor breaks like any other.
+## The fight is over. See MineGate for what comes after it.
 func leave() -> void:
+	var is_won := state == State.WON
 	state = State.AWAY
-	_rules.check_cleared()
+	_rules.gate.go_on(is_won)
 
 
 ## Your next hit. It comes as soon as you can.
@@ -171,34 +171,35 @@ func strike() -> bool:
 	if state != State.FIGHTING or not _rules.charges.use():
 		return false
 	lower_shield()
-	_hurt_it(_rules.power() * _rules.charges.strength(), true)
+	_hurt_it(_rules.pickaxe.boss_power() * _rules.charges.strength(), true)
 	return true
 
 
-func run(seconds: float) -> void:
+func run(delta: float) -> void:
 	if state == State.AWAY or is_over():
 		return
-	_shield_down_for += seconds
-	_shield_for += seconds if is_shielded() else 0.0
-	_dash_in -= seconds
-	_hit_in -= seconds
+	seconds += delta if state != State.WAKING else 0.0
+	_shield_down_for += delta
+	_shield_for += delta if is_shielded() else 0.0
+	_dash_in -= delta
+	_hit_in -= delta
 	if state == State.FIGHTING and _wants_hit and _hit_in <= 0.0 and not is_shielded():
 		_wants_hit = false
 		_hit_in = _rules.tap_seconds()
 		_rules.charges.fill(_rules.book.more(Book.POWER, 1))
-		_hurt_it(_rules.power(), false)
+		_hurt_it(_rules.pickaxe.boss_power(), false)
 		if state != State.FIGHTING:
 			return
 	if is_stunned():
-		_stunned = maxf(0.0, _stunned - seconds)
+		_stunned = maxf(0.0, _stunned - delta)
 		if not is_stunned():
 			_wait = _rest()
 			recovered.emit()
 		return
 	if attack != "":
-		_go_on_with_attack(seconds)
+		_go_on_with_attack(delta)
 		return
-	_wait -= seconds
+	_wait -= delta
 	if _wait > Clock.SAME_MOMENT:
 		return
 	if state == State.FIGHTING:
@@ -312,6 +313,7 @@ func _hurt_it(damage: int, is_strong: bool) -> void:
 	if health == 0:
 		_forget_attack()
 		state = State.WON
+		_rules.gate.win(seconds)
 		ended.emit(true)
 
 

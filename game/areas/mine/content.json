@@ -60,6 +60,9 @@
   "boss": {
     "name": "The Gatekeeper",
     "row": 100,
+    "refill_height": 8,
+    "first_chest": {"gold": 500, "ores": {"coal": 8, "copper_ore": 8, "stone": 8}, "gem_chance": 1},
+    "chest": {"gold": 80, "ores": {"coal": 3, "copper_ore": 3, "stone": 3}, "gem_chance": 0.25},
     "health": 2800,
     "hearts": 5,
     "wakes_for": 2.2,
@@ -94,6 +97,8 @@
       "cost": {"coal": 8, "stone": 4, "gold": 25}, "reach": 2},
     "light": {"slot": "handle", "name": "Light handle", "text": "Hits a third faster",
       "cost": {"copper_ore": 6, "coal": 6, "gold": 25}, "speed": 1.35},
+    "heavy": {"slot": "handle", "name": "Heavy handle", "text": "50% more damage to bosses",
+      "from": "Beat the Gatekeeper to get it", "boss_damage": 1.5},
     "amethyst": {"slot": "gem", "name": "Amethyst", "text": "Hit an ore, and the rest of its vein lights up",
       "cost": {"amethyst": 1}, "shows_veins": true},
     "topaz": {"slot": "gem", "name": "Topaz", "text": "Now and then lightning jumps to 3 other blocks",

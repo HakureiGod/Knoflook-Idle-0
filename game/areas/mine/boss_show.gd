@@ -6,6 +6,8 @@ extends RefCounted
 signal shaken(pixels: float, seconds: float)
 signal noted(text: String)
 signal window_wanted(window: GameWindow)
+## You are in another room at once, so the view has to look there.
+signal moved
 
 const State := MineBoss.State
 const LONGEST_FRAME := 0.05
@@ -15,6 +17,9 @@ const ENDS_FOR := 1.6
 const PARRY_COLOR := Color("5ff2c8")
 const BLOCK_COLOR := Color("c9d3e6")
 const HURT_COLOR := Color("ff6b5e")
+## Two black halves open when you are suddenly somewhere else.
+const CURTAIN := 0.45
+const DROPS_IN := 5.0  # blocks
 const LOOKS_UP := 26.0  # art pixels, to see the boss above you
 
 var _rules: MineRules
@@ -29,6 +34,7 @@ var _name := MineBigName.new()
 var _tapped_for := INF
 var _over_for := 0.0
 var _burst := 0
+var _curtain_for := CURTAIN
 var _pixel := 1
 
 
@@ -41,12 +47,15 @@ func _init(rules: MineRules, digger: MineDigger, bits: MineBits, loot: MineLoot,
 	_finger = finger
 	_picture = MineBossPicture.new(rules)
 	_signs = MineBossSigns.new(rules)
+	_boss.woke.connect(_wake)
 	_boss.warned.connect(_on_warned)
 	_boss.landed.connect(_on_landed)
 	_boss.struck.connect(_on_struck)
 	_boss.recovered.connect(func() -> void: Sounds.play("boss_warn", 0.7))
 	_boss.broke_loose.connect(_on_broke_loose)
 	_boss.ended.connect(_on_ended)
+	rules.gate.moved.connect(_on_moved)
+	rules.gate.refilled.connect(_on_refilled)
 	if _boss.state == State.WAKING:
 		_wake.call_deferred()
 
@@ -84,6 +93,7 @@ func flick(way: Vector2i) -> void:
 func pass_time(delta: float) -> void:
 	_tapped_for += delta
 	_name.pass_time(delta)
+	_curtain_for += delta
 	_picture.pass_time(delta)
 	_signs.pass_time(delta)
 	if not is_active():
@@ -100,7 +110,7 @@ func pass_time(delta: float) -> void:
 
 ## How much higher your Worker is drawn, in art pixels.
 func lift() -> int:
-	return _picture.lift()
+	return _picture.lift() if is_active() else 0
 
 
 ## How much higher the view is, in art pixels.
@@ -123,6 +133,10 @@ func draw_over(on: CanvasItem, corner: Vector2i, width: int) -> void:
 		_signs.draw_shield(on, _digger.middle() - Vector2(corner) - Vector2(0, lift()))
 		_signs.draw_numbers(on, width, _picture.is_hurt())
 	_name.draw(on, width)
+	if _curtain_for < CURTAIN:
+		var height := roundf(on.get_viewport_rect().size.y / 2.0 * (1.0 - _curtain_for / CURTAIN))
+		for top: float in [0.0, on.get_viewport_rect().size.y - height]:
+			on.draw_rect(Rect2(0.0, top, width, height), Color.BLACK)
 
 
 func _wake() -> void:
@@ -134,6 +148,26 @@ func _wake() -> void:
 	Input.vibrate_handheld(500)
 	shaken.emit(3.0, 1.6)
 	noted.emit("Tap: hit. Hold: block. Flick: dash")
+
+
+## Down through the floor above, or into a room far away.
+func _on_moved(is_down: bool) -> void:
+	if is_down:
+		_digger.drop()
+		for column: int in MineRules.COLUMNS:
+			_bits.shatter(Vector2i(column, _rules.ground.top() - 1), Art.picture(MineWall.FLOOR_PICTURE))
+		Sounds.play("collapse")
+	else:
+		_digger.drop_in(DROPS_IN)
+		_curtain_for = 0.0
+	moved.emit()
+
+
+func _on_refilled() -> void:
+	Sounds.play("rumble")
+	Input.vibrate_handheld(150)
+	shaken.emit(3.0, 0.6)
+	noted.emit("Dig here, or fight again")
 
 
 func _on_warned(kind: String) -> void:
@@ -219,17 +253,17 @@ func _end() -> void:
 			_bits.shatter(Vector2i(_burst if _burst % 2 == 0 else MineRules.COLUMNS - _burst, _picture.row() - (0 if _boss.is_above else 1)), Art.picture("boss_block"))
 			Sounds.play("break")
 			_burst += 1
-		if _over_for >= ENDS_FOR:
-			_name.show("You won!", MineCaveShow.NAME_COLOR)
-			Sounds.play("bonus")
-			_boss.leave()
+		if _over_for >= ENDS_FOR and _burst == MineRules.COLUMNS:
+			_burst += 1
+			var chest := ChestWindow.new(_rules, _pixel, AreaList.content("mine").boss.name)
+			chest.closed.connect(_boss.leave)
+			window_wanted.emit(chest)
 	elif _over_for >= ENDS_FOR and _burst == 0:
 		_burst = 1
-		var window := BossWindow.new(_boss, _pixel)
+		var window := BossWindow.new(_boss, _rules.gate.is_beaten(), _pixel)
 		window.closed.connect(func() -> void:
 			if window.tries_again:
 				_boss.start()
-				_wake()
 			else:
 				_boss.leave())
 		window_wanted.emit(window)

@@ -28,6 +28,7 @@ var _camera := MineCamera.new()
 var _falls: MineFalls
 var _loot: MineLoot
 var _buttons: MineButtons
+var _fight: FightButton
 var _effects: MineEffects
 var _strikes: MineStrikes
 var _cave: MineCaveShow
@@ -69,6 +70,9 @@ func set_rules(area_rules: AreaRules) -> void:
 	_boss.shaken.connect(_shake_by)
 	_boss.noted.connect(noted.emit)
 	_boss.window_wanted.connect(window_wanted.emit)
+	_boss.moved.connect(func() -> void:
+		_wall.redraw()
+		_camera.top = _camera_goal())
 	_finger.pressed.connect(_boss.press)
 	_had = rules.charges.count()
 	_shows_hand = rules.broken == 0
@@ -80,6 +84,8 @@ func set_rules(area_rules: AreaRules) -> void:
 	_buttons.bag_pressed.connect(bag_wanted.emit)
 	_buttons.pickaxe_pressed.connect(func() -> void: window_wanted.emit(PickaxeWindow.new(rules, pixel)))
 	add_child(_buttons)
+	_fight = FightButton.new(rules)
+	add_child(_fight)
 	rules.fell.connect(_on_fell)
 	rules.floor_cracked.connect(_on_floor_cracked)
 	rules.floor_opened.connect(_on_floor_opened)
@@ -112,6 +118,7 @@ func set_rules(area_rules: AreaRules) -> void:
 func _fit_world(world_size: Vector2i) -> void:
 	_wall.fit(world_size)
 	_buttons.fit(pixel)
+	_fight.fit(pixel)
 	_boss.fit(pixel)
 	_camera.top = _camera_goal()
 

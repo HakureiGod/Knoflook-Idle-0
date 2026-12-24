@@ -46,7 +46,7 @@ func set_seed(number: int) -> void:
 
 ## If this room has a cave: one in every few rooms.
 func is_in_room(room: int) -> bool:
-	if _ground.is_boss_room(room):
+	if _ground.is_quiet(room):
 		return false
 	if room == _asked_room:
 		return true

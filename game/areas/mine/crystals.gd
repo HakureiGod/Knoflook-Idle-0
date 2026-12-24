@@ -1,6 +1,6 @@
 class_name MineCrystals
 extends Control
-## Your charges at the bottom of the screen: three crystals that fill up while you dig. Drawn in code, until
+## Your charges at the bottom of the screen: crystals that fill up while you dig. Drawn in code, until
 ## there is a real picture.
 
 const SHAPE: Array[String] = [
@@ -45,13 +45,18 @@ func _init(charges: MineCharges) -> void:
 	_count = charges.count()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	for colors: Dictionary[String, Color] in [EMPTY, FULL]:
-		var image := Image.create_empty(SHAPE[0].length(), SHAPE.size(), false, Image.FORMAT_RGBA8)
-		for y: int in SHAPE.size():
-			for x: int in SHAPE[y].length():
-				if colors.has(SHAPE[y][x]):
-					image.set_pixel(x, y, colors[SHAPE[y][x]])
-		_pictures.append(ImageTexture.create_from_image(image))
+	for is_full: bool in [false, true]:
+		_pictures.append(picture(is_full))
+
+
+static func picture(is_full: bool) -> Texture2D:
+	var colors := FULL if is_full else EMPTY
+	var image := Image.create_empty(SHAPE[0].length(), SHAPE.size(), false, Image.FORMAT_RGBA8)
+	for y: int in SHAPE.size():
+		for x: int in SHAPE[y].length():
+			if colors.has(SHAPE[y][x]):
+				image.set_pixel(x, y, colors[SHAPE[y][x]])
+	return ImageTexture.create_from_image(image)
 
 
 func fit(pixel: int) -> void:

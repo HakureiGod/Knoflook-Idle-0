@@ -30,7 +30,7 @@ func _ready() -> void:
 		_message.text = "Look in your bag")
 	%Power.pressed.connect(func() -> void:
 		Session.game.area("mine").charges.fill_all()
-		_message.text = "3 power moves ready")
+		_message.text = "All power moves ready")
 	%Cave.pressed.connect(func() -> void:
 		Session.game.area("mine").caves.ask_here()
 		Session.game.area("mine").charges.fill_all()
@@ -47,12 +47,16 @@ func _ready() -> void:
 	%Boss.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")
 		mine.pickaxe.sharpened = maxi(mine.pickaxe.sharpened, 4)  # about what you have at 100 m
-		mine.boss.start_test()
+		mine.gate.fight()
 		_message.text = "The boss wakes up. Go back now")
 	%BossAbove.pressed.connect(func() -> void:
 		%Boss.pressed.emit()
 		Session.game.area("mine").boss.skip_to_second_half()
 		_message.text = "The second half. Go back now")
+	%BossWin.pressed.connect(func() -> void:
+		%BossAbove.pressed.emit()
+		Session.game.area("mine").boss.health = 40
+		_message.text = "A few hits left. Go back now")
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed
 		_message.text = "The speed is %s" % ("shown" if PlayScreen.shows_speed else "hidden"))

@@ -13,6 +13,8 @@ const ROCKS_FROM := 100_000
 ## The room you are in. The first one is 0.
 var room := 0
 var ores: MineOres
+## The room above the boss, that fills up again after you lost.
+var is_refilled := false
 
 ## Ore that came in later, by where its block was at first. Rocks are in here, too.
 var _added: Dictionary[Vector2i, String] = {}
@@ -43,9 +45,9 @@ func is_floor(row: int) -> bool:
 	return row >= 0 and room_of(row) * (_room_rows + 1) + _room_rows == row
 
 
-## The room of the first boss. Nothing else happens there.
-func is_boss_room(number: int) -> bool:
-	return number == room_of(int(AreaList.content("mine").boss.row))
+## Nothing special happens in the room of the first boss, or while the room above it fills up again.
+func is_quiet(number: int) -> bool:
+	return number == room_of(int(AreaList.content("mine").boss.row)) or (is_refilled and number == room)
 
 
 func room_of(row: int) -> int:
@@ -60,6 +62,7 @@ func blocks_left() -> int:
 ## Opens the floor of this room and everything above it.
 func go_to_room(number: int) -> void:
 	room = number
+	is_refilled = false
 	_rows.clear()
 	_added.clear()
 

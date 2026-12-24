@@ -35,3 +35,8 @@ static func time(seconds: float) -> String:
 	if whole % 3600 < 60:
 		return "%dh" % (whole / 3600)
 	return "%dh %dm" % [whole / 3600, whole % 3600 / 60]
+
+
+## A short time like on a stopwatch: 1:24.
+static func clock(seconds: float) -> String:
+	return "%d:%02d" % [int(seconds) / 60, int(seconds) % 60]

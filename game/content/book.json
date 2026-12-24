@@ -1,4 +1,7 @@
 {
+  "trophies": {
+    "gatekeeper": {"name": "The Gatekeeper", "picture": "trophy_gatekeeper"}
+  },
   "sets": {
     "fossils": {"name": "Fossils", "bonus": "experience", "percent": 5, "text": "+5% experience",
       "finds": {

@@ -6,6 +6,7 @@ extends RefCounted
 const COLORS: Dictionary[String, Color] = {
 	"a": Color("000000"), "b": Color("8b9bb4"), "c": Color("3a4466"), "d": Color("5a6988"),
 	"e": Color("c0cbdc"), "w": Color("733e39"), "v": Color("b86f50"), "y": Color("ead4aa"), "z": Color("c28569"),
+	"k": Color("4d5063"), "r": Color("ff5a3c"),
 }
 const GEM_COLORS: Dictionary[String, Color] = {"amethyst": Color("b55cf0"), "topaz": Color("ffd83d")}
 const WIDTH := 16
@@ -52,6 +53,7 @@ const HANDLES: Dictionary[String, Array] = {
 		"acca", "adda", "aaaa",
 	],
 	"light": ["ayya", "ayya", "azza", "ayya", "ayya", "azza", "ayya", "aaaa"],
+	"heavy": ["addddda", "abbbbba", "adkkkda", "adkkkda", "abbbbba", "adkkkda", "adkkkda", "abbbbba", "adrkrda", "adkkkda", "abbbbba", "aaaaaaa"],
 }
 
 
@@ -59,7 +61,7 @@ static func make(head: String, handle: String, gem: String) -> ImageTexture:
 	var neck: int = NECKS.get(head, NECKS[""])
 	var handle_rows: Array = HANDLES.get(handle, HANDLES[""])
 	var image := Image.create_empty(WIDTH, neck + 1 + handle_rows.size(), false, Image.FORMAT_RGBA8)
-	_draw(image, handle_rows, Vector2i(HANDLE_AT, neck + 1), Color.TRANSPARENT)
+	_draw(image, handle_rows, Vector2i(HANDLE_AT - (handle_rows[0].length() - 4) / 2, neck + 1), Color.TRANSPARENT)
 	_draw(image, HEADS.get(head, HEADS[""]), Vector2i.ZERO, gem_color(gem))
 	if gem != "":
 		for y: int in 4:

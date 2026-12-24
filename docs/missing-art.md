@@ -145,6 +145,9 @@ The boss, its faces, its fist and its health bar are yours. Made in code (`game/
 | --- | --- |
 | Heart, full and empty | 13 x 11 |
 | A falling rock, now a piece of the boss with an outline | 20 x 20 |
+| Big chest, closed and open, in the colours of your chest (sheet `finds.png`) | 37 x 28 and 37 x 36 |
+| Trophy of the Gatekeeper (sheet `finds.png`) | 17 x 16 |
+| Heavy handle (`game/areas/mine/pickaxe_picture.gd`) | 7 x 12 |
 | A stunned face for the boss, now the calm face with stars | about 60 x 33 |
 
 Your plain shield is used for blocking.

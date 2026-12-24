@@ -147,6 +147,13 @@ func drop() -> void:
 	_floor_broke = true
 
 
+## You come down into another room from this many blocks up.
+func drop_in(blocks: float) -> void:
+	_rides = Callable()
+	feet = _ground(_rules.digger) - Vector2(0.0, blocks * BLOCK)
+	drop()
+
+
 ## Dirt falls where you are: you pop out on top and ride down on it. height_left: how far it still has to go.
 func ride(height_left: Callable) -> void:
 	_moves.clear()

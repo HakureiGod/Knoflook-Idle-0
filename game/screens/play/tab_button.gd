@@ -2,6 +2,7 @@ class_name TabButton
 extends Button
 ## A tab at the bottom: a picture with a word under it, and a red dot when there is something new.
 
+const NARROW := 4  # art pixels
 const DOT := 5  # in art pixels
 const DOT_COLOR := Color(0.9, 0.2, 0.2)
 const CHOSEN_COLOR := Color(0.949, 0.788, 0.298)
@@ -43,6 +44,16 @@ func fit(pixel: int) -> void:
 func show_chosen(chosen: bool) -> void:
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
 		add_theme_color_override(state, CHOSEN_COLOR if chosen else PixelTheme.TEXT_COLOR)
+
+
+## Less room beside the word, so more of them fit in a row.
+func make_narrow(pixel: int) -> void:
+	await ready
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var box: StyleBox = get_theme_stylebox(state).duplicate()
+		box.content_margin_left = NARROW * pixel
+		box.content_margin_right = NARROW * pixel
+		add_theme_stylebox_override(state, box)
 
 
 func show_dot(shown: bool) -> void:

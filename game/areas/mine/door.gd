@@ -28,7 +28,7 @@ func set_seed(number: int) -> void:
 func is_in_room(room: int) -> bool:
 	if room == _asked_room:
 		return true
-	if _seed == 0 or _ground.is_boss_room(room):
+	if _seed == 0 or _ground.is_quiet(room):
 		return false
 	var every := int(_content.every)
 	var part := room / every

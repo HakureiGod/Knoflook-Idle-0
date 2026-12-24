@@ -28,10 +28,11 @@ var finds: MineFinds
 var events: MineEvents
 var door: MineDoor
 var boss: MineBoss
+var gate: MineGate
 
 var _content: Dictionary = AreaList.content("mine")
 ## Decides what lies where. 0 is a mine without ores.
-var _seed := 0
+var seed_number := 0
 var _luck := RandomNumberGenerator.new()
 var _ways: MineWays
 var _rests_for := 0.0
@@ -50,17 +51,23 @@ func _init() -> void:
 	events = MineEvents.new(ground, caves, finds)
 	door = MineDoor.new(ground, caves)
 	boss = MineBoss.new(self)
+	gate = MineGate.new(self)
 	_loose = MineLoose.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
 
 
 func set_seed(number: int) -> void:
-	_seed = number
-	ground.ores = MineOres.new(number, int(_content.room_rows))
+	seed_number = number
+	ground.ores = make_ores(0)
 	caves.set_seed(number)
 	finds.set_seed(number)
 	events.set_seed(number)
 	door.set_seed(number)
+
+
+## The ores of this mine, or others when you give another number.
+func make_ores(other: int) -> MineOres:
+	return MineOres.new(0 if seed_number == 0 else seed_number + other, int(_content.room_rows))
 
 
 func is_open_cell(cell: Vector2i) -> bool:
@@ -272,7 +279,7 @@ func _is_waiting() -> bool:
 
 ## How far the floor has cracked: 0 for not, up to 1 when it breaks.
 func floor_cracks() -> float:
-	return 0.0 if _opens_in == INF else clampf(1.0 - _opens_in / float(_content.collapse_seconds), 0.0, 1.0)
+	return 0.0 if _opens_in == INF or gate.is_waiting_above() else clampf(1.0 - _opens_in / float(_content.collapse_seconds), 0.0, 1.0)
 
 
 ## The lowest block of this column with nothing under it, or MineGround.NONE.
@@ -290,55 +297,39 @@ func is_loose(column: int) -> bool:
 
 
 func to_data() -> Dictionary:
-	return {"digger": [digger.x, digger.y], "room": ground.room, "broken": broken,
-		"pickaxe": pickaxe.to_data(), "charges": charges.to_data(),
-		"caves": caves.to_data(), "events": events.to_data(), "door": door.to_data(), "added": ground.added_to_data(), "seed": _seed, "rows": ground.to_data()}
+	return MineSave.to_data(self)
 
 
 func from_data(data: Dictionary) -> void:
-	broken = int(data.get("broken", 0))
-	# Before there were parts, only the sharpness was saved.
-	pickaxe.from_data(data.get("pickaxe", {"sharpened": data.get("sharpened", 0)}))
-	charges.from_data(int(data.get("charges", 0)))
-	caves.from_data(data.get("caves", {}))
-	events.from_data(data.get("events", {}))
-	door.from_data(int(data.get("door", MineDoor.NO_ROOM)))
-	sight.forget()
-	if data.has("seed"):
-		set_seed(int(data.seed))
-	if data.has("room"):
-		ground.go_to_room(int(data.room))
-		ground.added_from_data(data.get("added", []))
-		# A save from before there were ores: the same room, but fresh.
-		ground.from_data(data.rows if data.has("seed") else {})
-	else:
-		# A save from before there were rooms: a fresh room, about as deep as you were.
-		ground.go_to_room(ground.room_of(maxi(0, int(data.get("deepest", 0)))))
-	var at: Array = data.get("digger", [START.x, START.y])
-	digger = Vector2i(int(at[0]), int(at[1]))
-	if not is_open_cell(digger) or digger.y < ground.top() - 1:
-		digger = Vector2i(START.x, ground.top() - 1)
+	MineSave.from_data(self, data)
+
+
+## You are suddenly somewhere else, and nothing breaks or falls there yet.
+func arrive(cell: Vector2i) -> void:
+	digger = cell
 	_opens_in = INF
+	sight.forget()
 	_loose.clear()
 	_fall()
 	_find_loose()
-	check_cleared()
 
 
 ## For the test menu: goes some rooms down at once.
 func skip_rooms(count: int) -> void:
 	ground.go_to_room(ground.room + count)
-	digger = Vector2i(START.x, ground.top() - 1)
-	_opens_in = INF
-	_loose.clear()
+	arrive(Vector2i(START.x, ground.top() - 1))
 
 
 ## Starts what comes after the last block. Also call this when a door or the boss is gone.
 func check_cleared() -> void:
 	events.check()
-	if _opens_in == INF and ground.blocks_left() == 0 and not door.is_here():
+	if _opens_in == INF and ground.blocks_left() == 0 and not _is_waiting():
+		if gate.is_boss_next():
+			boss.start()
+			return
 		_opens_in = float(_content.collapse_seconds)
-		floor_cracked.emit()
+		if not gate.is_waiting_above():
+			floor_cracked.emit()
 
 
 func _open_floor() -> void:
@@ -346,6 +337,9 @@ func _open_floor() -> void:
 	sight.forget()
 	var block_experience := _experience_for(ground.toughness(row))
 	_opens_in = INF
+	if gate.is_waiting_above():
+		gate.refill()
+		return
 	ground.go_to_room(ground.room + 1)
 	if events.is_on(MineEvents.DARK):
 		events.add_dark_ores()

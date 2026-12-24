@@ -11,9 +11,6 @@ func test_the_shaft_waits() -> void:
 	mine.run(60.0)
 	check_equal(mine.boss.hearts, 5, "time away doesn't hurt you")
 	check_equal(mine.floor_cracks(), 0.0, "the floor stays")
-	mine.boss.leave()
-	mine.run(1.0)
-	check(mine.ground.dirt_left().size() == 30, "after it you go on")
 
 
 func test_a_punch() -> void:
@@ -119,7 +116,7 @@ func test_a_good_player_wins() -> void:
 func _at_the_boss() -> MineRules:
 	var mine := _mine()
 	mine.boss._luck.seed = 3
-	mine.boss.start_test()
+	mine.gate.fight()
 	return mine
 
 
@@ -147,7 +144,7 @@ func _answer(mine: MineRules, how: String) -> void:
 func test_nothing_else_happens_in_its_room() -> void:
 	for number: int in range(1, 60):
 		var mine := _mine(number)
-		mine.boss.start_test()
+		mine.gate.fight()
 		var room := mine.ground.room
 		check(not mine.caves.is_in_room(room) and not mine.door.is_in_room(room) and not mine.events.is_in_room(room), "seed %d" % number)
 		check(mine.caves.crack().is_empty() and not mine.door.is_here(), "no crack and no door")

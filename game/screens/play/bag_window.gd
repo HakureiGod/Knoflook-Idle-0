@@ -5,6 +5,7 @@ extends GameWindow
 
 ## Something was sold for this much gold. from: the middle of the button, on the screen.
 signal sold(gold: int, from: Vector2)
+signal fight_wanted(boss: String)
 
 const COLUMNS := 4
 const LOCKED_ROOM := 3  # art pixels from the corner
@@ -32,7 +33,7 @@ var _lock := Button.new()
 var _everything := Button.new()
 
 
-func _init(bag: Bag, book: Book, pixel_size: int) -> void:
+func _init(bag: Bag, book: Book, pixel_size: int, can_fight: bool) -> void:
 	super("Bag", pixel_size, "Close")
 	_bag = bag
 	_grid.columns = COLUMNS
@@ -58,18 +59,21 @@ func _init(bag: Bag, book: Book, pixel_size: int) -> void:
 		_refresh())
 	_refresh()
 	_bag.changed.connect(_on_changed)
-	_add_tabs(book)
+	_add_tabs(book, can_fight)
 
 
 ## Everything so far goes on the first page. The tabs show up with your first find.
-func _add_tabs(book: Book) -> void:
+func _add_tabs(book: Book, can_fight: bool) -> void:
 	if book.is_empty():
 		return
 	var items := VBoxContainer.new()
 	for part: Node in lines.get_children():
 		lines.remove_child(part)
 		items.add_child(part)
-	var page := BookPage.new(book, pixel)
+	var page := BookPage.new(book, pixel, can_fight)
+	page.fight_wanted.connect(func(boss: String) -> void:
+		close()
+		fight_wanted.emit(boss))
 	var tabs := HBoxContainer.new()
 	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
 	var buttons: Array[TabButton] = [TabButton.new("Items", "stone"), TabButton.new("Book", "fossil_skull")]

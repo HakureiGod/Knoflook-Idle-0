@@ -41,6 +41,7 @@ func _init(rules: MineRules, pixel_size: int) -> void:
 	lines.add_child(_use)
 	for row: HBoxContainer in [_slots, _parts, _cost]:
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_parts.add_theme_constant_override("separation", 2 * pixel)
 	_cost.custom_minimum_size.y = 13 * pixel
 	for button: Button in [_sharpen, _use]:
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -89,10 +90,11 @@ func _refresh() -> void:
 		_slots.add_child(cell)
 	_empty(_parts)
 	for id: String in [""] + pickaxe.parts_for(_slot):
-		var word := "In use" if id == pickaxe.worn(_slot) else "Yours" if pickaxe.is_made(id) else "Make"
+		var word := "In use" if id == pickaxe.worn(_slot) else "Yours" if pickaxe.is_made(id) else "Boss" if pickaxe.part(id).has("from") else "Make"
 		var cell := _make_cell(_slot, id, word, id == _chosen)
 		cell.show_dot(MineBench.can_make(_rules, id))
 		cell.pressed.connect(_choose.bind(_slot, id))
+		cell.make_narrow(pixel)
 		_parts.add_child(cell)
 	_show_chosen()
 
@@ -104,7 +106,9 @@ func _show_chosen() -> void:
 	_text_line.text = part.get("text", OLD_TEXT)
 	_empty(_cost)
 	var made := pickaxe.is_made(_chosen)
-	if not made:
+	if not made and part.has("from"):
+		_text_line.text = "%s. %s" % [part.text, part.from]
+	elif not made:
 		for item: String in part.cost:
 			var line := ItemLine.new(item, false)
 			var have := _rules.bag.amount(item)
@@ -114,7 +118,7 @@ func _show_chosen() -> void:
 				line.color_number(SHORT_COLOR)
 			_cost.add_child(line)
 	var in_use := pickaxe.worn(_slot) == _chosen
-	_use.text = "In use" if in_use else "Put on" if made else "Make"
+	_use.text = "In use" if in_use else "Put on" if made else "Not yet" if part.has("from") else "Make"
 	_switch(_use, not in_use and (made or MineBench.can_make(_rules, _chosen)))
 
 

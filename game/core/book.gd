@@ -13,6 +13,8 @@ const SETS_AT_ONCE := 2
 
 var _found: Array[String] = []
 var _seen := 0
+## The bosses you beat: {best: your fastest fight in seconds, wins}.
+var _trophies: Dictionary[String, Dictionary] = {}
 ## What is left over of each bonus, so small amounts count too.
 var _rest: Dictionary[String, float] = {}
 
@@ -41,7 +43,7 @@ func is_full(set_id: String) -> bool:
 
 
 func is_empty() -> bool:
-	return _found.is_empty()
+	return _found.is_empty() and _trophies.is_empty()
 
 
 ## Something you don't have yet, or "" when you have everything. The same number gives the same find.
@@ -88,17 +90,41 @@ func more(bonus: String, amount: int) -> int:
 
 ## If there is a find in it that you haven't looked at.
 func has_new() -> bool:
-	return _found.size() > _seen
+	return _found.size() + _trophies.size() > _seen
 
 
 func mark_seen() -> void:
-	_seen = _found.size()
+	_seen = _found.size() + _trophies.size()
+
+
+## Every boss there is a trophy for: {name, picture, area}.
+static func trophies() -> Dictionary:
+	return Content.file("book").trophies
+
+
+func has_trophy(boss: String) -> bool:
+	return _trophies.has(boss)
+
+
+## {best, wins}, or {}.
+func trophy(boss: String) -> Dictionary:
+	return _trophies.get(boss, {})
+
+
+func is_best(boss: String, seconds: float) -> bool:
+	return not has_trophy(boss) or seconds < _trophies[boss].best
+
+
+func add_trophy(boss: String, seconds: float) -> void:
+	_trophies[boss] = {"best": seconds if is_best(boss, seconds) else _trophies[boss].best,
+		"wins": int(trophy(boss).get("wins", 0)) + 1}
 
 
 func to_data() -> Dictionary:
-	return {"found": _found.duplicate(), "seen": _seen}
+	return {"found": _found.duplicate(), "seen": _seen, "trophies": _trophies.duplicate(true)}
 
 
 func from_data(data: Dictionary) -> void:
 	_found.assign(data.get("found", []))
 	_seen = int(data.get("seen", 0))
+	_trophies.assign(data.get("trophies", {}))

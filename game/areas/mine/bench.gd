@@ -11,7 +11,7 @@ static func sharpen(rules: MineRules) -> bool:
 
 
 static func can_make(rules: MineRules, part: String) -> bool:
-	return not rules.pickaxe.is_made(part) and rules.bag.has(rules.pickaxe.part(part).cost)
+	return not rules.pickaxe.is_made(part) and rules.pickaxe.part(part).has("cost") and rules.bag.has(rules.pickaxe.part(part).cost)
 
 
 ## Makes a part from what is in your bag, and puts it on.

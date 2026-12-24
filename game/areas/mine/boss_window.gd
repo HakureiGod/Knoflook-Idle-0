@@ -1,6 +1,6 @@
 class_name BossWindow
 extends GameWindow
-## You lost: what hit you most, and what to do about it. Then you try again, or go on.
+## You lost: what hit you most, and what to do about it. Then you try again, or go back up to dig first.
 
 ## You may still be tapping when it opens, so the buttons wait a moment.
 const WAITS := 0.8
@@ -11,8 +11,8 @@ var _again := Button.new()
 var _open_for := 0.0
 
 
-func _init(boss: MineBoss, pixel_size: int) -> void:
-	super("Knocked out", pixel_size, "Leave")
+func _init(boss: MineBoss, is_beaten: bool, pixel_size: int) -> void:
+	super("Knocked out", pixel_size, "Go back" if is_beaten else "Dig first")
 	var content: Dictionary = AreaList.content("mine").boss
 	add_head("%s had %d%% left" % [content.name, ceili(100.0 * boss.health / boss.most_health())])
 	add_text("You lose nothing.")

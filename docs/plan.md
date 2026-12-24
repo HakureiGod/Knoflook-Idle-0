@@ -223,9 +223,14 @@ One memorable boss at each gate replaces a boss every 100 m. Holding a finger to
    back, hit it from below and flick up for a heavy hit. Its fists now come down, and a slam drops all of it on you.
    There it also lets 4 rocks fall where you see shadows (1 heart). About half of them hold ore, which is yours unless
    that rock hits you.
-3. **Winning, losing and rewards.** Losing throws you back into the room above without costing anything, with a line
-   about what hit you most. The first win gives a big chest, the heavy handle, a fourth crystal and a trophy in the
-   book. You can fight it again.
+3. **Winning, losing and rewards.** The boss wakes up when you clear its room at 100 m; before that it looks like any
+   stone floor. You lose nothing when it beats you. A window says what hit you most, with a tip, and you try again at
+   once or dig first: then you are thrown into the room above. That room fills up with new dirt and other ores every
+   time you clear it (no caves, events or finds), and a button takes you to the boss whenever you want.
+   - **First win:** a big chest with 500 gold, 8 of each ore and a gem, the Heavy handle (50% more damage to bosses),
+     a fourth crystal for good, and a trophy in the book with your best time.
+   - **Fighting again:** with the button beside the trophy. You come back to where you were, win or lose. A win gives
+     a small chest: 80 gold, 3 of each ore, and a gem 1 in 4 times.
 
 With a pickaxe you normally have at 100 m, the whole fight takes about 1.5 minutes, and most people win the second or
 third time.
