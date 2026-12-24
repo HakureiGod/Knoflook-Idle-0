@@ -26,6 +26,7 @@ var sight: MineSight
 var caves: MineCaves
 var finds: MineFinds
 var events: MineEvents
+var door: MineDoor
 
 var _content: Dictionary = AreaList.content("mine")
 ## Decides what lies where. 0 is a mine without ores.
@@ -46,6 +47,7 @@ func _init() -> void:
 	caves = MineCaves.new(ground)
 	finds = MineFinds.new(ground, caves)
 	events = MineEvents.new(ground, caves, finds)
+	door = MineDoor.new(ground, caves)
 	_loose = MineLoose.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
 
@@ -56,6 +58,7 @@ func set_seed(number: int) -> void:
 	caves.set_seed(number)
 	finds.set_seed(number)
 	events.set_seed(number)
+	door.set_seed(number)
 
 
 func is_open_cell(cell: Vector2i) -> bool:
@@ -65,20 +68,6 @@ func is_open_cell(cell: Vector2i) -> bool:
 ## Which sound an ore makes when you hit it.
 func ore_sound(ore: String) -> String:
 	return _content.ores[ore].sound
-
-
-## How far a block is dug: 0 for whole, 1 to 3 for part of it, 4 for gone.
-func stage(cell: Vector2i) -> int:
-	var left := ground.hits_left(cell)
-	if left == 0:
-		return 4
-	var whole := ground.whole_hits(ground.origin(cell))
-	return ceili(3.0 * (whole - left) / whole)
-
-
-## A block with another one on it shows cracks. Without one, its top gets lower.
-func is_covered(cell: Vector2i) -> bool:
-	return ground.is_solid(cell + Vector2i.UP)
 
 
 func can_dig(cell: Vector2i) -> bool:
@@ -253,12 +242,13 @@ func status() -> String:
 
 
 func seconds_to_next() -> float:
-	return INF if caves.is_inside() else maxf(0.0, minf(events.seconds_to_next(), minf(_opens_in, _loose.seconds_to_next())))
+	return INF if caves.is_inside() or door.is_here() else maxf(0.0, minf(events.seconds_to_next(), minf(_opens_in, _loose.seconds_to_next())))
 
 
-## In the air without digging, you drop to the ground after a moment. In a side cave the shaft waits.
+## In the air without digging, you drop to the ground after a moment. In a side cave, and
+## while a door stands there, the shaft waits.
 func run(seconds: float) -> void:
-	if caves.is_inside():
+	if caves.is_inside() or door.is_here():
 		return
 	events.run(seconds, self)
 	_rests_for += seconds
@@ -294,7 +284,7 @@ func is_loose(column: int) -> bool:
 func to_data() -> Dictionary:
 	return {"digger": [digger.x, digger.y], "room": ground.room, "broken": broken,
 		"pickaxe": pickaxe.to_data(), "charges": charges.to_data(),
-		"caves": caves.to_data(), "events": events.to_data(), "added": ground.added_to_data(), "seed": _seed, "rows": ground.to_data()}
+		"caves": caves.to_data(), "events": events.to_data(), "door": door.to_data(), "added": ground.added_to_data(), "seed": _seed, "rows": ground.to_data()}
 
 
 func from_data(data: Dictionary) -> void:
@@ -304,6 +294,7 @@ func from_data(data: Dictionary) -> void:
 	charges.from_data(int(data.get("charges", 0)))
 	caves.from_data(data.get("caves", {}))
 	events.from_data(data.get("events", {}))
+	door.from_data(int(data.get("door", MineDoor.NO_ROOM)))
 	sight.forget()
 	if data.has("seed"):
 		set_seed(int(data.seed))
@@ -336,9 +327,13 @@ func skip_rooms(count: int) -> void:
 
 func _check_cleared() -> void:
 	events.check()
-	if _opens_in == INF and ground.blocks_left() == 0:
+	if _opens_in == INF and ground.blocks_left() == 0 and not door.is_here():
 		_opens_in = float(_content.collapse_seconds)
 		floor_cracked.emit()
+
+
+func go_on_after_door() -> void:
+	_check_cleared()
 
 
 func _open_floor() -> void:

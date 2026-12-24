@@ -12,6 +12,7 @@ var pixel := 1
 
 ## Put the window's content in here.
 var lines := VBoxContainer.new()
+var close_button := Button.new()
 
 
 func _init(title: String, pixel_size: int, button_text: String) -> void:
@@ -30,11 +31,10 @@ func _init(title: String, pixel_size: int, button_text: String) -> void:
 	all.add_child(_text(title))
 	all.get_child(0).theme_type_variation = "TitleLabel"
 	all.add_child(lines)
-	var button := Button.new()
-	button.text = button_text
-	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	button.pressed.connect(close)
-	all.add_child(button)
+	close_button.text = button_text
+	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_button.pressed.connect(close)
+	all.add_child(close_button)
 
 
 func close() -> void:

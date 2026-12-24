@@ -95,8 +95,8 @@ func redraw() -> void:
 
 ## The picture of one block, or "" where nothing is left of it.
 func picture_at(cell: Vector2i) -> String:
-	var stage := _rules.stage(cell)
-	if stage < GONE and (stage == 0 or _rules.is_covered(cell)):
+	var stage := _rules.ground.stage(cell)
+	if stage < GONE and (stage == 0 or _rules.ground.is_covered(cell)):
 		return "%s_%d" % [_whole_picture(cell), kind(_rules.ground.origin(cell))]
 	var left := _is_whole(cell + Vector2i.LEFT)
 	var right := _is_whole(cell + Vector2i.RIGHT)
@@ -111,8 +111,8 @@ func picture_at(cell: Vector2i) -> String:
 func cracks_at(cell: Vector2i) -> int:
 	if cell.y == _rules.ground.floor_row():
 		return ceili(_rules.floor_cracks() * 3.0)
-	var stage := _rules.stage(cell)
-	return stage if stage < GONE and _rules.is_covered(cell) else 0
+	var stage := _rules.ground.stage(cell)
+	return stage if stage < GONE and _rules.ground.is_covered(cell) else 0
 
 
 ## Always the same one of three pictures for the same cell.
@@ -137,7 +137,7 @@ func _rooms_under(row: int) -> int:
 func _is_whole(cell: Vector2i) -> bool:
 	if cell.x < 0 or cell.x >= COLUMNS:
 		return true
-	return cell.y >= 0 and (_rules.stage(cell) == 0 or (_rules.stage(cell) < GONE and _rules.is_covered(cell)))
+	return cell.y >= 0 and (_rules.ground.stage(cell) == 0 or (_rules.ground.stage(cell) < GONE and _rules.ground.is_covered(cell)))
 
 
 func _material(shader: Shader) -> ShaderMaterial:
@@ -156,7 +156,7 @@ func _draw_back() -> void:
 	for row: int in _rows_in_view():
 		for column: int in COLUMNS:
 			var cell := Vector2i(column, row)
-			if _rules.stage(cell) > 0 or _moving.has(cell) or _rules.is_open_cell(cell + Vector2i.UP):
+			if _rules.ground.stage(cell) > 0 or _moving.has(cell) or _rules.is_open_cell(cell + Vector2i.UP):
 				_draw_background(cell)
 
 
@@ -205,7 +205,7 @@ func _draw_block(cell: Vector2i) -> void:
 		at += _moving[cell].offset
 		at.y += _moving[cell].squash
 		size.y -= _moving[cell].squash
-	if _rules.ground.is_floor(cell.y) and _rules.stage(cell) < GONE:
+	if _rules.ground.is_floor(cell.y) and _rules.ground.stage(cell) < GONE:
 		_draw_floor(cell, at)
 	else:
 		var picture := picture_at(cell)
@@ -227,7 +227,7 @@ func _draw_ore(cell: Vector2i, at: Vector2) -> void:
 	if ore.is_empty() and find.is_empty():
 		return
 	var picture := Art.picture(find if ore.is_empty() else Content.item(ore).picture)
-	_draw_inside(picture, at, 0 if _rules.is_covered(cell) else MineDigger.SINKS[_rules.stage(cell)])
+	_draw_inside(picture, at, 0 if _rules.ground.is_covered(cell) else MineDigger.SINKS[_rules.ground.stage(cell)])
 
 
 ## top: how much of the block is dug away.

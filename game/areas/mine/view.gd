@@ -39,6 +39,7 @@ var _effects: MineEffects
 var _strikes: MineStrikes
 var _cave: MineCaveShow
 var _event: MineEventShow
+var _door: MineDoorShow
 var _had := 0  # charges, a moment ago
 var _hand := MineHand.new()
 ## The hand shows this until your first hit.
@@ -66,9 +67,15 @@ func set_rules(area_rules: AreaRules) -> void:
 	_event = MineEventShow.new(rules, _bits)
 	_event.shaken.connect(_shake_by)
 	_event.noted.connect(noted.emit)
+	_door = MineDoorShow.new(rules, _digger, _bits)
+	_door.shaken.connect(_shake_by)
+	_door.noted.connect(noted.emit)
+	_door.entered.connect(_open_vault)
 	_had = rules.charges.count()
 	_shows_hand = rules.broken == 0
-	_finger.tapped.connect(func() -> void: _want(rules.tap_seconds()))
+	_finger.tapped.connect(_on_tapped)
+	_finger.pressed.connect(_door.press)
+	_finger.let_go.connect(_tap_door)
 	_finger.flicked.connect(_on_flicked)
 	_buttons = MineButtons.new(rules)
 	_buttons.bag_pressed.connect(bag_wanted.emit)
@@ -84,14 +91,18 @@ func set_rules(area_rules: AreaRules) -> void:
 		_event.draw_behind(_front, _corner())
 		_draw_ores()
 		_cave.draw(_front, _corner())
+		_door.draw(_front, _corner())
 		_bits.draw(_front, _corner())
-		_digger.draw(_front, _corner())
+		if not _door.hides_worker():
+			_digger.draw(_front, _corner())
 		_cave.draw_lifted(_front, _corner())
 		_effects.draw(_front, _corner())
 		_loot.draw(_front, _corner())
 		_event.draw_over(_front, _corner(), view.world_size().x)
 		if _shows_hand:
 			_hand.draw(_front, _hand_place())
+		elif _door.hand_place() != Vector2.INF:
+			_hand.draw(_front, _door.hand_place() - Vector2(_corner()))
 		elif _cave.shows_flick() and not _strikes.is_busy():
 			var place := _cave.flick_place()
 			_hand.draw_flick(_front, place.at - Vector2(_corner()), place.side))
@@ -108,7 +119,26 @@ func _gui_input(event: InputEvent) -> void:
 	_finger.read(event, pixel)
 
 
+func _on_tapped() -> void:
+	if _door.is_active():
+		_tap_door()
+		return
+	_want(rules.tap_seconds())
+
+
+func _tap_door() -> void:
+	_door.tap(_finger.at / pixel + Vector2(_corner()))
+
+
+func _open_vault() -> void:
+	var vault := VaultWindow.new(rules, pixel)
+	vault.closed.connect(_door.come_out)
+	window_wanted.emit(vault)
+
+
 func _on_flicked(way: Vector2i, from: Vector2) -> void:
+	if _door.is_active():
+		return
 	if _cave.is_active():
 		_cave.flick(way)
 		return
@@ -124,6 +154,7 @@ func _process(delta: float) -> void:
 	_strikes.pass_time(delta)
 	_cave.pass_time(delta)
 	_event.pass_time(delta)
+	_door.pass_time(delta)
 	if _finger.state == MineFinger.State.HOLDING and _next.is_empty() and _rest <= JUMP_EARLY:
 		_want(rules.hold_seconds())
 	_dig_when_ready()
@@ -152,7 +183,7 @@ func _want(wait: float) -> void:
 	if _cave.is_active():
 		_cave.want(wait)
 		return
-	if _strikes.is_busy():
+	if _strikes.is_busy() or _door.is_active():
 		return
 	if not rules.can_dig(_block):
 		_block = rules.go_on(_block)

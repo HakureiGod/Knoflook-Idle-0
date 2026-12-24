@@ -142,6 +142,20 @@ func hits_left(cell: Vector2i) -> int:
 	return _rows[cell.y][cell.x] if _rows.has(cell.y) else whole_hits(cell)
 
 
+## How far a block is dug: 0 for whole, 1 to 3 for part of it, 4 for gone.
+func stage(cell: Vector2i) -> int:
+	var left := hits_left(cell)
+	if left == 0:
+		return 4
+	var whole := whole_hits(origin(cell))
+	return ceili(3.0 * (whole - left) / whole)
+
+
+## A block with another one on it shows cracks. Without one, its top gets lower.
+func is_covered(cell: Vector2i) -> bool:
+	return is_solid(cell + Vector2i.UP)
+
+
 func take_hits(cell: Vector2i, count: int) -> void:
 	_touch(cell.y)[cell.x] -= mini(count, hits_left(cell))
 

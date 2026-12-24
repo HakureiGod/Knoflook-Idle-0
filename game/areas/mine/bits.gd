@@ -154,4 +154,4 @@ func is_free(at: Vector2) -> bool:
 	var cell := Vector2i((at / BLOCK).floor())
 	if cell.x < 0 or cell.x >= MineRules.COLUMNS:
 		return _rules.caves.is_open(cell)
-	return cell.y < 0 or (_rules.stage(cell) > 0 and not (_rules.ground.is_solid(cell) and _rules.is_covered(cell)))
+	return cell.y < 0 or (_rules.ground.stage(cell) > 0 and not (_rules.ground.is_solid(cell) and _rules.ground.is_covered(cell)))

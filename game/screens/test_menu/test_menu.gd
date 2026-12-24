@@ -41,6 +41,9 @@ func _ready() -> void:
 		_event = (_event + 1) % kinds.size()
 		events.warn(kinds[_event])
 		_message.text = "%s Go back now" % AreaList.content("mine").events.names[kinds[_event]])
+	%Door.pressed.connect(func() -> void:
+		Session.game.area("mine").door.ask_here()
+		_message.text = "A door when this room is empty")
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed
 		_message.text = "The speed is %s" % ("shown" if PlayScreen.shows_speed else "hidden"))

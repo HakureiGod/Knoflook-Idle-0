@@ -5,7 +5,7 @@ extends MineCase
 func test_a_block_takes_three_hits() -> void:
 	var mine := _mine()
 	var block := Vector2i(2, 0)
-	check_equal(mine.stage(block), 0, "whole")
+	check_equal(mine.ground.stage(block), 0, "whole")
 	check(not mine.dig(block).broke, "1 hit")
 	check(not mine.dig(block).broke, "2 hits")
 	check(mine.dig(block).broke, "3 hits")

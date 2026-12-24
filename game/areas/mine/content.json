@@ -56,6 +56,7 @@
     "names": {"rush": "Gold rush!", "gas": "Gas leak!", "cave_in": "Cave-in!", "dark": "Lights out!"},
     "hints": {"rush": "Every block gives gold. Dig!", "gas": "Flick up to blow the gas away", "cave_in": "The rocks hold ore", "dark": "Look for the glints of ore"}
   },
+  "door": {"every": 8, "first_room": 5, "gold": 30, "risk_times": 3, "one_in": 2},
   "finds": {"first_room": 3, "chance": 0.15},
   "parts": {
     "hammer": {"slot": "head", "name": "Hammer", "text": "Half damage to the blocks around it",

@@ -131,3 +131,8 @@ Made in code (`game/areas/mine/crystals.gd`):
 Made by Claude on `game/assets/art/finds.png`, orange in the art overview: 5 fossils (your skull is the sixth), 18
 artifacts, a tent and a crate. Each is 9 to 28 wide. Draw over them, or send your own.
 The glowing crack (`game/areas/mine/cave_show.gd`) is made in code, about 12 x 32.
+
+## The mystery door (Milestone 1)
+
+Your own door. The vault behind it uses your blocks, coins and gems, so nothing is missing. Welcome if you like: a heap
+of gold, about 42 x 24 (`game/areas/mine/vault_picture.gd` makes it from coins now).

@@ -337,5 +337,5 @@ func _land() -> void:
 ## Where your feet are in a cell: on what is left of the block under it, or at the bottom of an open one.
 func _ground(cell: Vector2i) -> Vector2:
 	var below := cell + Vector2i.DOWN
-	var sinks := 0 if _rules.is_open_cell(below) else SINKS[_rules.stage(below)]
+	var sinks := 0 if _rules.is_open_cell(below) else SINKS[_rules.ground.stage(below)]
 	return Vector2((cell.x + 0.5) * BLOCK, (cell.y + 1) * BLOCK + sinks)

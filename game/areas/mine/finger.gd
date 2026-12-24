@@ -3,6 +3,9 @@ extends RefCounted
 ## Tells what your finger does: a tap, holding, a quick flick, or slowly looking around.
 
 signal tapped
+signal pressed
+## The end of holding.
+signal let_go
 ## A flick, and where it started on the screen: x and y are -1, 0 or 1. Up and down can lean to a side, sideways never leans.
 signal flicked(way: Vector2i, from: Vector2)
 
@@ -49,6 +52,7 @@ func read(event: InputEvent, pixel: float) -> void:
 			_pressed_at = at
 			_down_for = 0.0
 			_moved = false
+			pressed.emit()
 			return
 		var was := state
 		state = State.UP
@@ -57,6 +61,8 @@ func read(event: InputEvent, pixel: float) -> void:
 				flicked.emit(way_of(at - _pressed_at), _pressed_at)
 			else:
 				tapped.emit()
+		elif was == State.HOLDING:
+			let_go.emit()
 		elif was == State.LOOKING and _down_for < SHORT_SWIPE and at.distance_to(_pressed_at) > FLICK * pixel:
 			flicked.emit(way_of(at - _pressed_at), _pressed_at)
 	var motion := event as InputEventMouseMotion

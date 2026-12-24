@@ -144,9 +144,12 @@ Each layer has its own set, and only digging yourself can find them. Chosen on 2
      a small bonus. Without a charge it only helps a bit.
    - Cave-in: starts when the room is half empty. Loose rocks fill it up again, each with ore in it. Never on you.
    - Lights out: your lantern goes out, 8 blocks of the room turn into ore, and all ore glints in the dark.
-3. **Mystery door:** about every 8 rooms your door stands on the stone floor of a cleared room. Tap it to go in, or
-   tap elsewhere to leave it. Behind it is a vault: take some gold and leave, or dig for more with half a chance of
-   much more and a gem, and half a chance of nothing. The buttons say exactly what you can get and the chance.
+3. **Mystery door**
+   - About one room in 8, never one with a side cave. It rises from the stone floor of a cleared room, and the floor
+     waits. Tap it to go in, or tap beside it to go on.
+   - Behind it is a vault. Take 30 gold plus 1 for every metre: always safe. Or dig for more: 1 in 2 for 3 times as
+     much and a gem, else it caves in and you get nothing. You never lose what you had.
+   - The buttons say exactly this. The luck of a door is fixed, so closing the game doesn't change it.
 
 ### Tool builds
 
