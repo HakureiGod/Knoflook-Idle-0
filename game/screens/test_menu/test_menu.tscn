@@ -51,6 +51,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Fill the crystals"
 
+[node name="Cave" type="Button" parent="Middle/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "A side cave here"
+
 [node name="Speed" type="Button" parent="Middle/Lines"]
 unique_name_in_owner = true
 layout_mode = 2

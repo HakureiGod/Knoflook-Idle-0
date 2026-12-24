@@ -125,3 +125,9 @@ Made in code (`game/areas/mine/crystals.gd`):
 | --- | --- |
 | Charge crystal, full | 15 x 19 |
 | Charge crystal, empty | 15 x 19 |
+
+## Side caves and the collection book (Milestone 1)
+
+Made by Claude on `game/assets/art/finds.png`, orange in the art overview: 5 fossils (your skull is the sixth), 18
+artifacts, a tent and a crate. Each is 9 to 28 wide. Draw over them, or send your own.
+The glowing crack (`game/areas/mine/cave_show.gd`) is made in code, about 12 x 32.

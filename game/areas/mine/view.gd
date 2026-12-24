@@ -37,6 +37,7 @@ var _loot: MineLoot
 var _buttons: MineButtons
 var _effects: MineEffects
 var _strikes: MineStrikes
+var _cave: MineCaveShow
 var _had := 0  # charges, a moment ago
 var _hand := MineHand.new()
 ## The hand shows this until your first hit.
@@ -57,6 +58,10 @@ func set_rules(area_rules: AreaRules) -> void:
 	_strikes.shaken.connect(_shake_by)
 	_strikes.struck.connect(_wall.redraw)
 	_strikes.struck_small.connect(func(block: Vector2i) -> void: _dig_soon(block, rules.tap_seconds()))
+	_strikes.found.connect(_show_find)
+	_cave = MineCaveShow.new(rules, _digger, _wall, _bits, _loot)
+	_cave.shaken.connect(_shake_by)
+	_cave.noted.connect(noted.emit)
 	_had = rules.charges.count()
 	_shows_hand = rules.broken == 0
 	_finger.tapped.connect(func() -> void: _want(rules.tap_seconds()))
@@ -73,12 +78,17 @@ func set_rules(area_rules: AreaRules) -> void:
 	view.add_world(_front)
 	_front.draw.connect(func() -> void:
 		_draw_ores()
+		_cave.draw(_front, _corner())
 		_bits.draw(_front, _corner())
 		_digger.draw(_front, _corner())
+		_cave.draw_lifted(_front, _corner())
 		_effects.draw(_front, _corner())
 		_loot.draw(_front, _corner())
 		if _shows_hand:
-			_hand.draw(_front, _hand_place()))
+			_hand.draw(_front, _hand_place())
+		elif _cave.shows_flick() and not _strikes.is_busy():
+			var place := _cave.flick_place()
+			_hand.draw_flick(_front, place.at - Vector2(_corner()), place.side))
 
 
 func _fit_world(world_size: Vector2i) -> void:
@@ -93,6 +103,9 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _on_flicked(way: Vector2i, from: Vector2) -> void:
+	if _cave.is_active():
+		_cave.flick(way)
+		return
 	_strikes.ask(way, _cell_at(from))
 	_block = MineRules.NOWHERE
 	_next = {}
@@ -103,6 +116,7 @@ func _process(delta: float) -> void:
 	_rest = maxf(0.0, _rest - delta)
 	_finger.pass_time(delta)
 	_strikes.pass_time(delta)
+	_cave.pass_time(delta)
 	if _finger.state == MineFinger.State.HOLDING and _next.is_empty() and _rest <= JUMP_EARLY:
 		_want(rules.hold_seconds())
 	_dig_when_ready()
@@ -115,7 +129,9 @@ func _process(delta: float) -> void:
 	_move_camera(delta)
 	_shake = maxf(0.0, _shake - delta)
 	_wall.look_from(_corner())
-	_wall.light([_digger.middle()])
+	var lights: PackedVector2Array = [_digger.middle()]
+	lights.append_array(_cave.lights())
+	_wall.light(lights)
 	_front.queue_redraw()
 
 
@@ -126,6 +142,9 @@ func _go_to(place: Vector2i) -> void:
 
 ## Remembers one hit on the next block. Where you touch doesn't matter: your Worker finds the way.
 func _want(wait: float) -> void:
+	if _cave.is_active():
+		_cave.want(wait)
+		return
 	if _strikes.is_busy():
 		return
 	if not rules.can_dig(_block):
@@ -141,7 +160,7 @@ func _dig_soon(block: Vector2i, wait: float) -> void:
 
 
 func _dig_when_ready() -> void:
-	if _next.is_empty() or _digger.is_riding():
+	if _next.is_empty() or _digger.is_riding() or _cave.is_active():
 		return
 	var block: Vector2i = _next.block
 	if _falls.is_in_the_air(block):
@@ -168,6 +187,7 @@ func _dig_when_ready() -> void:
 		Sounds.play("hit_" + rules.ore_sound(result.ore))
 		if result.broke:
 			_loot.pop(result.ore, block)
+	_show_find(result)
 	_show_extra(block, result)
 	if rules.charges.count() > _had:
 		Sounds.play("charge")
@@ -200,9 +220,18 @@ func _on_landed(count: int, is_first: bool) -> void:
 		Input.vibrate_handheld(roundi(lerpf(35.0, 150.0, strength)))
 
 
-func _on_picked(_ore: String) -> void:
+func _on_picked(item: String) -> void:
+	if item == Bag.GOLD:
+		Sounds.play("coins", 0.4)
+		return
 	Sounds.play("pick")
 	_bits.say(_digger.middle() + Vector2(-3.0, -12.0), "+1", FOUND_COLOR)
+
+
+## When something for your book was in this block.
+func _show_find(hit: Dictionary) -> void:
+	if hit.broke and hit.find != "":
+		_cave.lift(hit.find, hit.full)
 
 
 ## What the parts of your pickaxe did with this hit.
@@ -221,6 +250,7 @@ func _show_extra(block: Vector2i, result: Dictionary) -> void:
 		has_lightning = has_lightning or hit.from == MinePickaxe.LIGHTNING
 		if hit.broke:
 			Sounds.play("break", 0.5)
+			_show_find(hit)
 			if not hit.ore.is_empty():
 				_loot.pop(hit.ore, hit.cell)
 	if has_lightning:
@@ -232,6 +262,8 @@ func _draw_ores() -> void:
 	for cell: Vector2i in lit:
 		_effects.draw_vein_block(_front, _place_of(cell), lit[cell])
 	for cell: Vector2i in rules.sight.uncovered():
+		_effects.draw_glint(_front, _place_of(cell), cell)
+	for cell: Vector2i in rules.sight.finds(rules.book, rules.finds):
 		_effects.draw_glint(_front, _place_of(cell), cell)
 
 
@@ -278,6 +310,8 @@ func _move_camera(delta: float) -> void:
 		_looked_away -= moved.y / pixel
 	else:
 		_glide.stop()
+	if _cave.is_active():
+		_looked_away = 0.0
 	var goal := _camera_goal()
 	var highest := -LOOK_ABOVE * BLOCK - goal
 	var lowest: float = maxf(0.0, (rules.ground.floor_row() + LOOK_BELOW) * BLOCK - size.y / pixel * 0.7 - goal)
@@ -299,7 +333,7 @@ func _corner() -> Vector2i:
 	if _shake > 0.0:
 		var most := ceili(_shake_size * minf(1.0, _shake / 0.12))
 		shaken = Vector2i(randi_range(-most, most) / 2, randi_range(-most, most))
-	return Vector2i(-(view.world_size().x - PixelSize.MINE_WIDTH) / 2, floori(_camera)) + shaken
+	return Vector2i(-(view.world_size().x - PixelSize.MINE_WIDTH) / 2 + roundi(_cave.slide), floori(_camera)) + shaken
 
 
 func _cell_at(at: Vector2) -> Vector2i:

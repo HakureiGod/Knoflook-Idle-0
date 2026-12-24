@@ -129,7 +129,7 @@ func _show_area_window() -> void:
 
 
 func _show_bag() -> void:
-	var window := BagWindow.new(Session.game.bag, pixel)
+	var window := BagWindow.new(Session.game.bag, Session.game.book, pixel)
 	window.sold.connect(func(gold: int, from: Vector2) -> void:
 		Sounds.play("coins")
 		_coins.fly(gold, from, _gold.global_position + Vector2(0.0, _gold.size.y / 2.0) + Vector2(7, 0) * pixel))

@@ -12,6 +12,7 @@ var earned: Dictionary[String, int] = {}
 
 var bag: Bag
 var skills: Skills
+var book: Book
 var unlocks: Unlocks
 
 

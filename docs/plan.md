@@ -119,12 +119,30 @@ The goal is something unexpected about every two minutes of digging.
 
 | Discovery | What happens |
 | --- | --- |
-| Side caves | Break a hollow-sounding wall and a small room opens: ore veins, a chest, a trapped Worker |
-| Mystery doors | A choice with a price, such as health for a rare gem |
-| Events | A cave-in, a gold rush or a gas leak changes the next minute |
-| Secrets | Fossils, relics and old notes that fill the collection book and tell the story of the mine |
+| Side caves | A crack in the wall opens a small cave: ore, a chest, a find or an old camp. A trapped Worker joins in Milestone 2 |
+| Mystery doors | A choice with a price |
+| Events | Something changes the next moments: a gold rush, a cave-in, a gas leak or lights out |
+| Secrets | Fossils and artifacts that fill the collection book. No notes and no story |
 
-Each layer has its own set, and only digging yourself can find them.
+Each layer has its own set, and only digging yourself can find them. Chosen on 24 December 2026, built in three parts:
+
+1. **Side caves and the collection book**
+   - About one room in 5 has a crack in its side wall, with light shining through. A flick along that row, with a
+     charge, breaks it open. Without one the crack stays until the stone floor of that room breaks.
+   - You walk in and the shaft waits. Hold or tap anywhere to do the next thing. When all is done you walk out; a
+     flick back takes you out sooner.
+   - Inside is a vein of rich ore, a treasure chest, a find, or an old camp that fills all crystals. Every four
+     caves have each kind once.
+   - The book is a tab in the bag, with 4 sets of 6: fossils (+5% experience), lost kingdom (+5% gold), old miner
+     (crystals fill 10% faster) and strange things (+5% ore). A full set works for good. You find them in caves and
+     now and then in the dirt, never the same one twice.
+2. **Events:** gold rush, cave-in, gas leak and lights out. First a warning with a rumble and its name, then about 20
+   seconds with a bar for the time. A bad one only costs time or work, never gold or ore.
+   - Gold rush: every block you break gives gold. Cave-in: rocks fall in and fill part of the room, with extra ore.
+   - Gas leak: gas slows you down until a flick up blows it away. Lights out: only glints of ore in the dark, and more of them.
+3. **Mystery door:** about every 8 rooms your door stands on the stone floor of a cleared room. Tap it to go in, or
+   tap elsewhere to leave it. Behind it is a vault: take some gold and leave, or dig for more with half a chance of
+   much more and a gem, and half a chance of nothing. The buttons say exactly what you can get and the chance.
 
 ### Tool builds
 
@@ -398,7 +416,7 @@ Later milestones get their own step list when they start, from your answers at t
 | 1. Digging | Tap or hold, blocks crack and burst, the view follows you down | Digging feels good with only dirt |
 | 2. Ores and gold | Copper, coal, stone and the first gems; selling | A new player knows what to do without text |
 | 3. Tool builds | The pickaxe with three parts, 2 heads, 2 handles and 2 gems | Two builds make you dig differently |
-| 4. Discoveries | Side caves, one mystery door, two events, the first secrets | Something unexpected about every 2 minutes |
+| 4. Discoveries | Side caves, one mystery door, four events, the first secrets | Something unexpected about every 2 minutes |
 | 5. First boss | Attacks with warnings, block and parry, two phases | You lose once, know why, and win later |
 | 6. First gate | The gate line, its requirements and the opening show | You always know what to do next |
 

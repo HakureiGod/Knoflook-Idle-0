@@ -1,0 +1,24 @@
+{
+  "sets": {
+    "fossils": {"name": "Fossils", "bonus": "experience", "percent": 5, "text": "+5% experience",
+      "finds": {
+        "fossil_skull": "Old skull", "fossil_shell": "Spiral shell", "fossil_ribs": "Ribs",
+        "fossil_claw": "Claw", "fossil_tooth": "Big tooth", "fossil_fish": "Fish bones"
+      }},
+    "kingdom": {"name": "Lost kingdom", "bonus": "gold", "percent": 5, "text": "+5% gold",
+      "finds": {
+        "relic_crown": "Crown", "relic_cup": "Golden cup", "relic_idol": "Stone idol",
+        "relic_coin": "Old coin", "relic_ring": "Ring", "relic_sword": "Broken sword"
+      }},
+    "miner": {"name": "Old miner", "bonus": "power", "percent": 10, "text": "Crystals 10% faster",
+      "finds": {
+        "old_lantern": "Rusty lantern", "old_helmet": "Helmet", "old_watch": "Pocket watch",
+        "old_pickaxe": "Broken pickaxe", "old_boot": "Old boot", "old_compass": "Compass"
+      }},
+    "strange": {"name": "Strange things", "bonus": "ore", "percent": 5, "text": "+5% ore",
+      "finds": {
+        "odd_cube": "Glowing cube", "odd_eye": "Stone eye", "odd_robot": "Small robot",
+        "odd_key": "Humming key", "odd_mask": "Odd mask", "odd_star": "Star stone"
+      }}
+  }
+}

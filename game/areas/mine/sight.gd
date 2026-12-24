@@ -42,3 +42,15 @@ func _ores_where(shows: Callable) -> Dictionary[Vector2i, String]:
 		if not ore.is_empty() and shows.call(cell):
 			found[cell] = ore
 	return found
+
+
+## Things for your book that you see, because one of their sides is open: {cell: find}.
+func finds(book: Book, hidden: MineFinds) -> Dictionary[Vector2i, String]:
+	var found: Dictionary[Vector2i, String] = {}
+	if hidden.cell_in(_ground.room) == MineFinds.NO_CELL:
+		return found
+	for cell: Vector2i in _ground.dirt_left():
+		var find := hidden.find_at(cell, book)
+		if not find.is_empty() and is_uncovered(cell):
+			found[cell] = find
+	return found

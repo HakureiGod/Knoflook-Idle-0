@@ -1,0 +1,104 @@
+class_name Book
+extends RefCounted
+## Your collection book: sets of things you find only once. A full set gives a lasting bonus.
+
+signal found(find: String)
+
+const GOLD := "gold"
+const EXPERIENCE := "experience"
+const POWER := "power"
+const ORE := "ore"
+## New finds come from this many unfinished sets at a time, so a set gets full now and then.
+const SETS_AT_ONCE := 2
+
+var _found: Array[String] = []
+var _seen := 0
+## What is left over of each bonus, so small amounts count too.
+var _rest: Dictionary[String, float] = {}
+
+
+static func sets() -> Dictionary:
+	return Content.file("book").sets
+
+
+static func find_name(find: String) -> String:
+	for id: String in sets():
+		if sets()[id].finds.has(find):
+			return sets()[id].finds[find]
+	return find
+
+
+func has(find: String) -> bool:
+	return find in _found
+
+
+func count(set_id: String) -> int:
+	return sets()[set_id].finds.keys().filter(has).size()
+
+
+func is_full(set_id: String) -> bool:
+	return count(set_id) == sets()[set_id].finds.size()
+
+
+func is_empty() -> bool:
+	return _found.is_empty()
+
+
+## Something you don't have yet, or "" when you have everything. The same number gives the same find.
+func pick_missing(number: int) -> String:
+	var missing: Array[String] = []
+	var open_sets := 0
+	for id: String in sets():
+		if not is_full(id) and open_sets < SETS_AT_ONCE:
+			open_sets += 1
+			for find: String in sets()[id].finds:
+				if not has(find):
+					missing.append(find)
+	return "" if missing.is_empty() else missing[absi(number) % missing.size()]
+
+
+## Returns the set this find made full, or "".
+func add(find: String) -> String:
+	if has(find):
+		return ""
+	_found.append(find)
+	found.emit(find)
+	for id: String in sets():
+		if sets()[id].finds.has(find) and is_full(id):
+			return id
+	return ""
+
+
+## How much you get more of this from your full sets, in percent.
+func percent(bonus: String) -> int:
+	var total := 0
+	for id: String in sets():
+		if sets()[id].bonus == bonus and is_full(id):
+			total += int(sets()[id].percent)
+	return total
+
+
+## This amount with your bonus.
+func more(bonus: String, amount: int) -> int:
+	_rest[bonus] = _rest.get(bonus, 0.0) + amount * percent(bonus) / 100.0
+	var extra := floori(_rest[bonus] + 0.0001)
+	_rest[bonus] -= extra
+	return amount + extra
+
+
+## If there is a find in it that you haven't looked at.
+func has_new() -> bool:
+	return _found.size() > _seen
+
+
+func mark_seen() -> void:
+	_seen = _found.size()
+
+
+func to_data() -> Dictionary:
+	return {"found": _found.duplicate(), "seen": _seen}
+
+
+func from_data(data: Dictionary) -> void:
+	_found.assign(data.get("found", []))
+	_seen = int(data.get("seen", 0))

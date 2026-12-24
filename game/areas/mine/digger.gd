@@ -28,6 +28,9 @@ const SLAM := 750.0  # speed at the start, in art pixels per second
 ## Shadows of yourself behind you in a power move.
 const GHOSTS := 5
 const GLOW_COLOR := Color("5ff2c8")
+const WALK_SPEED := 150.0  # art pixels per second, in a side cave
+const STEP := 14.0
+const STEP_HEIGHT := 3.0
 const TRAIL := 4  # pieces
 const LONG_GRIP := 4.0
 
@@ -44,6 +47,9 @@ var _floor_broke := false
 var _rides: Callable
 var _rides_for := 0.0
 var _ride_from := Vector2.ZERO
+## In a side cave you walk over its floor, to this place.
+var _in_cave := false
+var _walks_to := Vector2.ZERO
 var _squash := 0.0
 var _landed_for := LANDING_FOR
 var _swing := 1.0  # 0 at the start of a swing, 1 when it is over
@@ -104,6 +110,32 @@ func slam() -> void:
 	_leaves_ghosts = true
 
 
+func is_moving() -> bool:
+	return not _moves.is_empty()
+
+
+## From here on you walk through a side cave, until you leave it.
+func enter_cave(at: Vector2) -> void:
+	_moves.clear()
+	_fall_speed = 0.0
+	_leaves_ghosts = false
+	_in_cave = true
+	feet = at
+	_walks_to = at
+
+
+func walk(to_x: float, floor_y: float) -> void:
+	_walks_to = Vector2(to_x, floor_y)
+
+
+func is_walking() -> bool:
+	return _in_cave and feet != _walks_to
+
+
+func leave_cave() -> void:
+	_in_cave = false
+
+
 func is_there() -> bool:
 	return not is_riding() and _moves.is_empty() and _ground(_rules.digger).y - feet.y < FALLS_FROM
 
@@ -131,6 +163,8 @@ func stop() -> void:
 
 ## The ground under you, in art pixels of the mine. A jump doesn't change it, so the view stays calm.
 func ground_height() -> float:
+	if _in_cave:
+		return _walks_to.y
 	var cell := _rules.digger
 	while not _rules.has_floor(cell):
 		cell += Vector2i.DOWN
@@ -156,6 +190,9 @@ func pass_time(delta: float) -> void:
 	_swing = minf(1.0, _swing + delta / SWING)
 	_landed_for += delta
 	_squash = LANDING * maxf(0.0, 1.0 - _landed_for / LANDING_FOR)
+	if _in_cave:
+		_walk(delta)
+		return
 	if _rides.is_valid():
 		_ride(delta)
 		return
@@ -248,6 +285,16 @@ func _start(moves: Array[Dictionary]) -> void:
 	_move_for = 0.0
 	_move_from = feet
 	_fall_speed = 0.0
+
+
+func _walk(delta: float) -> void:
+	if feet == _walks_to:
+		return
+	_faces_right = _walks_to.x > feet.x if _walks_to.x != feet.x else _faces_right
+	feet.x = move_toward(feet.x, _walks_to.x, WALK_SPEED * delta)
+	feet.y = _walks_to.y - roundf(absf(sin((_walks_to.x - feet.x) / STEP * PI)) * STEP_HEIGHT)
+	if feet.x == _walks_to.x:
+		feet = _walks_to
 
 
 func _ride(delta: float) -> void:

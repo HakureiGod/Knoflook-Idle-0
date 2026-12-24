@@ -148,24 +148,51 @@ func _rows_in_view() -> Array:
 
 
 func _draw_back() -> void:
+	for cell: Vector2i in _rules.caves.cells():
+		_draw_background(cell)
 	for row: int in _rows_in_view():
 		for column: int in COLUMNS:
 			var cell := Vector2i(column, row)
 			if _rules.stage(cell) > 0 or _moving.has(cell) or _rules.is_open_cell(cell + Vector2i.UP):
-				_back.draw_texture(Art.picture("background_%d" % kind(cell + Vector2i(9, 0))),
-					cell * BLOCK - _corner, BACKGROUND_SHADE)
+				_draw_background(cell)
+
+
+func _draw_background(cell: Vector2i) -> void:
+	_back.draw_texture(Art.picture("background_%d" % kind(cell + Vector2i(9, 0))), cell * BLOCK - _corner, BACKGROUND_SHADE)
 
 
 func _draw_blocks() -> void:
+	var cave := _rules.caves.cells()
+	var columns := range(floori(float(_corner.x) / BLOCK), ceili(float(_corner.x + _view.x) / BLOCK))
 	for row: int in _rows_in_view():
-		for column: int in COLUMNS:
-			_draw_block(Vector2i(column, row))
-		for column: int in [-1, COLUMNS]:
-			var side := Vector2i(column, row)
-			_blocks.draw_texture(
-				Art.picture("blocks_deepest_%d" % kind(side)), side * BLOCK - _corner, SIDE_SHADE)
-	for edge: int in [-1, COLUMNS * BLOCK]:
-		_blocks.draw_rect(Rect2(edge - _corner.x, 0, 1, _view.y), SIDE_EDGE)
+		for column: int in columns:
+			var cell := Vector2i(column, row)
+			if column >= 0 and column < COLUMNS:
+				_draw_block(cell)
+			else:
+				_draw_side(cell, cave)
+		for side: Vector2i in [Vector2i(-1, row), Vector2i(COLUMNS, row)]:
+			if side not in cave:
+				_blocks.draw_rect(Rect2((-1 if side.x < 0 else COLUMNS * BLOCK) - _corner.x, row * BLOCK - _corner.y, 1, BLOCK), SIDE_EDGE)
+
+
+## The rock beside the shaft, with the side cave in it.
+func _draw_side(cell: Vector2i, cave: Array[Vector2i]) -> void:
+	var at := Vector2(cell * BLOCK - _corner)
+	if cell in cave:
+		var block: Dictionary = _rules.caves.ore_at(cell)
+		if not block.is_empty():
+			_blocks.draw_texture(Art.picture("blocks_under_%d" % kind(cell)), at)
+			_draw_inside(Art.picture(Content.item(block.ore).picture), at, 0)
+			var stage := ceili(3.0 * (block.whole - block.left) / block.whole)
+			if stage > 0:
+				_blocks.draw_texture(MineCracks.picture(stage, kind(cell)), at)
+	elif cell + Vector2i.UP in cave:
+		_blocks.draw_texture(Art.picture("blocks_top_%d" % kind(cell)), at)
+	elif cave.size() > 1 and cave.any(func(open: Vector2i) -> bool: return (open - cell).length_squared() <= 2):
+		_blocks.draw_texture(Art.picture("blocks_deep_%d" % kind(cell)), at)
+	else:
+		_blocks.draw_texture(Art.picture("blocks_deepest_%d" % kind(cell)), at, SIDE_SHADE)
 
 
 func _draw_block(cell: Vector2i) -> void:
@@ -188,13 +215,20 @@ func _draw_block(cell: Vector2i) -> void:
 		_blocks.draw_texture_rect(MineCracks.picture(stage, kind(_rules.ground.origin(cell))), Rect2(at, size), false)
 
 
-## An ore with an open side can be seen in the dirt. What is dug away of the block, hides it from the top.
+## An ore or a find with an open side can be seen in the dirt. What is dug away of the block, hides it from the top.
 func _draw_ore(cell: Vector2i, at: Vector2) -> void:
-	var ore := _rules.ground.ore_at(cell)
-	if ore.is_empty() or not _rules.sight.is_uncovered(cell):
+	if not _rules.sight.is_uncovered(cell):
 		return
-	var picture := Art.picture(Content.item(ore).picture)
-	var top := 0 if _rules.is_covered(cell) else MineDigger.SINKS[_rules.stage(cell)]
+	var ore := _rules.ground.ore_at(cell)
+	var find := _rules.find_at(cell)
+	if ore.is_empty() and find.is_empty():
+		return
+	var picture := Art.picture(find if ore.is_empty() else Content.item(ore).picture)
+	_draw_inside(picture, at, 0 if _rules.is_covered(cell) else MineDigger.SINKS[_rules.stage(cell)])
+
+
+## top: how much of the block is dug away.
+func _draw_inside(picture: Texture2D, at: Vector2, top: int) -> void:
 	var place := (Vector2(BLOCK, BLOCK) - picture.get_size()) / 2.0 + Vector2(0.0, 3.0)
 	var hidden := clampf(top + 2.0 - place.y, 0.0, picture.get_height())
 	var part := Rect2(0.0, hidden, picture.get_width(), picture.get_height() - hidden)

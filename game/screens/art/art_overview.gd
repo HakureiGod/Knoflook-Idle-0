@@ -6,6 +6,7 @@ extends GameScreen
 const MADE_BY_TEXT: Dictionary[String, String] = {
 	"yours": "drawn by you",
 	"changed": "recoloured or changed",
+	"placeholder": "made by Claude, until you draw it",
 }
 const HINT := "Tap a picture for its name"
 
@@ -19,8 +20,9 @@ const HINT := "Tap a picture for its name"
 func _ready() -> void:
 	_board.picture_tapped.connect(_show_picture)
 	_back.pressed.connect(go_back)
-	_legend.text = "[color=#%s]Green[/color] yours   [color=#%s]Blue[/color] recoloured" % [
-		ArtBoard.LINE_COLORS.yours.to_html(false), ArtBoard.LINE_COLORS.changed.to_html(false)]
+	_legend.text = "[color=#%s]Green[/color] yours   [color=#%s]Blue[/color] recoloured   [color=#%s]Orange[/color] to draw" % [
+		ArtBoard.LINE_COLORS.yours.to_html(false), ArtBoard.LINE_COLORS.changed.to_html(false),
+		ArtBoard.LINE_COLORS.placeholder.to_html(false)]
 	_info.text = HINT
 	super()
 

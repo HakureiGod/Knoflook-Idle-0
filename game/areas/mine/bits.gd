@@ -70,7 +70,11 @@ func say(at: Vector2, text: String, color: Color) -> void:
 ## A word that stays a little longer, in the middle.
 func shout(middle: Vector2, text: String, color: Color) -> void:
 	var width := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	var left := clampf(middle.x - width / 2.0, 3.0, MineRules.COLUMNS * BLOCK - width - 3.0)
+	# In a side cave the view is there instead of at the shaft.
+	var first := 0
+	if _rules.caves.is_inside():
+		first = MineRules.COLUMNS + 1 if _rules.caves.side() > 0 else -MineRules.COLUMNS - 1
+	var left := clampf(middle.x - width / 2.0, first * BLOCK + 3.0, (first + MineRules.COLUMNS) * BLOCK - width - 3.0)
 	_numbers.append({"at": Vector2(left, middle.y), "text": text, "age": NUMBER_LIFE - SHOUT_LIFE, "color": color})
 
 
@@ -149,5 +153,5 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 func is_free(at: Vector2) -> bool:
 	var cell := Vector2i((at / BLOCK).floor())
 	if cell.x < 0 or cell.x >= MineRules.COLUMNS:
-		return false
+		return _rules.caves.is_open(cell)
 	return cell.y < 0 or (_rules.stage(cell) > 0 and not (_rules.ground.is_solid(cell) and _rules.is_covered(cell)))

@@ -55,8 +55,8 @@ func fit(pixel: int) -> void:
 
 func _process(delta: float) -> void:
 	_time = fmod(_time + delta, GLOWS_EVERY)
-	_show(_bag, _rules.bag.was_used())
-	_bag.show_dot(_rules.bag.has_new())
+	_show(_bag, _rules.bag.was_used() or not _rules.book.is_empty())
+	_bag.show_dot(_rules.bag.has_new() or _rules.book.has_new())
 	_show(_pickaxe, _pickaxe.visible or _rules.bag.amount(Bag.GOLD) > 0 or _rules.pickaxe.sharpened > 0 or _can_improve())
 	var glow := 0.5 - 0.5 * cos(_time / GLOWS_EVERY * TAU)
 	_pickaxe.modulate = Color.WHITE.lerp(GLOW, glow) if _can_improve() else Color.WHITE

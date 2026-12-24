@@ -7,6 +7,8 @@ extends RefCounted
 signal struck_small(block: Vector2i)
 signal shaken(pixels: float, seconds: float)
 signal struck
+## A block with something for your book broke.
+signal found(hit: Dictionary)
 
 const BLOCK := PixelSize.BLOCK
 const COLOR := Color("5ff2c8")
@@ -57,10 +59,13 @@ func pass_time(delta: float) -> void:
 		if _digger.is_there():
 			_strike()
 		return
-	_cell = _rules.charges.aim(_way, _cell)
+	var is_for_crack: bool = _rules.caves.is_aimed(_way, _cell)
+	_cell = _rules.aim(_way, _cell)
 	if _cell == MineRules.NOWHERE:
 		_way = Vector2i.ZERO
 	elif _rules.charges.count() == 0:
+		if is_for_crack:
+			_bits.shout(_digger.middle() + Vector2(0.0, -20.0), "No crystal yet", COLOR)
 		struck_small.emit(_small_block())
 		_way = Vector2i.ZERO
 	elif _way.y == 0:
@@ -118,6 +123,8 @@ func _strike() -> void:
 
 
 func _show_hit(hit: Dictionary) -> void:
+	if hit.find != "" and hit.broke:
+		found.emit(hit)
 	_bits.hit(hit.cell, Art.picture("blocks_under_1"), Vector2i.ZERO, hit, COLOR)
 	Sounds.play("break" if hit.broke else "hit", 0.6)
 	if hit.broke and not hit.ore.is_empty():

@@ -8,6 +8,9 @@ const GOLD := "gold"
 ## Far more than anyone gets, but small enough to be saved exactly.
 const MOST := 9_000_000_000_000_000
 
+## A full set in it can give you more gold for what you sell.
+var book: Book
+
 var _amounts: Dictionary[String, int] = {}
 ## Items you locked or unlocked yourself. The others follow "locked" in their content.
 var _locks: Dictionary[String, bool] = {}
@@ -63,6 +66,8 @@ func sell(item: String, count: int) -> int:
 	if gold <= 0 or is_locked(item):
 		return 0
 	take({item: selling})
+	if book:
+		gold = book.more(Book.GOLD, gold)
 	add(GOLD, gold)
 	return gold
 
@@ -84,7 +89,7 @@ func worth() -> int:
 	for item: String in items():
 		if not is_locked(item):
 			gold += amount(item) * price(item)
-	return gold
+	return gold if book == null else gold + gold * book.percent(Book.GOLD) / 100
 
 
 func is_locked(item: String) -> bool:

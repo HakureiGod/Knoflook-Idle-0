@@ -28,6 +28,10 @@ func _ready() -> void:
 	%Power.pressed.connect(func() -> void:
 		Session.game.area("mine").charges.fill_all()
 		_message.text = "3 power moves ready")
+	%Cave.pressed.connect(func() -> void:
+		Session.game.area("mine").caves.ask_here()
+		Session.game.area("mine").charges.fill_all()
+		_message.text = "A crack in this room")
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed
 		_message.text = "The speed is %s" % ("shown" if PlayScreen.shows_speed else "hidden"))

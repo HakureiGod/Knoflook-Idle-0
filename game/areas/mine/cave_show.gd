@@ -1,0 +1,304 @@
+class_name MineCaveShow
+extends RefCounted
+## The side caves on the screen: the glowing crack, walking in, and everything you do in there. Holding or
+## tapping anywhere does the next thing; when all is done you walk out again. A flick back takes you out sooner.
+
+signal shaken(pixels: float, seconds: float)
+signal noted(text: String)
+
+enum State { OUT, ARRIVING, INSIDE, LEAVING }
+
+const BLOCK := PixelSize.BLOCK
+const SLIDES := 6.0  # higher slides faster
+const REST := 0.75  # seconds after you took something
+const LOOKS_FOR := 0.5  # seconds before you start on the first thing
+const LIFT_FOR := 1.6
+const NAME_COLOR := Color(1.0, 0.85, 0.35)
+const GLOW := Color("ffd75e")
+const GLOW_EDGE := Color("c8641e")
+const COINS := 6
+## The crack from its top to its bottom: how far it goes into the wall, in art pixels.
+const CRACK: Array[Vector2] = [
+	Vector2(1, 3), Vector2(6, 8), Vector2(2, 13), Vector2(8, 18), Vector2(4, 23), Vector2(9, 29)]
+const SIDE_CRACKS: Array[Vector2] = [Vector2(6, 8), Vector2(11, 6), Vector2(8, 18), Vector2(12, 21)]
+
+var slide := 0.0  # how far the view moved into the cave, in art pixels
+var state := State.OUT
+
+var _rules: MineRules
+var _digger: MineDigger
+var _wall: MineWall
+var _bits: MineBits
+var _loot: MineLoot
+## How long to rest after the next thing. Below 0: you don't touch the screen.
+var _wanted := -1.0
+var _rest := 0.0
+var _time := 0.0
+## What stands in this cave, also after you took it: {kind, at}.
+var _stands: Dictionary = {}
+var _lifted: Texture2D
+var _lifted_for := LIFT_FOR
+var _told_room := -1
+
+
+func _init(rules: MineRules, digger: MineDigger, wall: MineWall, bits: MineBits, loot: MineLoot) -> void:
+	_rules = rules
+	_digger = digger
+	_wall = wall
+	_bits = bits
+	_loot = loot
+	if rules.caves.is_inside():  # you closed the game in here
+		_look_around()
+		_digger.enter_cave(Vector2(_middle_of(3), _floor()))
+		state = State.INSIDE
+		slide = _slide_goal()
+
+
+func is_active() -> bool:
+	return state != State.OUT or _rules.caves.is_inside()
+
+
+func want(rest: float) -> void:
+	_wanted = rest
+
+
+## Flicking back to the shaft takes you out.
+func flick(way: Vector2i) -> void:
+	if state == State.INSIDE and way.x == -_rules.caves.side():
+		_leave()
+	else:
+		want(_rules.tap_seconds())
+
+
+func pass_time(delta: float) -> void:
+	_time = fmod(_time + delta, 60.0)
+	_lifted_for += delta
+	_rest = maxf(0.0, _rest - delta)
+	slide = lerpf(slide, _slide_goal(), 1.0 - exp(-SLIDES * delta))
+	if absf(slide - _slide_goal()) < 0.5:
+		slide = _slide_goal()
+	match state:
+		State.OUT:
+			if _rules.caves.is_inside() and not _digger.is_moving():
+				_arrive()
+			else:
+				_tell()
+		State.ARRIVING:
+			if not _digger.is_walking():
+				state = State.INSIDE
+				_rest = LOOKS_FOR
+		State.INSIDE:
+			if _wanted >= 0.0 and _rest <= 0.0 and not _digger.is_walking():
+				_go_on()
+		State.LEAVING:
+			if not _digger.is_walking():
+				state = State.OUT
+				_rules.caves.leave()
+				_digger.leave_cave()
+				_wall.redraw()
+
+
+## Holds something for your book over your head, and says what it is. full: the set it finished, or "".
+func lift(find: String, full: String) -> void:
+	_lifted = Art.picture(find)
+	_lifted_for = 0.0
+	Sounds.play("find")
+	_bits.shout(_digger.middle() + Vector2(0.0, 42.0), Book.find_name(find), NAME_COLOR)
+	noted.emit("%s: a find for your book" % Book.find_name(find))
+	if full != "":
+		Sounds.play("bonus")
+		noted.emit("%s complete! %s" % [Book.sets()[full].name, Book.sets()[full].text])
+
+
+## Lanterns that burn in the cave.
+func lights() -> PackedVector2Array:
+	if _stands.get("kind", "") != MineCaves.CAMP or not is_active():
+		return []
+	return [Vector2(_middle_of(6), _floor() - 18.0)]
+
+
+## If the hand should show how to open your first cave.
+func shows_flick() -> bool:
+	return _rules.caves.opened == 0 and _rules.charges.count() > 0 and not _rules.caves.crack().is_empty()
+
+
+## Where that flick starts, and its side: {at, side}.
+func flick_place() -> Dictionary:
+	var crack := _rules.caves.crack()
+	return {"at": Vector2(MineRules.COLUMNS / 2.0 * BLOCK - crack.side * 25.0, (crack.row + 0.4) * BLOCK), "side": crack.side}
+
+
+func draw(on: CanvasItem, corner: Vector2i) -> void:
+	_draw_crack(on, corner)
+	if is_active():
+		_draw_stands(on, corner)
+		for spot: Dictionary in _rules.caves.spots():
+			if spot.kind == MineCaves.FIND:
+				_draw_standing(on, Art.picture(spot.find), _middle(spot.at) - corner.x, corner.y, roundf(sin(_time * 4.0) * 1.5) - 3.0)
+				_sparkle(on, Vector2(_middle(spot.at), _floor() - 10.0) - Vector2(corner), 9.0)
+
+
+## Over your Worker.
+func draw_lifted(on: CanvasItem, corner: Vector2i) -> void:
+	if _lifted_for >= LIFT_FOR:
+		return
+	var rise := 14.0 * (1.0 - pow(1.0 - minf(1.0, _lifted_for / 0.25), 3.0))
+	var at := (_digger.middle() - Vector2(corner) - Vector2(0.0, 12.0 + rise)).round()
+	for number: int in 8:
+		var way := Vector2.from_angle(number * TAU / 8.0 + _time * 1.5)
+		on.draw_line((at + way * 12.0).round(), (at + way * (17.0 + 3.0 * sin(_time * 12.0 + number))).round(), GLOW, 1.0)
+	on.draw_texture(_lifted, (at - _lifted.get_size() / 2.0).round())
+	_sparkle(on, at, 12.0)
+
+
+## A new crack makes a hollow sound. The first one says what to do.
+func _tell() -> void:
+	var room := _rules.ground.room
+	if room == _told_room or _rules.caves.crack().is_empty():
+		return
+	_told_room = room
+	Sounds.play("hollow")
+	if _rules.caves.opened == 0:
+		noted.emit("A crack in the wall! Flick at it")
+
+
+func _look_around() -> void:
+	var last: Dictionary = _rules.caves.spots()[-1] if not _rules.caves.spots().is_empty() else {}
+	_stands = {"kind": last.kind, "at": last.at} if last.get("kind", "") in [MineCaves.CHEST, MineCaves.CAMP] else {}
+
+
+func _arrive() -> void:
+	state = State.ARRIVING
+	_wanted = -1.0
+	_look_around()
+	var entrance: Vector2i = _rules.caves.cells()[0]
+	for number: int in 2:
+		_bits.shatter(entrance, Art.picture("blocks_under_1"))
+	Sounds.play("collapse", 0.7)
+	shaken.emit(4.0, 0.25)
+	_wall.redraw()
+	_digger.enter_cave(_digger.feet)
+	_digger.walk(_middle_of(2), _floor())
+
+
+func _go_on() -> void:
+	var spot := _rules.caves.next()
+	if spot.is_empty():
+		_leave()
+		return
+	var before := 0 if spot.kind == MineCaves.FIND else _rules.caves.side()
+	var stand := Vector2i(spot.at.x - before, _rules.caves.row())
+	if absf(_digger.feet.x - _middle(stand)) > 1.0:
+		_digger.walk(_middle(stand), _floor())
+		return
+	_rest = _wanted if spot.kind == MineCaves.VEIN else REST
+	_wanted = -1.0
+	var result := _rules.caves.do_next(_rules)
+	match spot.kind:
+		MineCaves.VEIN:
+			_show_hit(result, stand)
+		MineCaves.CHEST:
+			_show_chest(result)
+		MineCaves.CAMP:
+			Sounds.play("charge")
+			_bits.shout(_digger.middle() + Vector2(0.0, -20.0), "Crystals full!", MineStrikes.COLOR)
+		MineCaves.FIND:
+			lift(result.find, result.full)
+
+
+func _show_hit(result: Dictionary, stand: Vector2i) -> void:
+	_digger.swing_at(result.at, stand)
+	_bits.hit(result.at, Art.picture("blocks_under_1"), (stand - result.at).sign(),
+		{"broke": result.done, "damage": _rules.power()})
+	Sounds.play("break" if result.done else "hit")
+	Sounds.play("hit_" + _rules.ore_sound(result.ore))
+	if result.done:
+		shaken.emit(1.5, 0.12)
+		for number: int in result.count:
+			_loot.pop(result.ore, result.at)
+	_wall.redraw()
+
+
+func _show_chest(result: Dictionary) -> void:
+	Sounds.play("chest")
+	Input.vibrate_handheld(60)
+	shaken.emit(2.0, 0.15)
+	_bits.ring(result.at)
+	for item: String in result.gives:
+		for number: int in (COINS if item == Bag.GOLD else int(result.gives[item])):
+			_loot.pop(item, result.at)
+	_bits.shout(Vector2(_middle(result.at), _floor() - 34.0), "+%d gold" % result.gives[Bag.GOLD], NAME_COLOR)
+
+
+func _leave() -> void:
+	state = State.LEAVING
+	_wanted = -1.0
+	_digger.walk(_middle_of(0), _floor())
+
+
+func _slide_goal() -> float:
+	if state != State.ARRIVING and state != State.INSIDE:
+		return 0.0
+	return _middle_of(MineCaves.MIDDLE) - MineRules.COLUMNS * BLOCK / 2.0
+
+
+func _floor() -> float:
+	return (_rules.caves.row() + 1) * BLOCK
+
+
+## The middle of a cell, or of the cell this many steps from the shaft, in art pixels of the mine.
+func _middle(cell: Vector2i) -> float:
+	return (cell.x + 0.5) * BLOCK
+
+
+func _middle_of(step: int) -> float:
+	var edge := MineRules.COLUMNS - 1 if _rules.caves.side() > 0 else 0
+	return (edge + step * _rules.caves.side() + 0.5) * BLOCK
+
+
+func _draw_stands(on: CanvasItem, corner: Vector2i) -> void:
+	if _stands.is_empty():
+		return
+	var x := _middle(_stands.at) - corner.x
+	if _stands.kind == MineCaves.CHEST:
+		var is_closed := not _rules.caves.next().is_empty()
+		_draw_standing(on, Art.picture("chest_closed" if is_closed else "chest_open"), x, corner.y, 0.0)
+		if is_closed:
+			_sparkle(on, Vector2(x, _floor() - corner.y - 9.0), 11.0)
+		return
+	_draw_standing(on, Art.picture("camp_tent"), x, corner.y, 0.0)
+	_draw_standing(on, Art.picture("camp_crate"), _middle_of(6) - corner.x, corner.y, 0.0)
+	_draw_standing(on, Art.picture("old_lantern"), _middle_of(6) - corner.x, corner.y, -12.0)
+
+
+func _draw_standing(on: CanvasItem, picture: Texture2D, x: float, top: int, up: float) -> void:
+	on.draw_texture(picture, Vector2(x - picture.get_width() / 2.0, _floor() - top - picture.get_height() + 1.0 + up).round())
+
+
+func _sparkle(on: CanvasItem, at: Vector2, away: float) -> void:
+	for number: int in 3:
+		var beat := int(_time * 7.0 + number * 2.3) % 6
+		if beat < 3:
+			var picture := Art.picture("sparkle_%d" % (beat + 1))
+			var way := Vector2.from_angle(number * 2.2 + floorf(_time * 7.0 / 6.0 + number * 0.38))
+			on.draw_texture(picture, (at + way * away - picture.get_size() / 2.0).round())
+
+
+## Light from the cave shines through the crack, and flickers.
+func _draw_crack(on: CanvasItem, corner: Vector2i) -> void:
+	var crack := _rules.caves.crack()
+	if crack.is_empty():
+		return
+	var start := Vector2(MineRules.COLUMNS * BLOCK if crack.side > 0 else 0, crack.row * BLOCK) - Vector2(corner)
+	var flip := Vector2(crack.side, 1.0)
+	var is_bright := fmod(_time, 1.1) < 0.7
+	for look: Array in [[Color.BLACK, 6.0], [GLOW_EDGE, 4.0], [GLOW if is_bright else GLOW_EDGE.lightened(0.2), 2.0]]:
+		for number: int in CRACK.size() - 1:
+			on.draw_line(start + CRACK[number] * flip, start + CRACK[number + 1] * flip, look[0], look[1])
+		for number: int in range(0, SIDE_CRACKS.size(), 2):
+			on.draw_line(start + SIDE_CRACKS[number] * flip, start + SIDE_CRACKS[number + 1] * flip, look[0], look[1] - 1.0)
+	for number: int in 3:  # rays into the shaft
+		var length := roundf(5.0 + 3.0 * sin(_time * 5.0 + number * 2.0))
+		var from := start + Vector2(-2.0, 7.0 + number * 9.0) * flip
+		on.draw_line(from, from - Vector2(length * crack.side, 0.0), GLOW if is_bright else GLOW_EDGE, 1.0)
+	_sparkle(on, start + Vector2(-4.0, 16.0) * flip, 9.0)

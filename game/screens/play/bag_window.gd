@@ -1,6 +1,7 @@
 class_name BagWindow
 extends GameWindow
 ## Your bag: tap an item to see it, sell one or all of it, or lock it so it is never sold by accident.
+## The second tab is your collection book.
 
 ## Something was sold for this much gold. from: the middle of the button, on the screen.
 signal sold(gold: int, from: Vector2)
@@ -31,7 +32,7 @@ var _lock := Button.new()
 var _everything := Button.new()
 
 
-func _init(bag: Bag, pixel_size: int) -> void:
+func _init(bag: Bag, book: Book, pixel_size: int) -> void:
 	super("Bag", pixel_size, "Close")
 	_bag = bag
 	_grid.columns = COLUMNS
@@ -57,6 +58,37 @@ func _init(bag: Bag, pixel_size: int) -> void:
 		_refresh())
 	_refresh()
 	_bag.changed.connect(_on_changed)
+	_add_tabs(book)
+
+
+## Everything so far goes on the first page. The tabs show up with your first find.
+func _add_tabs(book: Book) -> void:
+	if book.is_empty():
+		return
+	var items := VBoxContainer.new()
+	for part: Node in lines.get_children():
+		lines.remove_child(part)
+		items.add_child(part)
+	var page := BookPage.new(book, pixel)
+	var tabs := HBoxContainer.new()
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	var buttons: Array[TabButton] = [TabButton.new("Items", "stone"), TabButton.new("Book", "fossil_skull")]
+	var pages: Array[Control] = [items, page]
+	for part: Control in [tabs, items, page]:
+		lines.add_child(part)
+	var open := func(chosen: int) -> void:
+		for number: int in pages.size():
+			pages[number].visible = number == chosen
+			buttons[number].show_chosen(number == chosen)
+		if chosen == 1:
+			book.mark_seen()
+			buttons[1].show_dot(false)
+	for number: int in buttons.size():
+		buttons[number].fit(pixel)
+		buttons[number].pressed.connect(open.bind(number))
+		tabs.add_child(buttons[number])
+	buttons[1].show_dot(book.has_new())
+	open.call(0)
 
 
 func _exit_tree() -> void:

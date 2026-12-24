@@ -25,6 +25,19 @@
       {"from": 8, "word": "Great!", "gold": 5, "experience": 12}
     ]
   },
+  "caves": {
+    "every": 5,
+    "first_room": 2,
+    "kinds": ["chest", "vein", "find", "camp"],
+    "extra_find": 0.35,
+    "chest_gold": 15,
+    "chest_gold_rows": 2,
+    "chest_ores": 5,
+    "chest_gem": 0.25,
+    "vein_ore": 2,
+    "vein_gem": 0.5
+  },
+  "finds": {"first_room": 3, "chance": 0.15},
   "parts": {
     "hammer": {"slot": "head", "name": "Hammer", "text": "Half damage to the blocks around it",
       "cost": {"stone": 8, "copper_ore": 4, "gold": 40}, "around": 0.5},
