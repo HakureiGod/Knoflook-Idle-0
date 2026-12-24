@@ -140,8 +140,10 @@ The goal is something unexpected about every two minutes of digging.
 Each layer has its own set, and only digging yourself can find them. Chosen on 24 December 2026, built in three parts:
 
 1. **Side caves and the collection book**
-   - About one room in 5 has a crack in its side wall, with light shining through. A flick along that row, with a
-     charge, breaks it open. Without one the crack stays until the stone floor of that room breaks.
+   - About one room in 5 has a crack in its side wall, with light shining through. Any flick to that side goes for it,
+     wherever your finger starts: you dash through that row and break it open, for one crystal.
+   - The floor waits: when the room is empty and the cave is still closed, nothing breaks until you went in or pressed
+     Skip the cave. Without a crystal you get one there. (Dennis, 24 December 2026)
    - You walk in and the shaft waits. Hold or tap anywhere to do the next thing. When all is done you walk out; a
      flick back takes you out sooner.
    - Inside is a vein of rich ore, a treasure chest, a find, or an old camp that fills all crystals. Every four

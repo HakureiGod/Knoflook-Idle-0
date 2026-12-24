@@ -58,6 +58,10 @@ func _init(rules: MineRules, digger: MineDigger, wall: MineWall, bits: MineBits,
 	_bits = bits
 	_loot = loot
 	_trapped = MineTrappedShow.new(rules, bits)
+	rules.caves.held.connect(func(gave: bool) -> void:
+		noted.emit("The crack gives you a crystal" if gave else "Flick to the cave, or skip it")
+		if gave:
+			Sounds.play("charge"))
 	if rules.caves.is_inside():  # you closed the game in here
 		_look_around()
 		_digger.enter_cave(Vector2(_middle_of(3), _floor()))
@@ -111,7 +115,7 @@ func pass_time(delta: float) -> void:
 		State.LEAVING:
 			if not _digger.is_walking():
 				state = State.OUT
-				_rules.caves.leave()
+				_rules.caves.leave(_rules)
 				_digger.leave_cave()
 				var along := _trapped.leave()
 				if along:
@@ -153,9 +157,9 @@ func lights() -> PackedVector2Array:
 	return [Vector2(_middle_of(6), _floor() - 18.0)]
 
 
-## If the hand should show how to open your first cave.
+## If the hand should show how to open it: your first cave, or one that the floor waits for.
 func shows_flick() -> bool:
-	return _rules.caves.opened == 0 and _rules.charges.count() > 0 and not _rules.caves.crack().is_empty()
+	return (_rules.caves.opened == 0 or _rules.caves.holds_floor()) and _rules.charges.count() > 0 and not _rules.caves.crack().is_empty()
 
 
 ## Where that flick starts, and its side: {at, side}.
@@ -198,7 +202,7 @@ func _tell() -> void:
 	if _rules.helper.is_near_trapped():
 		noted.emit("Someone calls behind the wall!")
 	elif _rules.caves.opened == 0:
-		noted.emit("A crack in the wall! Flick at it")
+		noted.emit("A crack! Flick to that side")
 
 
 func _ask_choice() -> void:

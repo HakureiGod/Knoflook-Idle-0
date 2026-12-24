@@ -41,6 +41,11 @@ func fill_all() -> void:
 	fill(most() * int(_content.hits_per_charge))
 
 
+## Fills up the first one.
+func fill_one() -> void:
+	fill(maxi(0, int(_content.hits_per_charge) - _filled))
+
+
 func use() -> bool:
 	if count() == 0:
 		return false

@@ -80,7 +80,6 @@ func is_open_cell(cell: Vector2i) -> bool:
 	return ground.is_open(cell)
 
 
-## Which sound an ore makes when you hit it.
 func ore_sound(ore: String) -> String:
 	return _content.ores[ore].sound
 
@@ -149,12 +148,10 @@ func dig(block: Vector2i) -> Dictionary:
 
 ## The place a flick goes to: the crack of a side cave, or the nearest dirt. NOWHERE when there is none.
 func aim(way: Vector2i, cell: Vector2i) -> Vector2i:
-	return Vector2i(cell.x, caves.crack().row) if caves.is_aimed(way, cell) else charges.aim(way, cell)
+	return Vector2i(cell.x, caves.crack().row) if caves.is_aimed(way) else charges.aim(way, cell)
 
 
-## A power move, with one of your charges: hits every block in its way, and ore gives more. Returns {hits, count:
-## how many blocks broke or fell, bonus, stop: where a dash ends}, or {} without a charge or dirt. A dash at a crack breaks
-## the whole row, and opens the side cave.
+## A power move, with one of your charges. See MinePower.
 func strike(way: Vector2i, cell: Vector2i) -> Dictionary:
 	return MinePower.strike(self, way, cell)
 
@@ -333,7 +330,9 @@ func skip_rooms(count: int) -> void:
 ## Starts what comes after the last block. Also call this when a door or the boss is gone.
 func check_cleared() -> void:
 	events.check(arm.is_on)
-	if _opens_in == INF and ground.blocks_left() == 0 and not _is_waiting():
+	if caves.holds_floor():
+		caves.hold(charges)
+	elif _opens_in == INF and ground.blocks_left() == 0 and not _is_waiting():
 		if gate.knock():
 			return
 		_opens_in = gate.opens_after()

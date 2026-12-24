@@ -25,7 +25,8 @@ func test_a_dash_opens_the_cave() -> void:
 	mine.charges.fill_all()
 	mine.strike(-way, cell)
 	check(not mine.caves.is_inside(), "the other way is just a dash")
-	check_equal(mine.aim(way, cell + Vector2i.UP), cell, "a bit too high is fine, too")
+	for row: int in range(-9, 9):
+		check_equal(mine.aim(way, Vector2i(3, crack.row + row)), cell, "from anywhere on the screen")
 	check(not mine.strike(way, cell).is_empty(), "also when that row is empty by now")
 	check(mine.caves.is_inside(), "you are in")
 	check(mine.caves.crack().is_empty(), "no crack any more")
@@ -39,10 +40,37 @@ func test_the_shaft_waits() -> void:
 	mine.run(60.0)
 	check_equal(mine.ground.to_data(), left, "nothing falls while you are inside")
 	check_equal(mine.seconds_to_next(), INF, "and nothing is about to")
-	mine.caves.leave()
+	mine.caves.leave(mine)
 	mine.run(5.0)
 	check(mine.ground.to_data() != left, "it goes on when you are back")
 	check(_clear_room(mine), "and the room can be cleared")
+
+
+func test_the_floor_waits_for_the_cave() -> void:
+	for skips: bool in [true, false]:
+		var mine := _at_a_cave(9)
+		var room := mine.ground.room
+		var told: Array[bool] = []
+		mine.caves.held.connect(told.append)
+		mine.pickaxe.sharpened = 9
+		mine.charges.from_data(0)
+		check(_clear_room(mine), "clear it all")
+		mine.charges.from_data(0)
+		mine.check_cleared()
+		check_equal(mine.charges.count(), 1, "without a crystal you get one")
+		mine.run(60.0)
+		check(mine.ground.room == room and mine.caves.holds_floor(), "the floor waits")
+		var loaded := _mine()
+		loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
+		check(loaded.caves.holds_floor(), "also after loading")
+		if skips:
+			mine.caves.skip(mine)
+			check(mine.caves.cells().is_empty(), "it stays closed")
+		else:
+			_empty_cave(mine)
+			check(mine.caves.opened == 1, "you were in")
+		mine.run(5.0)
+		check_equal(mine.ground.room, room + 1, "then it goes on")
 
 
 func test_what_is_inside() -> void:
@@ -75,7 +103,7 @@ func test_a_cave_is_saved() -> void:
 	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
 	check_equal(loaded.caves.spots(), mine.caves.spots(), "the same things are left")
 	check_equal(loaded.caves.cells(), mine.caves.cells(), "in the same place")
-	loaded.caves.leave()
+	loaded.caves.leave(loaded)
 	check(loaded.caves.crack().is_empty(), "you can't open it twice")
 
 

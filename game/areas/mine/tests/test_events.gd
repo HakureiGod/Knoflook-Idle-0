@@ -100,6 +100,8 @@ func test_events_never_break_a_room() -> void:
 			mine.events.warn(kind)
 			for room: int in 3:
 				check(_clear_room(mine), "%s, room %d" % [kind, room])
+				if mine.caves.holds_floor():
+					mine.caves.skip(mine)
 				_wait(mine, 1.0)
 			check_equal(mine.ground.room, 3, "three rooms deeper")
 

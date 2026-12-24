@@ -28,7 +28,7 @@ func test_three_trapped_workers() -> void:
 		loaded.caves.do_next(loaded, 1)
 		check_equal(loaded.helper.worker().name, who[1].name, "the one you chose")
 		check_equal(loaded.crew.at_home.size(), 2, "the others go home")
-		loaded.caves.leave()
+		loaded.caves.leave(loaded)
 		loaded.skip_rooms(1)
 		loaded.caves.ask_here()
 		check("trapped" not in _empty_cave(loaded), "only once")
@@ -95,6 +95,8 @@ func test_they_leave_your_column_alone() -> void:
 		for step: int in 3000:
 			if mine.ground.room > room + 2:
 				break
+			if mine.caves.holds_floor():
+				mine.caves.skip(mine)
 			if not mine.can_dig(block):
 				block = mine.go_on(block)
 			if mine.can_dig(block):

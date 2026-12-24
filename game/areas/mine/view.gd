@@ -27,6 +27,7 @@ var _loot: MineLoot
 var _buttons: MineButtons
 var _fight: FightButton
 var _waiting: WaitingButton
+var _skip: SkipButton
 var _arm: MineArmShow
 var _effects: MineEffects
 var _hits: MineHitShow
@@ -102,6 +103,8 @@ func set_rules(area_rules: AreaRules) -> void:
 	_waiting = WaitingButton.new(rules)
 	_waiting.pressed.connect(func() -> void: window_wanted.emit(WaitingWindow.new(rules, pixel)))
 	add_child(_waiting)
+	_skip = SkipButton.new(rules)
+	add_child(_skip)
 	rules.fell.connect(_on_fell)
 	rules.floor_cracked.connect(_on_floor_cracked)
 	rules.floor_opened.connect(_on_floor_opened)
@@ -136,7 +139,7 @@ func set_rules(area_rules: AreaRules) -> void:
 
 func _fit_world(world_size: Vector2i) -> void:
 	_wall.fit(world_size)
-	for part: Variant in [_buttons, _fight, _waiting, _boss, top_part]:
+	for part: Variant in [_buttons, _fight, _waiting, _skip, _boss, top_part]:
 		part.fit(pixel)
 	_camera.top = _camera_goal()
 

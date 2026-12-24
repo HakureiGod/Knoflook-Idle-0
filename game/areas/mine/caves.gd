@@ -4,6 +4,9 @@ extends RefCounted
 ## it, and you walk into a small cave. While you are inside, the shaft waits.
 ## Cells go on from the shaft: column 6 and up on the right, -1 and down on the left.
 
+## The room is empty, but its floor waits for this cave. gave: you got a crystal to open it with.
+signal held(gave: bool)
+
 const VEIN := "vein"
 const CHEST := "chest"
 const FIND := "find"
@@ -34,7 +37,9 @@ var _content: Dictionary = AreaList.content("mine").caves
 var _ground: MineGround
 ## 0 is a mine without caves.
 var _seed := 0
+## The room whose crack is gone, because you opened or skipped it.
 var _opened_room := NO_ROOM
+var _is_skipped := false
 ## You can ask for a cave in this room.
 var _asked_room := NO_ROOM
 ## The cave you are in: {side, row, spots}, or {}. Each spot is one thing to do: {kind, at, ...}.
@@ -74,10 +79,30 @@ func _place_in(room: int) -> Dictionary:
 	return {"side": 1 if _number(room, 2) % 2 == 0 else -1, "row": _ground.top() + 1 + _number(room, 3) % (rows - 1)}
 
 
-## If a dash from this cell goes for the crack. A row too high or too low is close enough.
-func is_aimed(way: Vector2i, cell: Vector2i) -> bool:
+## If a flick goes for the crack: every one to its side does, wherever your finger starts.
+func is_aimed(way: Vector2i) -> bool:
 	var there := crack()
-	return not there.is_empty() and way == Vector2i(there.side, 0) and absi(cell.y - there.row) <= 1
+	return not there.is_empty() and way == Vector2i(there.side, 0)
+
+
+## The room is empty, and its floor waits until you opened the cave or skipped it.
+func holds_floor() -> bool:
+	return _ground.blocks_left() == 0 and not crack().is_empty()
+
+
+## The room just got empty. Without a crystal you get one, because there is nothing left to earn it with.
+func hold(charges: MineCharges) -> void:
+	var gives := charges.count() == 0
+	if gives:
+		charges.fill_one()
+	held.emit(gives)
+
+
+## Leaves the cave closed, and goes on down.
+func skip(rules: MineRules) -> void:
+	_opened_room = _ground.room
+	_is_skipped = true
+	rules.check_cleared()
 
 
 ## A cave in this room, for the test menu and MineArm.
@@ -85,6 +110,7 @@ func ask_here() -> void:
 	_ground.is_by_itself = false
 	_asked_room = _ground.room
 	_opened_room = NO_ROOM
+	_is_skipped = false
 
 
 func is_inside() -> bool:
@@ -103,7 +129,7 @@ func row() -> int:
 ## open when you are back in the shaft.
 func cells() -> Array[Vector2i]:
 	var found: Array[Vector2i] = []
-	if not is_inside() and _ground.room == _opened_room:
+	if not is_inside() and _ground.room == _opened_room and not _is_skipped:
 		var there := _place_in(_opened_room)
 		found.append(Vector2i(MineGround.COLUMNS if there.side > 0 else -1, there.row))
 	if is_inside():
@@ -165,6 +191,7 @@ func open(tough: int, find: String, has_handle := false, trapped: Array[Worker] 
 				"count": 1 if is_gem else int(_content.vein_ore), "whole": hits, "left": hits})
 	opened += 1
 	_opened_room = _ground.room
+	_is_skipped = false
 
 
 func _trap(tough: int, trapped: Array[Worker]) -> void:
@@ -175,6 +202,7 @@ func _trap(tough: int, trapped: Array[Worker]) -> void:
 		"who": trapped.map(func(worker: Worker) -> Dictionary: return worker.to_data())})
 	opened += 1
 	_opened_room = _ground.room
+	_is_skipped = false
 
 
 ## The next thing to do in here, or {}.
@@ -221,20 +249,23 @@ func do_next(rules: MineRules, choice := 0) -> Dictionary:
 	return result
 
 
-func leave() -> void:
+## Back to the shaft, where the floor of an empty room can break now.
+func leave(rules: MineRules) -> void:
 	_inside = {}
+	rules.check_cleared()
 
 
 func to_data() -> Dictionary:
 	var saved := _inside.duplicate(true)
 	for spot: Dictionary in saved.get("spots", []):
 		spot.at = [spot.at.x, spot.at.y]
-	return {"opened": opened, "room": _opened_room, "asked": _asked_room, "inside": saved}
+	return {"opened": opened, "room": _opened_room, "skipped": _is_skipped, "asked": _asked_room, "inside": saved}
 
 
 func from_data(data: Dictionary) -> void:
 	opened = int(data.get("opened", 0))
 	_opened_room = int(data.get("room", NO_ROOM))
+	_is_skipped = data.get("skipped", false)
 	_asked_room = int(data.get("asked", NO_ROOM))
 	_inside = data.get("inside", {}).duplicate(true)
 	if not is_inside():

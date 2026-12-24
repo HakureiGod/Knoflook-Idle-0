@@ -93,5 +93,5 @@ func _empty_cave(mine: MineRules) -> Array[String]:
 		if kind not in kinds:
 			kinds.append(kind)
 		mine.caves.do_next(mine)
-	mine.caves.leave()
+	mine.caves.leave(mine)
 	return kinds

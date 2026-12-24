@@ -1,13 +1,15 @@
 class_name MinePower
 extends RefCounted
-## What a power move does. See MineRules.strike.
+## What a power move does: hits every block in its way, and ore gives more. A dash at a crack breaks the whole row, and
+## opens the side cave. Returns {hits, count: how many blocks broke or fell, bonus, stop: where a dash ends}, or {}
+## without a charge or dirt.
 
 
 static func strike(rules: MineRules, way: Vector2i, cell: Vector2i) -> Dictionary:
 	var charges := rules.charges
 	var caves := rules.caves
 	var blocks := charges.blocks(way, cell)
-	var opens: bool = caves.is_aimed(way, cell) and cell.y == caves.crack().row
+	var opens: bool = caves.is_aimed(way) and cell.y == caves.crack().row
 	if (blocks.is_empty() and not opens) or not charges.use():
 		return {}
 	var hits: Array[Dictionary] = []
@@ -28,10 +30,10 @@ static func strike(rules: MineRules, way: Vector2i, cell: Vector2i) -> Dictionar
 	rules.give(bonus)
 	if way == MineCharges.UP:
 		rules.give(rules.events.blow(true))
-	rules.check_cleared()
 	if opens:
 		var trapped: Array[Worker] = []
 		if rules.helper.is_near_trapped():
 			trapped = rules.helper.trapped()
 		caves.open(rules.ground.toughness(cell.y), rules.finds.pick(rules.book), rules.gate.is_near_handle(), trapped)
+	rules.check_cleared()
 	return {"hits": hits, "count": count, "bonus": bonus, "stop": stop}

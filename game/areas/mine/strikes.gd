@@ -59,7 +59,7 @@ func pass_time(delta: float) -> void:
 		if _digger.is_there():
 			_strike()
 		return
-	var is_for_crack: bool = _rules.caves.is_aimed(_way, _cell)
+	var is_for_crack: bool = _rules.caves.is_aimed(_way)
 	_cell = _rules.aim(_way, _cell)
 	if _cell == MineRules.NOWHERE:
 		_way = Vector2i.ZERO
