@@ -122,3 +122,15 @@ func _add_line(from: Vector2, to: Vector2, color: Color) -> void:
 		points.append(from.lerp(to, float(step) / steps) + across * randf_range(-JAGGED, JAGGED))
 	points.append(to)
 	_lines.append({"points": points, "color": color, "age": 0.0})
+
+
+## What shows of the ores in the dirt: lit veins and glints.
+func draw_ores(on: CanvasItem, rules: MineRules, wall: MineWall, corner: Vector2i, is_dark: bool) -> void:
+	var place := func(cell: Vector2i) -> Vector2: return Vector2(cell * PixelSize.BLOCK - corner) + wall.offset_of(cell)
+	var lit := rules.sight.lit()
+	for cell: Vector2i in lit:
+		draw_vein_block(on, place.call(cell), lit[cell])
+	for cell: Vector2i in rules.sight.all() if is_dark else rules.sight.uncovered():
+		draw_glint(on, place.call(cell), cell, is_dark)
+	for cell: Vector2i in rules.sight.finds(rules.book, rules.finds):
+		draw_glint(on, place.call(cell), cell)

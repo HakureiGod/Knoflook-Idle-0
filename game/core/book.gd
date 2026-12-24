@@ -128,3 +128,8 @@ func from_data(data: Dictionary) -> void:
 	_found.assign(data.get("found", []))
 	_seen = int(data.get("seen", 0))
 	_trophies.assign(data.get("trophies", {}))
+
+
+## For the test menu.
+func forget_trophy(boss: String) -> void:
+	_trophies.erase(boss)

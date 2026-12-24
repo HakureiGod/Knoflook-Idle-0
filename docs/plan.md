@@ -60,7 +60,7 @@ Both could return one day as a new area, because the foundation allows it.
 4. **The gate** asks for that gear, a key item and levels. Then its boss wakes up.
 5. Behind it are a deeper layer with better ore, and something new to do.
 
-A line at the top of the screen always shows the next gate and what it still needs. Tap a missing thing and the game takes you to where it comes from.
+A small gate beside your depth always leads to the next gate. Tap it to see what it still needs and where that comes from. A dot tells you that something changed. Chosen by Dennis on 24 December 2026.
 
 ## The mine
 
@@ -113,6 +113,18 @@ Every gate needs all four of its requirements before the boss appears. The depth
 - **Always clear:** a gate lists what it needs from the first time you see it, with progress such as 12/20.
 - **Never stuck:** each requirement can be met with what is open at that point. An automatic test proves it.
 - **Stays open:** once opened, a gate never closes again, even if you lose a Worker.
+
+**The first gate**, built in step 7 of Milestone 1 with Dennis' answers of 24 December 2026:
+
+- **The boss is the gate.** The floor of the room at 96 to 101 m is the Gatekeeper, asleep, with two sockets: one for the
+  handle and one for Mining 10. When you clear that room, what you have goes in. With both, it wakes up.
+- **Not ready:** the sockets you miss blink red, and new dirt falls in, so you can dig on right there.
+- **The old gate handle** lies in the first side cave you open below 60 m. When you passed them all, a crack
+  appears at the gate itself, so nobody gets stuck.
+- **Mining 10** comes at about 60 to 65 m by just digging. The first time it only shows that gates look at your level.
+- **Opening:** after the chest the handle turns, the gate slides open with light from below, and you fall 4 rooms, to
+  120 m, past "The Caverns" in big letters.
+- **Behind it, for now:** your deep blocks, 3 hits tougher dirt, and 2 of every ore. Milestone 2 fills it in.
 
 ### Discoveries
 
@@ -430,7 +442,7 @@ The screen is upright and works with one thumb:
 
 | Part of the screen | What is there |
 | --- | --- |
-| Top | Gold, depth, and the line with the next gate |
+| Top | Gold, depth, and a small icon for the next gate |
 | Middle | The mine or the area you are in, as large as possible |
 | Bottom | Five tabs at most: Mine, Workers, Workshop, Surface, More |
 
@@ -565,7 +577,7 @@ Later milestones get their own step list when they start, from your answers at t
 | 4. Discoveries | Side caves, one mystery door, four events, the first secrets | Something unexpected about every 2 minutes |
 | 5. First boss | Attacks with warnings, block and parry, two phases | You lose once, know why, and win later |
 | 6. First idle digging | The Steady arm, and events that wait for you | You put the phone down for a minute, and are glad when you look again |
-| 7. First gate | The gate line, its requirements and the opening show | You always know what to do next |
+| 7. First gate | The gate icon, its requirements and the opening show | You always know what to do next |
 
 In Milestone 1 the first gate only asks for the handle and Mining 10. The copper pickaxe and the Worker join in Milestone 2, when both exist.
 

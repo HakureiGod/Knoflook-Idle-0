@@ -3,7 +3,7 @@
 An idle mining game for Android phones, upright and played with one thumb. Rebuilt from zero in
 Godot 4.8 with GDScript. The full plan is `docs/plan.md`: read it before starting any work.
 
-**Now:** Milestone 1, step 6: the first idle digging. The Steady arm and events that wait for you are built, waiting for Dennis' verdict. Then step 7, the first gate. Steps 1 (digging), 2 (ores and gold), 3 (tool builds and power moves), 4 (discoveries) and 5 (first boss) are approved. Milestone 0 is done: Dennis called its gate met on 23 December 2026. Update this line whenever a step is finished.
+**Now:** Milestone 1, step 7: the first gate. Its needs, the handle, the gate icon, the opening and a first look at The Caverns are built, waiting for Dennis' verdict. Then the gate of Milestone 1: only Dennis can call it met. Steps 1 (digging), 2 (ores and gold), 3 (tool builds and power moves), 4 (discoveries), 5 (first boss) and 6 (first idle digging) are approved. Milestone 0 is done: Dennis called its gate met on 23 December 2026. Update this line whenever a step is finished.
 
 ## Working with Dennis
 

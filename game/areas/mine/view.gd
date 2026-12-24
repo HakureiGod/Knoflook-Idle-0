@@ -7,6 +7,7 @@ const BLOCK := PixelSize.BLOCK
 const JUMP_EARLY := 0.16
 ## Where you are on the screen, as a share of its height.
 const EYES := 0.42
+const LOOKS_AHEAD := 3.0 * BLOCK
 const SHAKE := 0.12
 const SHAKE_BREAK := 1.5  # art pixels
 const HAMMER_SHAKE := 1.5
@@ -37,6 +38,7 @@ var _cave: MineCaveShow
 var _event: MineEventShow
 var _door: MineDoorShow
 var _boss: MineBossShow
+var _gate: MineGateShow
 var _had := 0  # charges, a moment ago
 var _hand := MineHand.new()
 ## The hand shows this until your first hit.
@@ -54,23 +56,19 @@ func set_rules(area_rules: AreaRules) -> void:
 	_loot.picked.connect(_on_picked)
 	_effects = MineEffects.new(_bits)
 	_strikes = MineStrikes.new(rules, _digger, _bits, _loot, _effects)
-	_strikes.shaken.connect(_shake_by)
 	_strikes.struck.connect(_wall.redraw)
 	_strikes.struck_small.connect(func(block: Vector2i) -> void: _dig_soon(block, rules.tap_seconds()))
 	_strikes.found.connect(_show_find)
 	_cave = MineCaveShow.new(rules, _digger, _wall, _bits, _loot)
-	_cave.shaken.connect(_shake_by)
-	_cave.noted.connect(noted.emit)
 	_event = MineEventShow.new(rules, _bits)
-	_event.shaken.connect(_shake_by)
-	_event.noted.connect(noted.emit)
 	_door = MineDoorShow.new(rules, _digger, _bits)
-	_door.shaken.connect(_shake_by)
-	_door.noted.connect(noted.emit)
 	_door.entered.connect(_open_vault)
-	_boss = MineBossShow.new(rules, _digger, _bits, _loot, _finger)
-	_boss.shaken.connect(_shake_by)
-	_boss.noted.connect(noted.emit)
+	_gate = MineGateShow.new(rules, _digger, _bits)
+	_boss = MineBossShow.new(rules, _digger, _bits, _loot, _finger, _gate)
+	for part: Variant in [_strikes, _cave, _event, _door, _boss, _gate]:
+		part.shaken.connect(_shake_by)
+		if part != _strikes:
+			part.noted.connect(noted.emit)
 	_boss.window_wanted.connect(window_wanted.emit)
 	_boss.moved.connect(func() -> void:
 		_wall.redraw()
@@ -90,6 +88,8 @@ func set_rules(area_rules: AreaRules) -> void:
 	add_child(_buttons)
 	_fight = FightButton.new(rules)
 	add_child(_fight)
+	top_part = GateIcon.new(rules.gate, self)
+	top_part.pressed.connect(func() -> void: window_wanted.emit(GateWindow.new(rules, pixel)))
 	_waiting = WaitingButton.new(rules)
 	_waiting.pressed.connect(func() -> void: window_wanted.emit(WaitingWindow.new(rules, pixel)))
 	add_child(_waiting)
@@ -101,9 +101,10 @@ func set_rules(area_rules: AreaRules) -> void:
 	view.add_world(_front)
 	_front.draw.connect(func() -> void:
 		_event.draw_behind(_front, _corner())
-		_draw_ores()
+		_effects.draw_ores(_front, rules, _wall, _corner(), _event.dark > 0.5)
 		_cave.draw(_front, _corner())
 		_door.draw(_front, _corner())
+		_gate.draw_behind(_front, _corner())
 		_boss.draw_behind(_front, _corner())
 		_bits.draw(_front, _corner())
 		if not _door.hides_worker() and not _boss.hides_worker():
@@ -112,19 +113,20 @@ func set_rules(area_rules: AreaRules) -> void:
 		_effects.draw(_front, _corner())
 		_loot.draw(_front, _corner())
 		_event.draw_over(_front, _corner(), view.world_size().x)
+		_gate.draw_over(_front, _corner(), view.world_size().x)
 		_boss.draw_over(_front, _corner(), view.world_size().x)
 		if _shows_hand:
 			_hand.draw(_front, _hand_place())
 		elif _door.hand_place() != Vector2.INF:
 			_hand.draw(_front, _door.hand_place() - Vector2(_corner()))
-		elif _cave.shows_flick() and not _strikes.is_busy():
+		elif _cave.shows_flick() and not _strikes.is_busy() and not _boss.is_active():
 			var place := _cave.flick_place()
 			_hand.draw_flick(_front, place.at - Vector2(_corner()), place.side))
 
 
 func _fit_world(world_size: Vector2i) -> void:
 	_wall.fit(world_size)
-	for part: Variant in [_buttons, _fight, _waiting, _boss]:
+	for part: Variant in [_buttons, _fight, _waiting, _boss, top_part]:
 		part.fit(pixel)
 	_camera.top = _camera_goal()
 
@@ -177,9 +179,10 @@ func _process(delta: float) -> void:
 	_event.pass_time(delta)
 	_door.pass_time(delta)
 	_boss.pass_time(delta)
+	_gate.pass_time(delta)
 	_buttons.are_off = _boss.is_active()
 	var was_on: bool = rules.arm.is_on
-	_arm.pass_time(delta, _finger.state, _strikes.is_busy() or _cave.is_active() or _door.is_active() or _boss.is_active())
+	_arm.pass_time(delta, _finger.state, _strikes.is_busy() or _cave.is_active() or _door.is_active() or _boss.is_active() or _gate.is_opening())
 	if was_on and not rules.arm.is_on:
 		_rest = minf(_rest, rules.tap_seconds())  # you take over at once
 		_next = {}
@@ -254,7 +257,7 @@ func _dig_when_ready() -> void:
 	if not result.ore.is_empty():
 		_play("hit_" + rules.ore_sound(result.ore))
 		if result.broke:
-			_loot.pop(result.ore, block)
+			_loot.pop(result.ore, block, result.ore_count)
 	_loot.pop_gold(result)
 	_show_find(result)
 	_show_extra(block, result)
@@ -322,24 +325,9 @@ func _show_extra(block: Vector2i, result: Dictionary) -> void:
 			_loot.pop_gold(hit)
 			_show_find(hit)
 			if not hit.ore.is_empty():
-				_loot.pop(hit.ore, hit.cell)
+				_loot.pop(hit.ore, hit.cell, hit.ore_count)
 	if has_lightning:
 		_play("lightning")
-
-
-func _draw_ores() -> void:
-	var lit: Dictionary[Vector2i, String] = rules.sight.lit()
-	for cell: Vector2i in lit:
-		_effects.draw_vein_block(_front, _place_of(cell), lit[cell])
-	var is_dark := _event.dark > 0.5
-	for cell: Vector2i in rules.sight.all() if is_dark else rules.sight.uncovered():
-		_effects.draw_glint(_front, _place_of(cell), cell, is_dark)
-	for cell: Vector2i in rules.sight.finds(rules.book, rules.finds):
-		_effects.draw_glint(_front, _place_of(cell), cell)
-
-
-func _place_of(cell: Vector2i) -> Vector2:
-	return Vector2(cell * BLOCK - _corner()) + _wall.offset_of(cell)
 
 
 ## On the block beside you, a little under its top.
@@ -348,6 +336,10 @@ func _hand_place() -> Vector2:
 
 
 func _on_floor_cracked() -> void:
+	if _gate.is_opening():
+		_go_to(Vector2i(MineRules.START.x, rules.digger.y))
+		_gate.start_opening()
+		return
 	_play("crack")
 	_shake_by(2.0, rules.seconds_to_next())
 
@@ -360,7 +352,10 @@ func _on_floor_opened(row: int) -> void:
 	_play("collapse")
 	_shake_by(5.0, 0.35)
 	_buzz(200)
-	noted.emit("New: Steady arm. See Pickaxe" if rules.arm.is_new() else "Cleared! %d m" % rules.depth())
+	var note := _gate.room_note(rules.ground.room_of(row) == rules.gate.room())
+	if note == "":
+		note = "New: Steady arm. See Pickaxe" if rules.arm.is_new() else "Cleared! %d m" % rules.depth()
+	noted.emit(note)
 
 
 func _on_dropped() -> void:
@@ -385,7 +380,9 @@ func _shake_by(pixels: float, seconds: float) -> void:
 
 
 func _camera_goal() -> float:
-	return _digger.ground_height() - MineDigger.MIDDLE_UP - size.y / pixel * EYES - _boss.looks_up()
+	# In a long fall it stays with you.
+	var ground := minf(_digger.ground_height(), _digger.feet.y + LOOKS_AHEAD)
+	return ground - MineDigger.MIDDLE_UP - size.y / pixel * EYES - _boss.looks_up()
 
 
 ## The art pixel of the mine at the top left of the picture.

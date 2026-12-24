@@ -33,6 +33,7 @@ func _ready() -> void:
 	_top.move_child(_gold, 0)
 	_gold.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mine = _make_view("mine")
+	_top.add_child(_mine.top_part)
 	for part: Control in [_mine, _surface]:
 		_put_in_middle(part)
 	for tab: TabButton in [_mine_tab, _surface_tab]:

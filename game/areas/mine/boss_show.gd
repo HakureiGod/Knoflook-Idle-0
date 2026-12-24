@@ -38,14 +38,14 @@ var _curtain_for := CURTAIN
 var _pixel := 1
 
 
-func _init(rules: MineRules, digger: MineDigger, bits: MineBits, loot: MineLoot, finger: MineFinger) -> void:
+func _init(rules: MineRules, digger: MineDigger, bits: MineBits, loot: MineLoot, finger: MineFinger, gate: MineGateShow) -> void:
 	_rules = rules
 	_boss = rules.boss
 	_digger = digger
 	_bits = bits
 	_loot = loot
 	_finger = finger
-	_picture = MineBossPicture.new(rules)
+	_picture = MineBossPicture.new(rules, gate)
 	_signs = MineBossSigns.new(rules)
 	_boss.woke.connect(_wake)
 	_boss.warned.connect(_on_warned)
@@ -55,7 +55,6 @@ func _init(rules: MineRules, digger: MineDigger, bits: MineBits, loot: MineLoot,
 	_boss.broke_loose.connect(_on_broke_loose)
 	_boss.ended.connect(_on_ended)
 	rules.gate.moved.connect(_on_moved)
-	rules.gate.refilled.connect(_on_refilled)
 	if _boss.state == State.WAKING:
 		_wake.call_deferred()
 
@@ -129,7 +128,7 @@ func draw_behind(on: CanvasItem, corner: Vector2i) -> void:
 
 
 func draw_over(on: CanvasItem, corner: Vector2i, width: int) -> void:
-	if is_active():
+	if is_active() and not _boss.is_asleep:
 		_signs.draw_shield(on, _digger.middle() - Vector2(corner) - Vector2(0, lift()))
 		_signs.draw_numbers(on, width, _picture.is_hurt())
 	_name.draw(on, width)
@@ -161,12 +160,6 @@ func _on_moved(is_down: bool) -> void:
 		_digger.drop_in(DROPS_IN)
 		_curtain_for = 0.0
 	moved.emit()
-
-
-func _on_refilled() -> void:
-	Sounds.play("rumble", MineArmShow.LOUD if _rules.arm.is_on else 1.0)
-	shaken.emit(3.0, 0.6)
-	noted.emit("The boss waits below" if _rules.arm.is_on else "Dig here, or fight again")
 
 
 func _on_warned(kind: String) -> void:

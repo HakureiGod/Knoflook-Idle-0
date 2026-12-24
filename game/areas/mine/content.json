@@ -66,6 +66,17 @@
     "hints": {"rush": "Every block gives gold. Dig!", "gas": "Flick up to blow the gas away", "cave_in": "The rocks hold ore", "dark": "Look for the glints of ore"}
   },
   "door": {"every": 8, "first_room": 5, "gold": 30, "risk_times": 3, "one_in": 2},
+  "gate": {
+    "name": "The Caverns",
+    "handle_from": 60,
+    "level": 10,
+    "fill_seconds": 0.9,
+    "opens_seconds": 3,
+    "rooms_down": 4,
+    "tougher": 3,
+    "ore": 2,
+    "next": {"name": "Crystal Caves", "depth": 250}
+  },
   "boss": {
     "name": "The Gatekeeper",
     "row": 100,

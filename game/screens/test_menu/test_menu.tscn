@@ -77,10 +77,10 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Fight the boss"
 
-[node name="BossAbove" type="Button" parent="Middle/Lines"]
+[node name="Gate" type="Button" parent="Middle/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "The boss, second half"
+text = "The closed gate"
 
 [node name="BossWin" type="Button" parent="Middle/Lines"]
 unique_name_in_owner = true

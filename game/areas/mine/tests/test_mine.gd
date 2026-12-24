@@ -57,14 +57,15 @@ func test_the_floor_opens_when_all_is_cleared() -> void:
 	check(mine.skills.experience("mining") > before, "a bonus")
 	check_equal(mine.digger.y, 5, "you are on the dirt of the next room")
 	check_equal(mine.ground.blocks_left(), 30, "a full room")
+	_get_ready(mine)
 	for room: int in 20:
 		check(_clear_room(mine), "room %d" % room)
 		if mine.boss.is_here():
 			mine.boss.state = MineBoss.State.WON
 			mine.gate.win(60.0)
 			mine.boss.leave()
-		mine.run(1.0)
-	check_equal(mine.ground.room, 21, "and so on")
+		mine.run(3.1)
+	check_equal(mine.ground.room, 24, "and so on, 3 more behind the gate")
 
 
 func test_saves() -> void:

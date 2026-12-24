@@ -74,3 +74,24 @@ func _mine(number := 0) -> MineRules:
 	var mine: MineRules = game.area("mine")
 	mine.set_seed(number)
 	return mine
+
+
+## With everything the gate needs.
+func _get_ready(mine: MineRules) -> void:
+	mine.gate.has_handle = true
+	mine.skills.add(MineRules.SKILL, maxi(0, Skills.total_for(MineGate.needed_level()) - mine.skills.experience(MineRules.SKILL)))
+
+
+## Opens the side cave of this room and takes everything. Returns the kinds of things in it.
+func _empty_cave(mine: MineRules) -> Array[String]:
+	var crack := mine.caves.crack()
+	mine.charges.fill_all()
+	mine.strike(Vector2i(crack.side, 0), Vector2i(2, crack.row))
+	var kinds: Array[String] = []
+	while not mine.caves.next().is_empty():
+		var kind: String = mine.caves.next().kind
+		if kind not in kinds:
+			kinds.append(kind)
+		mine.caves.do_next(mine)
+	mine.caves.leave()
+	return kinds

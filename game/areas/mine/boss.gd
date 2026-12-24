@@ -35,6 +35,8 @@ var attack := ""
 ## What it still has to do, in order: {columns, in: seconds, whole: how long it was announced, ore}.
 var hits: Array[Dictionary] = []
 var is_above := false
+## The gate still takes what you brought.
+var is_asleep := false
 ## How long this fight takes so far.
 var seconds := 0.0
 
@@ -106,7 +108,8 @@ func is_over() -> bool:
 	return state == State.LOST or state == State.WON
 
 
-func start() -> void:
+## unlocks_for: seconds the gate needs first, before it wakes up.
+func start(unlocks_for := 0.0) -> void:
 	if _rules.events.kind != "":
 		_rules.events.stop()
 	_rules.digger.y = _rules.ground.floor_row() - 1
@@ -115,14 +118,16 @@ func start() -> void:
 	hearts = most_hearts()
 	is_above = false
 	_forget_attack()
-	_wait = float(_content.wakes_for)
+	_wait = float(_content.wakes_for) + unlocks_for
+	is_asleep = unlocks_for > 0.0
 	_stunned = 0.0
 	_shield_for = DOWN
 	_hit_in = 0.0
 	_wants_hit = false
 	_taken.clear()
 	seconds = 0.0
-	woke.emit()
+	if not is_asleep:
+		woke.emit()
 
 
 ## For the test menu: with half of its health gone, above you.
@@ -200,6 +205,9 @@ func run(delta: float) -> void:
 		_go_on_with_attack(delta)
 		return
 	_wait -= delta
+	if is_asleep and _wait <= float(_content.wakes_for):
+		is_asleep = false
+		woke.emit()
 	if _wait > Clock.SAME_MOMENT:
 		return
 	if state == State.FIGHTING:

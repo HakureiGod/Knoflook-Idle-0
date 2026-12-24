@@ -55,15 +55,21 @@ func _ready() -> void:
 	%Boss.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")
 		mine.pickaxe.sharpened = maxi(mine.pickaxe.sharpened, 4)  # about what you have at 100 m
+		mine.gate.has_handle = true
+		mine.skills.add(MineRules.SKILL, maxi(0, Skills.total_for(MineGate.needed_level()) - mine.skills.experience(MineRules.SKILL)))
 		mine.gate.fight()
 		_message.text = "The boss wakes up. Go back now")
-	%BossAbove.pressed.connect(func() -> void:
-		%Boss.pressed.emit()
-		Session.game.area("mine").boss.skip_to_second_half()
-		_message.text = "The second half. Go back now")
+	%Gate.pressed.connect(func() -> void:
+		var mine: MineRules = Session.game.area("mine")
+		mine.gate.has_handle = false
+		mine.gate.test_again()
+		_message.text = "2 blocks left. Go back now")
 	%BossWin.pressed.connect(func() -> void:
-		%BossAbove.pressed.emit()
-		Session.game.area("mine").boss.health = 40
+		var mine: MineRules = Session.game.area("mine")
+		mine.gate.test_again()
+		%Boss.pressed.emit()
+		mine.boss.skip_to_second_half()
+		mine.boss.health = 40
 		_message.text = "A few hits left. Go back now")
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed

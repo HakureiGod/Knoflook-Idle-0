@@ -20,10 +20,11 @@ func _init(bits: MineBits) -> void:
 	_bits = bits
 
 
-func pop(ore: String, cell: Vector2i) -> void:
+func pop(ore: String, cell: Vector2i, count := 1) -> void:
 	var middle := (Vector2(cell) + Vector2(0.5, 0.5)) * BLOCK
-	_ores.append({"ore": ore, "at": middle, "from": middle, "age": 0.0, "picture": Art.picture(Content.item(ore).picture),
-		"speed": Vector2(randf_range(-35, 35), randf_range(-170, -130))})
+	for number: int in count:
+		_ores.append({"ore": ore, "at": middle, "from": middle, "age": 0.0, "picture": Art.picture(Content.item(ore).picture),
+			"speed": Vector2(randf_range(-35, 35), randf_range(-170, -130))})
 
 
 ## A coin from every block, while there is a gold rush.

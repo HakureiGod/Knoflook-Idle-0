@@ -9,6 +9,8 @@ signal bag_wanted
 signal window_wanted(window: GameWindow)
 
 var rules: AreaRules
+## Something that belongs beside the numbers at the top, or null.
+var top_part: Control
 
 
 ## Called once, before the view is shown.

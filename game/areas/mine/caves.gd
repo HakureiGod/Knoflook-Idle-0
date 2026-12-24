@@ -8,6 +8,7 @@ const VEIN := "vein"
 const CHEST := "chest"
 const FIND := "find"
 const CAMP := "camp"
+const HANDLE := "handle"
 ## The shape of a cave from its entrance: the steps away from the shaft, and the rows up.
 const SHAPE: Array[Vector2i] = [
 	Vector2i(1, 0),
@@ -46,11 +47,9 @@ func set_seed(number: int) -> void:
 
 ## If this room has a cave: one in every few rooms.
 func is_in_room(room: int) -> bool:
-	if _ground.is_quiet(room):
-		return false
 	if room == _asked_room:
 		return true
-	if _seed == 0:
+	if _seed == 0 or _ground.is_quiet(room):
 		return false
 	var every := int(_content.every)
 	var part := room / every
@@ -128,14 +127,19 @@ func is_open(cell: Vector2i) -> bool:
 
 
 ## Opens the cave behind the crack. find: something for your book that you don't have, or "".
-func open(tough: int, find: String) -> void:
+## has_handle: the handle of the gate lies in front.
+func open(tough: int, find: String, has_handle := false) -> void:
 	var there := crack()
 	var luck := RandomNumberGenerator.new()
 	luck.seed = hash(Vector3i(_seed, _ground.room, 4))
 	var kind := MineTurns.pick(_content.kinds, opened, _seed)
+	if has_handle:
+		find = ""
 	if kind == FIND and find.is_empty():
 		kind = CHEST
 	_inside = {"side": there.side, "row": there.row, "spots": []}
+	if has_handle:
+		_inside.spots.append({"kind": HANDLE, "at": _cell(Vector2i(3, 0))})
 	if not find.is_empty() and (kind == FIND or luck.randf() < float(_content.extra_find)):
 		_inside.spots.append({"kind": FIND, "at": _cell(Vector2i(4 if kind == FIND else 3, 0)), "find": find})
 	if kind == CHEST:
@@ -184,6 +188,8 @@ func do_next(rules: MineRules) -> Dictionary:
 				rules.earn(item, result.gives[item])
 		CAMP:
 			rules.charges.fill_all()
+		HANDLE:
+			rules.gate.has_handle = true
 		FIND:
 			result.full = rules.book.add(spot.find)
 	return result

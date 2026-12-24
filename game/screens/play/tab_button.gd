@@ -36,7 +36,7 @@ func outline_picture() -> void:
 
 func fit(pixel: int) -> void:
 	icon = PixelTheme.enlarged(_art, pixel)
-	_dot.texture = PixelTheme.enlarged(_dot_picture(), pixel)
+	_dot.texture = PixelTheme.enlarged(dot_picture(), pixel)
 	_dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_dot.position += Vector2(-6, 6) * pixel
 
@@ -60,7 +60,7 @@ func show_dot(shown: bool) -> void:
 	_dot.visible = shown
 
 
-static func _dot_picture() -> ImageTexture:
+static func dot_picture() -> ImageTexture:
 	var image := Image.create_empty(DOT, DOT, false, Image.FORMAT_RGBA8)
 	image.fill_rect(Rect2i(1, 0, DOT - 2, DOT), DOT_COLOR)
 	image.fill_rect(Rect2i(0, 1, DOT, DOT - 2), DOT_COLOR)

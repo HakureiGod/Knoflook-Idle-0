@@ -146,6 +146,8 @@ The boss, its faces, its fist and its health bar are yours. Made in code (`game/
 | Heart, full and empty | 13 x 11 |
 | A falling rock, now a piece of the boss with an outline | 20 x 20 |
 | Big chest, closed and open, in the colours of your chest (sheet `finds.png`) | 37 x 28 and 37 x 36 |
+| Old gate handle, 3 pictures of it turning (sheet `finds.png`) | 17 x 17 |
+| Small gate, for the icon beside your depth (sheet `finds.png`) | 13 x 12 |
 | Map, for the button with waiting events (sheet `finds.png`) | 14 x 10 |
 | Trophy of the Gatekeeper (sheet `finds.png`) | 17 x 16 |
 | Heavy handle (`game/areas/mine/pickaxe_picture.gd`) | 7 x 12 |

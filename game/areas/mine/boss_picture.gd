@@ -34,6 +34,7 @@ const EYE_SPEED := 12.0  # higher follows faster
 
 var _rules: MineRules
 var _boss: MineBoss
+var _gate: MineGateShow
 var _time := 0.0
 var _awake_for := 0.0
 var _struck_for := 1.0
@@ -51,8 +52,9 @@ var _look := Vector2.ZERO
 var _is_out := false
 
 
-func _init(rules: MineRules) -> void:
+func _init(rules: MineRules, gate: MineGateShow) -> void:
 	_rules = rules
+	_gate = gate
 	_boss = rules.boss
 
 
@@ -152,6 +154,7 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 	var at := (top + _moved()).round()
 	on.draw_texture(Art.picture("boss_block"), at, STRUCK if _struck_for < 0.05 else SHADE)
 	_draw_cracks(on, at)
+	_gate.draw_sockets(on, at)
 	_draw_face(on, at)
 	if _boss.is_stunned():
 		_draw_stars(on, at)
@@ -168,7 +171,7 @@ func _height() -> float:
 ## How far it is from its place.
 func _moved() -> Vector2:
 	var moved := Vector2.ZERO
-	if _boss.state == State.WAKING:
+	if _boss.state == State.WAKING and not _boss.is_asleep:
 		moved.x = randi_range(-1, 1)
 	if _boss.state == State.WON:
 		moved = Vector2(randi_range(-2, 2), randi_range(0, 3))
@@ -203,7 +206,9 @@ func _draw_cracks(on: CanvasItem, at: Vector2) -> void:
 
 
 func _draw_face(on: CanvasItem, at: Vector2) -> void:
-	var shown := clampf((_awake_for - 0.5) / 0.6, 0.0, 1.0) if _boss.state == State.WAKING else 1.0
+	if _boss.state == State.WAKING and (_boss.is_asleep or _awake_for < 1.1):
+		MineGatePicture.draw_face(on, at, 0.0 if _boss.is_asleep else clampf((_awake_for - 0.5) / 0.6, 0.0, 1.0))
+		return
 	var id := "boss_face"
 	if _boss.is_stunned() or _boss.is_over():
 		id = "boss_face_approach"
@@ -211,14 +216,8 @@ func _draw_face(on: CanvasItem, at: Vector2) -> void:
 		id = "boss_face_attack"
 	var face := Art.picture(id)
 	var place := at + Vector2(roundf((MineRules.COLUMNS * BLOCK - face.get_width()) / 2.0), 6.0)
-	# It opens from its middle, in whole pixels.
-	var height := roundf(face.get_height() * shown)
-	var from := roundf((face.get_height() - height) / 2.0)
-	if height > 0.0:
-		on.draw_texture_rect_region(face, Rect2(place + Vector2(0.0, from), Vector2(face.get_width(), height)),
-			Rect2(0.0, from, face.get_width(), height))
-	if shown == 1.0:
-		_draw_pupils(on, id, place)
+	on.draw_texture(face, place)
+	_draw_pupils(on, id, place)
 
 
 ## Both look the same way. They light up in an attack, and are white in the moment to parry.

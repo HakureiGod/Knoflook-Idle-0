@@ -9,6 +9,8 @@ signal noted(text: String)
 enum State { OUT, ARRIVING, INSIDE, LEAVING }
 
 const BLOCK := PixelSize.BLOCK
+## What your Worker holds up.
+const LIFTED: Array[String] = [MineCaves.FIND, MineCaves.HANDLE]
 const SLIDES := 6.0  # higher slides faster
 const REST := 0.75  # seconds after you took something
 const LOOKS_FOR := 0.5  # seconds before you start on the first thing
@@ -100,14 +102,18 @@ func pass_time(delta: float) -> void:
 
 ## Holds something for your book over your head, and says what it is. full: the set it finished, or "".
 func lift(find: String, full: String) -> void:
-	_lifted = Art.picture(find)
-	_lifted_for = 0.0
-	Sounds.play("find")
-	_bits.shout(_digger.middle() + Vector2(0.0, 42.0), Book.find_name(find), NAME_COLOR)
-	noted.emit("Found: %s" % Book.find_name(find))
+	_hold_up(Art.picture(find), Book.find_name(find))
 	if full != "":
 		Sounds.play("bonus")
 		noted.emit("%s complete! %s" % [Book.sets()[full].name, Book.sets()[full].text])
+
+
+func _hold_up(picture: Texture2D, name: String) -> void:
+	_lifted = picture
+	_lifted_for = 0.0
+	Sounds.play("find")
+	_bits.shout(_digger.middle() + Vector2(0.0, 42.0), name, NAME_COLOR)
+	noted.emit("Found: %s" % name)
 
 
 ## Lanterns that burn in the cave.
@@ -133,8 +139,8 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 	if is_active():
 		_draw_stands(on, corner)
 		for spot: Dictionary in _rules.caves.spots():
-			if spot.kind == MineCaves.FIND:
-				_draw_standing(on, Art.picture(spot.find), _middle(spot.at) - corner.x, corner.y, roundf(sin(_time * 4.0) * 1.5) - 3.0)
+			if spot.kind in LIFTED:
+				_draw_standing(on, Art.picture(spot.find) if spot.kind == MineCaves.FIND else MineGatePicture.handle(), _middle(spot.at) - corner.x, corner.y, roundf(sin(_time * 4.0) * 1.5) - 3.0)
 				_sparkle(on, Vector2(_middle(spot.at), _floor() - 10.0) - Vector2(corner), 9.0)
 
 
@@ -186,7 +192,7 @@ func _go_on() -> void:
 	if spot.is_empty():
 		_leave()
 		return
-	var before := 0 if spot.kind == MineCaves.FIND else _rules.caves.side()
+	var before := 0 if spot.kind in LIFTED else _rules.caves.side()
 	var stand := Vector2i(spot.at.x - before, _rules.caves.row())
 	if absf(_digger.feet.x - _middle(stand)) > 1.0:
 		_digger.walk(_middle(stand), _floor())
@@ -204,6 +210,11 @@ func _go_on() -> void:
 			_bits.shout(_digger.middle() + Vector2(0.0, -20.0), "Crystals full!", MineStrikes.COLOR)
 		MineCaves.FIND:
 			lift(result.find, result.full)
+		MineCaves.HANDLE:
+			_hold_up(MineGatePicture.handle(), "Old gate handle")
+			Sounds.play("bonus")
+			Input.vibrate_handheld(150)
+			_bits.ring(_rules.caves.cells()[2])
 
 
 func _show_hit(result: Dictionary, stand: Vector2i) -> void:

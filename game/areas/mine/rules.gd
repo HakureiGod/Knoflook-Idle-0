@@ -185,7 +185,7 @@ func strike(way: Vector2i, cell: Vector2i) -> Dictionary:
 		_give(events.blow(true))
 	check_cleared()
 	if opens:
-		caves.open(ground.toughness(cell.y), finds.pick(book))
+		caves.open(ground.toughness(cell.y), finds.pick(book), gate.is_near_handle())
 	return {"hits": hits, "count": count, "bonus": bonus, "stop": stop}
 
 
@@ -207,6 +207,7 @@ func _hit(cell: Vector2i, damage: int, ore_count := 1) -> Dictionary:
 	var find := find_at(cell)
 	ground.take_hits(cell, damage)
 	var broke := is_open_cell(cell)
+	ore_count *= ground.ore_times(origin.y)
 	if broke:
 		break_open(ground.whole_hits(origin), ore, ore_count)
 	var full := book.add(find) if broke and find != "" else ""
@@ -284,7 +285,7 @@ func _is_waiting() -> bool:
 
 ## How far the floor has cracked: 0 for not, up to 1 when it breaks.
 func floor_cracks() -> float:
-	return 0.0 if _opens_in == INF or gate.fills_up() else clampf(1.0 - _opens_in / float(_content.collapse_seconds), 0.0, 1.0)
+	return 0.0 if _opens_in == INF or gate.fills_up() else clampf(1.0 - _opens_in / gate.opens_after(), 0.0, 1.0)
 
 
 ## The lowest block of this column with nothing under it, or MineGround.NONE.
@@ -329,10 +330,9 @@ func skip_rooms(count: int) -> void:
 func check_cleared() -> void:
 	events.check(arm.is_on)
 	if _opens_in == INF and ground.blocks_left() == 0 and not _is_waiting():
-		if gate.is_boss_next():
-			boss.start()
+		if gate.knock():
 			return
-		_opens_in = float(_content.collapse_seconds)
+		_opens_in = gate.opens_after()
 		if not gate.fills_up():
 			floor_cracked.emit()
 
@@ -345,7 +345,7 @@ func _open_floor() -> void:
 	if gate.fills_up():
 		gate.refill()
 		return
-	ground.go_to_room(ground.room + 1)
+	gate.go_down()
 	arm.enter_room()
 	if events.is_on(MineEvents.DARK):
 		events.add_dark_ores()

@@ -520,7 +520,11 @@
         "big_chest_closed": {"at": [0, 47, 37, 28], "from": "placeholder"},
         "big_chest_open": {"at": [38, 47, 37, 36], "from": "placeholder"},
         "trophy_gatekeeper": {"at": [76, 47, 19, 16], "from": "placeholder"},
-        "map": {"at": [96, 47, 14, 10], "from": "placeholder"}
+        "map": {"at": [96, 47, 14, 10], "from": "placeholder"},
+        "gate_handle_1": {"at": [0, 85, 17, 17], "from": "placeholder"},
+        "gate_handle_2": {"at": [18, 85, 17, 17], "from": "placeholder"},
+        "gate_handle_3": {"at": [36, 85, 17, 17], "from": "placeholder"},
+        "gate": {"at": [56, 85, 13, 12], "from": "placeholder"}
       }
     }
   ]

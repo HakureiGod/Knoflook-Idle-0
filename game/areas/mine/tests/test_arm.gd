@@ -39,7 +39,9 @@ func test_the_last_block_is_for_you() -> void:
 			match kind:
 				"crack": mine.caves.ask_here()
 				"door": mine.door.ask_here()
-				"boss": mine.skip_rooms(mine.gate.room())
+				"boss":
+					_get_ready(mine)
+					mine.skip_rooms(mine.gate.room())
 			mine.arm.is_on = true
 			_dig_for(mine, 60.0)
 			check_equal(mine.ground.blocks_left(), 1, "%s with %s" % [kind, parts])
@@ -114,6 +116,8 @@ func test_it_never_wakes_the_boss() -> void:
 	check_equal(mine.ground.room, mine.gate.room() - 1, "it stays above the boss")
 	check(mine.gate.is_waiting_above() and mine.ground.blocks_left() > 0, "with new dirt")
 	mine.arm.is_on = false
+	check(not mine.gate.offers_fight() and not mine.gate.fills_up(), "without the handle you dig on to the gate")
+	_get_ready(mine)
 	check(mine.gate.offers_fight(), "until you go down")
 
 

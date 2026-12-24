@@ -6,6 +6,7 @@ const STEP := 0.02
 
 func test_it_wakes_when_its_room_is_empty() -> void:
 	var mine := _mine()
+	_get_ready(mine)
 	mine.skip_rooms(mine.gate.room())
 	check(not mine.boss.is_here(), "not before that")
 	mine.pickaxe.sharpened = 20
@@ -21,17 +22,21 @@ func test_the_first_win() -> void:
 	_win(mine)
 	check(mine.gate.is_beaten(), "a trophy at once")
 	check_equal(mine.bag.amount(Bag.GOLD), 0, "the chest is still closed")
+	var coal := mine.bag.amount("coal")  # rocks can have some
+	var gems := mine.bag.amount("topaz") + mine.bag.amount("amethyst")
 	var found := mine.gate.open_chest()
 	check(found.is_first and found.is_best and found.part == "heavy", "everything of the first time")
 	check_equal(mine.bag.amount(Bag.GOLD), 500, "gold")
-	check_equal(mine.bag.amount("coal"), 8, "ore")
-	check_equal(mine.bag.amount("topaz") + mine.bag.amount("amethyst"), 1, "a gem")
+	check_equal(mine.bag.amount("coal"), coal + 8, "ore")
+	check_equal(mine.bag.amount("topaz") + mine.bag.amount("amethyst"), gems + 1, "a gem")
 	check(mine.pickaxe.is_made("heavy") and mine.pickaxe.worn("handle") == "", "the handle, not put on yet")
 	check_equal(mine.charges.most(), 4, "a fourth crystal")
 	check(mine.gate.open_chest().is_empty(), "only once")
 	mine.boss.leave()
 	mine.run(1.0)
-	check_equal(mine.ground.room, mine.gate.room() + 1, "and down you go")
+	check(mine.gate.is_opening(), "the gate takes its time")
+	mine.run(2.1)
+	check_equal(mine.ground.room, mine.gate.room() + 4, "and down you go, a long way")
 	check(not mine.boss.is_here() and mine.ground.blocks_left() == 30, "a normal room")
 
 
@@ -88,7 +93,7 @@ func test_fighting_again() -> void:
 	_win(mine)
 	mine.gate.open_chest()
 	mine.boss.leave()
-	mine.run(1.0)
+	mine.run(3.1)
 	mine.skip_rooms(3)
 	_break(mine, Vector2i(2, mine.ground.top()))
 	_break(mine, Vector2i(3, mine.ground.top()))
@@ -125,6 +130,7 @@ func test_the_best_time() -> void:
 
 func test_saving_around_the_boss() -> void:
 	var mine := _mine(5)
+	_get_ready(mine)
 	mine.gate.fight()
 	var loaded := _load(mine)
 	check(loaded.boss.is_here() and loaded.boss.hearts == 5, "it waits for you")
@@ -145,6 +151,8 @@ func test_saving_around_the_boss() -> void:
 func test_too_deep_already() -> void:
 	var mine := _mine(5)
 	mine.skip_rooms(mine.gate.room() + 4)
+	check(not mine.gate.offers_fight(), "not without the handle")
+	_get_ready(mine)
 	check(mine.gate.offers_fight(), "you can still fight it")
 	_win(mine)
 	check(mine.gate.open_chest().is_first, "for the real chest")
@@ -160,6 +168,7 @@ func _run(mine: MineRules, seconds: float) -> void:
 
 func _win(mine: MineRules) -> void:
 	if not mine.boss.is_here():
+		_get_ready(mine)
 		mine.gate.fight()
 	while not mine.boss.is_over():
 		mine.boss.hearts = 5
@@ -171,6 +180,7 @@ func _win(mine: MineRules) -> void:
 
 func _lose(mine: MineRules) -> void:
 	if not mine.boss.is_here():
+		_get_ready(mine)
 		mine.gate.fight()
 	while not mine.boss.is_over():
 		mine.boss.run(STEP)
@@ -181,6 +191,7 @@ func _load(mine: MineRules) -> MineRules:
 	var game := Game.new()
 	game.add_area(AreaList.make_rules("mine"))
 	var loaded: MineRules = game.area("mine")
+	loaded.skills.from_data(JSON.parse_string(JSON.stringify(mine.skills.to_data())))
 	loaded.book.from_data(JSON.parse_string(JSON.stringify(mine.book.to_data())))
 	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
 	return loaded

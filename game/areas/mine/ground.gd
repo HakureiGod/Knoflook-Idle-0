@@ -22,6 +22,7 @@ var is_by_itself := false
 var _added: Dictionary[Vector2i, String] = {}
 var _hits: int
 var _room_rows: int
+var _gate_room: int
 var _tougher_every: int
 ## For each row that changed: first the hits left of each block (0 is open), then how far each fell.
 var _rows: Dictionary[int, PackedInt32Array] = {}
@@ -30,6 +31,7 @@ var _rows: Dictionary[int, PackedInt32Array] = {}
 func _init(hits: int, tougher_every: int, room_rows: int) -> void:
 	_hits = hits
 	_room_rows = room_rows
+	_gate_room = room_of(int(AreaList.content("mine").boss.row))
 	_tougher_every = tougher_every
 	ores = MineOres.new(0, room_rows)
 
@@ -49,7 +51,7 @@ func is_floor(row: int) -> bool:
 
 ## Nothing special happens in the room of the first boss, or while the room above it fills up again.
 func is_quiet(number: int) -> bool:
-	return number == room_of(int(AreaList.content("mine").boss.row)) or (is_refilled and number == room)
+	return number == _gate_room or (is_refilled and number == room)
 
 
 func room_of(row: int) -> int:
@@ -144,7 +146,17 @@ func whole_hits(from: Vector2i) -> int:
 
 ## Hits plain dirt of this row takes. Deeper is tougher.
 func toughness(row: int) -> int:
-	return _hits + maxi(0, row) / _tougher_every
+	return _hits + maxi(0, row) / _tougher_every + (int(AreaList.content("mine").gate.tougher) if is_behind_gate(row) else 0)
+
+
+## In the Caverns.
+func is_behind_gate(row: int) -> bool:
+	return room_of(row) > _gate_room
+
+
+## How many pieces of ore a block of this row gives.
+func ore_times(row: int) -> int:
+	return int(AreaList.content("mine").gate.ore) if is_behind_gate(row) else 1
 
 
 func hits_left(cell: Vector2i) -> int:
