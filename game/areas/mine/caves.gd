@@ -30,7 +30,7 @@ var _ground: MineGround
 ## 0 is a mine without caves.
 var _seed := 0
 var _opened_room := NO_ROOM
-## The test menu can ask for a cave in this room.
+## You can ask for a cave in this room.
 var _asked_room := NO_ROOM
 ## The cave you are in: {side, row, spots}, or {}. Each spot is one thing to do: {kind, at, ...}.
 var _inside: Dictionary = {}
@@ -60,7 +60,7 @@ func is_in_room(room: int) -> bool:
 ## The crack in the wall of your room: {side: -1 or 1, row}. {} when there is none.
 func crack() -> Dictionary:
 	var room := _ground.room
-	if room == _opened_room or not is_in_room(room):
+	if room == _opened_room or _ground.is_by_itself or not is_in_room(room):
 		return {}
 	return _place_in(room)
 
@@ -77,8 +77,9 @@ func is_aimed(way: Vector2i, cell: Vector2i) -> bool:
 	return not there.is_empty() and way == Vector2i(there.side, 0) and absi(cell.y - there.row) <= 1
 
 
-## For the test menu.
+## A cave in this room, for the test menu and MineArm.
 func ask_here() -> void:
+	_ground.is_by_itself = false
 	_asked_room = _ground.room
 	_opened_room = NO_ROOM
 
@@ -196,13 +197,13 @@ func to_data() -> Dictionary:
 	var saved := _inside.duplicate(true)
 	for spot: Dictionary in saved.get("spots", []):
 		spot.at = [spot.at.x, spot.at.y]
-	return {"opened": opened, "room": _opened_room, "inside": saved}
+	return {"opened": opened, "room": _opened_room, "asked": _asked_room, "inside": saved}
 
 
 func from_data(data: Dictionary) -> void:
 	opened = int(data.get("opened", 0))
 	_opened_room = int(data.get("room", NO_ROOM))
-	_asked_room = NO_ROOM
+	_asked_room = int(data.get("asked", NO_ROOM))
 	_inside = data.get("inside", {}).duplicate(true)
 	if not is_inside():
 		return

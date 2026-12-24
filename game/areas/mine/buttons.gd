@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 ## If you can pay for something better.
 func _can_improve() -> bool:
 	var pickaxe := _rules.pickaxe
-	return (_rules.bag.amount(Bag.GOLD) >= pickaxe.sharpen_cost()
+	return (_rules.arm.can_improve() or _rules.bag.amount(Bag.GOLD) >= pickaxe.sharpen_cost()
 		or pickaxe.all_parts().any(func(part: String) -> bool: return MineBench.can_make(_rules, part)))
 
 

@@ -24,7 +24,7 @@ func set_seed(number: int) -> void:
 
 ## Where in this room something lies, counted before anything fell, or NO_CELL.
 func cell_in(room: int) -> Vector2i:
-	if _seed == 0 or _ground.is_refilled or _caves.is_in_room(room):
+	if _seed == 0 or _ground.is_refilled or _ground.is_by_itself or _caves.is_in_room(room):
 		return NO_CELL
 	if not _cells.has(room):
 		_cells[room] = _choose_cell(room)

@@ -5,6 +5,8 @@ extends RefCounted
 
 ## The ground rumbles: this event is about to start.
 signal warned(kind: String)
+## It waits for you to start it, or kind is "" when no more can wait.
+signal saved(kind: String)
 signal started(kind: String)
 signal ended(kind: String)
 ## You blew at the gas. is_gone: all of it.
@@ -22,6 +24,8 @@ var kind := ""
 var gas := 0.0
 ## How many there have been.
 var count := 0
+## The ones that wait for you to start them.
+var waiting: Array[String] = []
 
 var _content: Dictionary = AreaList.content("mine").events
 var _ground: MineGround
@@ -72,21 +76,44 @@ func share_left() -> float:
 	return 0.0 if kind == "" else _left / float(_content.seconds)
 
 
-## Starts the event of your room, once you have dug a little.
-func check() -> void:
+## Starts the event of your room, once you have dug a little. waits: it is kept for later.
+func check(waits := false) -> void:
 	var room := _ground.room
 	if kind != "" or room == _done_room or not is_in_room(room):
 		return
 	var left := _ground.blocks_left()
 	var next := MineTurns.pick(_content.kinds, count, _seed)
 	if left > 0 and left <= int(_content.from_blocks_left[next]):
-		warn(next)
+		if waits:
+			_keep(next)
+		else:
+			warn(next)
+
+
+func _keep(which: String) -> void:
+	_done_room = _ground.room
+	if waiting.size() >= int(_content.most_waiting):
+		saved.emit("")
+		return
+	count += 1
+	waiting.append(which)
+	saved.emit(which)
+
+
+## Starts one that waited, in the room you are in.
+func start_waiting(number: int) -> void:
+	if kind == "" and number < waiting.size():
+		_begin(waiting.pop_at(number))
 
 
 func warn(which: String) -> void:
-	kind = which
 	count += 1
 	_done_room = _ground.room
+	_begin(which)
+
+
+func _begin(which: String) -> void:
+	kind = which
 	_warns = float(_content.warning)
 	_left = float(_content.seconds)
 	_next_rock = 0.0
@@ -183,12 +210,13 @@ func _drop_rock(rules: MineRules) -> bool:
 
 
 func to_data() -> Dictionary:
-	return {"count": count, "room": _done_room}
+	return {"count": count, "room": _done_room, "waiting": waiting.duplicate()}
 
 
 ## An event that was going on is over when you come back.
 func from_data(data: Dictionary) -> void:
 	count = int(data.get("count", 0))
+	waiting.assign(data.get("waiting", []))
 	_done_room = int(data.get("room", NO_ROOM))
 	kind = ""
 	gas = 0.0

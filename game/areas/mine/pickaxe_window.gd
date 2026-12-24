@@ -14,6 +14,8 @@ var _slot := MinePickaxe.HEAD
 var _chosen := ""
 var _picture := TextureRect.new()
 var _sharpen := Button.new()
+var _arm := Button.new()
+var _arm_line: Label
 var _slots := HBoxContainer.new()
 var _parts := HBoxContainer.new()
 var _name: Label
@@ -28,9 +30,20 @@ func _init(rules: MineRules, pixel_size: int) -> void:
 	_chosen = _rules.pickaxe.worn(_slot)
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_picture.custom_minimum_size.y = 23 * LARGE * pixel
-	lines.add_child(_picture)
-	lines.add_child(_sharpen)
+	_picture.custom_minimum_size = Vector2(17, 23) * LARGE * pixel
+	var top := HBoxContainer.new()
+	var buttons := VBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.add_child(top)
+	for part: Control in [_picture, buttons]:
+		top.add_child(part)
+	for button: Button in [_sharpen, _arm]:
+		button.custom_minimum_size.x = 100 * pixel
+		buttons.add_child(button)
+	_arm_line = add_text("")
+	_arm.visible = _rules.arm.is_known()
+	_arm_line.visible = _arm.visible
 	for row: HBoxContainer in [_slots, _parts]:
 		lines.add_child(row)
 	_name = add_text("")
@@ -43,9 +56,9 @@ func _init(rules: MineRules, pixel_size: int) -> void:
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_parts.add_theme_constant_override("separation", 2 * pixel)
 	_cost.custom_minimum_size.y = 13 * pixel
-	for button: Button in [_sharpen, _use]:
-		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_use.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_sharpen.pressed.connect(_on_sharpen)
+	_arm.pressed.connect(_on_arm)
 	_use.pressed.connect(_on_use)
 	_refresh()
 	_rules.bag.changed.connect(_on_changed)
@@ -65,6 +78,12 @@ func _on_sharpen() -> void:
 	_refresh()
 
 
+func _on_arm() -> void:
+	if _rules.arm.improve():
+		Sounds.play("make")
+	_refresh()
+
+
 func _on_use() -> void:
 	if not _rules.pickaxe.is_made(_chosen):
 		if MineBench.make_part(_rules, _chosen):
@@ -79,9 +98,10 @@ func _refresh() -> void:
 	var pickaxe := _rules.pickaxe
 	_picture.texture = PixelTheme.enlarged(MinePickaxePicture.make(pickaxe.worn(MinePickaxe.HEAD),
 		pickaxe.worn(MinePickaxe.HANDLE), pickaxe.worn(MinePickaxe.GEM)), LARGE * pixel)
-	_sharpen.text = "%s damage. +1 for %s gold" % [
+	_sharpen.text = "%s damage\n+1 for %s gold" % [
 		NumberText.short(pickaxe.power()), NumberText.short(pickaxe.sharpen_cost())]
 	_switch(_sharpen, _rules.bag.amount(Bag.GOLD) >= pickaxe.sharpen_cost())
+	_show_arm()
 	_empty(_slots)
 	for slot: String in MinePickaxe.SLOTS:
 		var cell := _make_cell(slot, pickaxe.worn(slot), SLOT_NAMES[slot], slot == _slot)
@@ -97,6 +117,18 @@ func _refresh() -> void:
 		cell.make_narrow(pixel)
 		_parts.add_child(cell)
 	_show_chosen()
+
+
+func _show_arm() -> void:
+	var arm := _rules.arm
+	_arm.text = "Steady arm\n%s" % ("Highest level" if arm.is_highest() else "%s gold" % NumberText.short(arm.cost()))
+	_switch(_arm, arm.can_improve())
+	if arm.level == 0:
+		_arm_line.text = "Digs when you let go, %d%% speed" % arm.percent()
+	elif arm.is_highest():
+		_arm_line.text = "Let go: you dig at %d%%" % arm.percent()
+	else:
+		_arm_line.text = "Let go: you dig at %d%%, then %d%%" % [arm.percent(), arm.percent(arm.level + 1)]
 
 
 func _show_chosen() -> void:

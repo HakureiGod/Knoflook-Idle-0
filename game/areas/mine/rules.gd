@@ -29,6 +29,7 @@ var events: MineEvents
 var door: MineDoor
 var boss: MineBoss
 var gate: MineGate
+var arm: MineArm
 
 var _content: Dictionary = AreaList.content("mine")
 ## Decides what lies where. 0 is a mine without ores.
@@ -52,6 +53,7 @@ func _init() -> void:
 	door = MineDoor.new(ground, caves)
 	boss = MineBoss.new(self)
 	gate = MineGate.new(self)
+	arm = MineArm.new(self)
 	_loose = MineLoose.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
 
@@ -116,16 +118,19 @@ func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 ## Goes to the block and hits it once. Returns {cell, damage, broke, ore, extra}, or {} if it
 ## can't be dug. extra: the hits your pickaxe's parts added, each with from: where it came from.
 func dig(block: Vector2i) -> Dictionary:
-	if not can_dig(block):
+	if not can_dig(block) or arm.rests():
 		return {}
 	move_to(stand_for(block))
-	charges.fill(book.more(Book.POWER, 1))
+	if not arm.is_on:
+		charges.fill(book.more(Book.POWER, 1))
 	var extra := pickaxe.extra_hits(ground, block, _luck)
 	var result := _hit(block, power())
 	result.extra = [] as Array[Dictionary]
 	var dug: Array[int] = [block.x]  # the columns you broke something in
 	var any_broke: bool = result.broke
 	for hit: Dictionary in extra:
+		if arm.rests():
+			break
 		var done := _hit(hit.cell, hit.damage)
 		done.from = hit.from
 		result.extra.append(done)
@@ -279,7 +284,7 @@ func _is_waiting() -> bool:
 
 ## How far the floor has cracked: 0 for not, up to 1 when it breaks.
 func floor_cracks() -> float:
-	return 0.0 if _opens_in == INF or gate.is_waiting_above() else clampf(1.0 - _opens_in / float(_content.collapse_seconds), 0.0, 1.0)
+	return 0.0 if _opens_in == INF or gate.fills_up() else clampf(1.0 - _opens_in / float(_content.collapse_seconds), 0.0, 1.0)
 
 
 ## The lowest block of this column with nothing under it, or MineGround.NONE.
@@ -322,13 +327,13 @@ func skip_rooms(count: int) -> void:
 
 ## Starts what comes after the last block. Also call this when a door or the boss is gone.
 func check_cleared() -> void:
-	events.check()
+	events.check(arm.is_on)
 	if _opens_in == INF and ground.blocks_left() == 0 and not _is_waiting():
 		if gate.is_boss_next():
 			boss.start()
 			return
 		_opens_in = float(_content.collapse_seconds)
-		if not gate.is_waiting_above():
+		if not gate.fills_up():
 			floor_cracked.emit()
 
 
@@ -337,10 +342,11 @@ func _open_floor() -> void:
 	sight.forget()
 	var block_experience := _experience_for(ground.toughness(row))
 	_opens_in = INF
-	if gate.is_waiting_above():
+	if gate.fills_up():
 		gate.refill()
 		return
 	ground.go_to_room(ground.room + 1)
+	arm.enter_room()
 	if events.is_on(MineEvents.DARK):
 		events.add_dark_ores()
 	_fall()

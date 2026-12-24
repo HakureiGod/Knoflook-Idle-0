@@ -239,7 +239,7 @@ third time.
 
 The mine starts as work for your own finger and slowly becomes a place that runs by itself, with you in charge. Chosen
 by Dennis on 24 December 2026: the first digging by itself comes within 15 minutes, the crew digs in your own shaft,
-discoveries are saved for you, and late in the game the crew digs and you lead. The amounts are proposals, to be tuned
+events wait for you, and late in the game the crew digs and you lead. The amounts are proposals, to be tuned
 by playing.
 
 ### The six stages
@@ -269,7 +269,13 @@ The first upgrade for yourself. It shows up at 25 m, and you can pay for it at a
 | 4 | 60% | 1,000 gold |
 | 5 | 75% | 2,500 gold |
 
-- It starts 2 seconds after you let go. Touching the screen always takes over at once.
+- It starts 2 seconds after you let go. Touching the screen always takes over at once. It goes on behind an open window.
+- You buy it in the pickaxe window. It digs calmly: slow swings, soft sounds, no shaking.
+- It brings full ore and experience, but its hits don't fill crystals.
+- **Caves, doors and finds are only there when you play** (Dennis, 24 December 2026). In a room it enters there are none.
+  Caves and doors you miss that way come later, in one of the next rooms you enter yourself.
+- When you let go in a room with a crack or a door, it leaves the last block for you. What you dig past yourself is gone.
+- It never wakes the boss: the room above the boss fills up with new dirt until you go down.
 - In Milestone 1 it works while the game is open. Digging while the game is closed comes in Milestone 2, together with
   the screen that tells you what happened.
 - Holding stays faster than the highest level, and tapping stays about twice as fast as holding.
@@ -300,28 +306,22 @@ The first upgrade for yourself. It shows up at 25 m, and you can pay for it at a
 - **The day changes:** you open the game, open what was found, spend what was earned, lead for a few minutes and fight
   when you are ready. Five minutes is a good visit, and an hour still pays.
 
-### What they find is saved for you
+### Events wait for you
 
-The crew never opens anything special. It goes on a list, with a small button in the mine that shows how many wait.
+Changed by Dennis in step 6: caves and doors don't go on a list, they only come when you play.
 
-| Found | What happens |
-| --- | --- |
-| Side cave | You walk in from the list, and it is the same cave you would have found |
-| Mystery door | You choose at the vault, with the gold of the depth where it stood |
-| Event | A gold rush, gas leak, cave-in or lights out waits, and you start it when you want |
-| Find for the book | Lies in the dirt of a saved cave. Only you can pick it up |
-
-- The list holds 5, and up to 12 with a bigger Storehouse. When it is full, nothing new is added and it says so.
-- Something you walk past yourself also goes on the list, so you no longer lose a cave because its room broke.
-- When you haven't touched the screen for 10 seconds, a door or an event doesn't wait for you or start: it goes on the
-  list and digging goes on.
+- An event that comes up while nobody touches the screen doesn't start. You get a note, and it waits.
+- A button at the side of the mine shows how many wait. Tap it and choose one: it starts in the room you are in.
+- 5 can wait. When it is full, nothing new is added and it says so. More room with a bigger Storehouse is an idea for
+  later.
+- The crew of Milestone 2 follows the same rules, unless Dennis chooses something else then.
 
 ### While you are away
 
 - Workers and Drills go on at half pace, up to 8 hours, as in "Workers and time away".
 - One night in a new layer brings you about a third of the way through it. Never through a gate, and never past a boss.
 - Drills stop when their coal is gone, and Workers slow down when the pantry is empty. The return screen says so.
-- The return screen shows metres, ores, levels, and the list with what is waiting.
+- The return screen shows metres, ores, levels, and the events that are waiting.
 
 ### What always stays yours
 
@@ -332,7 +332,7 @@ the crew don't fill crystals. Blocks they break give you half of the Mining expe
 
 | Milestone | Added to the mine |
 | --- | --- |
-| 1. The mine | Step 6: the Steady arm, and the list for discoveries |
+| 1. The mine | Step 6: the Steady arm, and events that wait for you |
 | 2. Workers and Workshop | The first two Workers in your shaft, time away, the return screen, the first Drill, Go deep and Get ore |
 | 3. Forest | The third Worker, a second Drill and the rail line, Follow me, a longer list with the Storehouse |
 | 4. Fishing | The fourth Worker, a third Drill, and Drills that open the way to side caves for you |
@@ -564,7 +564,7 @@ Later milestones get their own step list when they start, from your answers at t
 | 3. Tool builds | The pickaxe with three parts, 2 heads, 2 handles and 2 gems | Two builds make you dig differently |
 | 4. Discoveries | Side caves, one mystery door, four events, the first secrets | Something unexpected about every 2 minutes |
 | 5. First boss | Attacks with warnings, block and parry, two phases | You lose once, know why, and win later |
-| 6. First idle digging | The Steady arm, and the list that saves discoveries for you | You put the phone down for a minute, and are glad when you look again |
+| 6. First idle digging | The Steady arm, and events that wait for you | You put the phone down for a minute, and are glad when you look again |
 | 7. First gate | The gate line, its requirements and the opening show | You always know what to do next |
 
 In Milestone 1 the first gate only asks for the handle and Mining 10. The copper pickaxe and the Worker join in Milestone 2, when both exist.

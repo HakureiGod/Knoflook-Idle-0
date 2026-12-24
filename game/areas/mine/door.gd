@@ -11,7 +11,7 @@ var _caves: MineCaves
 ## 0 is a mine without doors.
 var _seed := 0
 var _done_room := NO_ROOM
-## The test menu can ask for a door in this room.
+## You can ask for a door in this room.
 var _asked_room := NO_ROOM
 
 
@@ -39,10 +39,17 @@ func is_in_room(room: int) -> bool:
 
 ## If the door stands there now. The floor doesn't break until you chose.
 func is_here() -> bool:
-	return _ground.room != _done_room and _ground.blocks_left() == 0 and is_in_room(_ground.room)
+	return _ground.blocks_left() == 0 and is_due()
 
 
+## If a door comes when this room is empty.
+func is_due() -> bool:
+	return _ground.room != _done_room and not _ground.is_by_itself and is_in_room(_ground.room)
+
+
+## A door in this room, for the test menu and MineArm.
 func ask_here() -> void:
+	_ground.is_by_itself = false
 	_asked_room = _ground.room
 	_done_room = NO_ROOM
 
@@ -84,12 +91,13 @@ func choose(is_risky: bool, rules: MineRules) -> Dictionary:
 	return result
 
 
-func to_data() -> int:
-	return _done_room
+func to_data() -> Dictionary:
+	return {"room": _done_room, "asked": _asked_room}
 
 
-func from_data(room: int) -> void:
-	_done_room = room
+func from_data(data: Dictionary) -> void:
+	_done_room = int(data.get("room", NO_ROOM))
+	_asked_room = int(data.get("asked", NO_ROOM))
 
 
 func _with_bonus(gold: int, book: Book) -> int:

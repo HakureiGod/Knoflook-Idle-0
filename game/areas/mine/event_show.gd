@@ -35,6 +35,7 @@ func _init(rules: MineRules, bits: MineBits) -> void:
 	_rules = rules
 	_bits = bits
 	rules.events.warned.connect(_on_warned)
+	rules.events.saved.connect(_on_saved)
 	rules.events.started.connect(_on_started)
 	rules.events.blown.connect(_on_blown)
 
@@ -77,6 +78,11 @@ func _on_warned(kind: String) -> void:
 	Sounds.play("rumble")
 	Input.vibrate_handheld(300)
 	shaken.emit(3.0, float(_content.warning))
+
+
+func _on_saved(kind: String) -> void:
+	Sounds.play("find", 0.6)
+	noted.emit("No more events can wait" if kind == "" else "%s It waits for you" % _content.names[kind])
 
 
 func _on_started(kind: String) -> void:

@@ -164,10 +164,9 @@ func _on_moved(is_down: bool) -> void:
 
 
 func _on_refilled() -> void:
-	Sounds.play("rumble")
-	Input.vibrate_handheld(150)
+	Sounds.play("rumble", MineArmShow.LOUD if _rules.arm.is_on else 1.0)
 	shaken.emit(3.0, 0.6)
-	noted.emit("Dig here, or fight again")
+	noted.emit("The boss waits below" if _rules.arm.is_on else "Dig here, or fight again")
 
 
 func _on_warned(kind: String) -> void:

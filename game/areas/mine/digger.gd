@@ -53,6 +53,7 @@ var _walks_to := Vector2.ZERO
 var _squash := 0.0
 var _landed_for := LANDING_FOR
 var _swing := 1.0  # 0 at the start of a swing, 1 when it is over
+var _swing_takes := SWING
 var _aim := Vector2i.DOWN
 var _faces_right := true
 var _bodies: Dictionary[bool, Texture2D] = {}
@@ -178,7 +179,9 @@ func ground_height() -> float:
 	return _ground(cell).y
 
 
-func swing_at(block: Vector2i, stand: Vector2i) -> void:
+## takes: seconds for the whole swing.
+func swing_at(block: Vector2i, stand: Vector2i, takes := SWING) -> void:
+	_swing_takes = takes
 	_aim = block - stand
 	if _aim.x != 0:
 		_faces_right = _aim.x > 0
@@ -194,7 +197,7 @@ func pass_time(delta: float) -> void:
 	if _leaves_ghosts:
 		_ghosts.push_front(feet)
 	_ghosts = _ghosts.slice(0, GHOSTS if _leaves_ghosts else _ghosts.size() - 1)
-	_swing = minf(1.0, _swing + delta / SWING)
+	_swing = minf(1.0, _swing + delta / _swing_takes)
 	_landed_for += delta
 	_squash = LANDING * maxf(0.0, 1.0 - _landed_for / LANDING_FOR)
 	if _in_cave:

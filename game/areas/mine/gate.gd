@@ -43,6 +43,11 @@ func is_waiting_above() -> bool:
 	return _ground.is_refilled
 
 
+## If this room fills up when it is empty. Digging by yourself never goes on to the boss.
+func fills_up() -> bool:
+	return is_waiting_above() or (_rules.arm.is_on and _ground.room == room() - 1 and not is_beaten())
+
+
 ## If the boss is the floor of the room you just cleared.
 func is_boss_next() -> bool:
 	return _ground.room == room() and not is_beaten()
@@ -77,6 +82,7 @@ func go_on(is_won: bool) -> void:
 		var home := _home
 		_home = {}
 		_ground.go_to_room(int(home.room))
+		_ground.is_by_itself = home.by_itself
 		_ground.added_from_data(home.added)
 		_ground.from_data(home.rows)
 		_rules.arrive(Vector2i(int(home.digger[0]), int(home.digger[1])))
@@ -151,7 +157,7 @@ func from_data(data: Dictionary) -> void:
 
 
 func _place() -> Dictionary:
-	return {"digger": [_rules.digger.x, _rules.digger.y], "room": _ground.room, "added": _ground.added_to_data(),
+	return {"digger": [_rules.digger.x, _rules.digger.y], "room": _ground.room, "by_itself": _ground.is_by_itself, "added": _ground.added_to_data(),
 		"rows": _ground.to_data()}
 
 

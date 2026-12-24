@@ -15,6 +15,8 @@ var room := 0
 var ores: MineOres
 ## The room above the boss, that fills up again after you lost.
 var is_refilled := false
+## You came in here while you dug by yourself, so there is nothing to discover. See MineArm.
+var is_by_itself := false
 
 ## Ore that came in later, by where its block was at first. Rocks are in here, too.
 var _added: Dictionary[Vector2i, String] = {}
@@ -63,6 +65,7 @@ func blocks_left() -> int:
 func go_to_room(number: int) -> void:
 	room = number
 	is_refilled = false
+	is_by_itself = false
 	_rows.clear()
 	_added.clear()
 

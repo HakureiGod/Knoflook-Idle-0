@@ -29,6 +29,8 @@ var _falls: MineFalls
 var _loot: MineLoot
 var _buttons: MineButtons
 var _fight: FightButton
+var _waiting: WaitingButton
+var _arm: MineArmShow
 var _effects: MineEffects
 var _strikes: MineStrikes
 var _cave: MineCaveShow
@@ -74,6 +76,8 @@ func set_rules(area_rules: AreaRules) -> void:
 		_wall.redraw()
 		_camera.top = _camera_goal())
 	_finger.pressed.connect(_boss.press)
+	_arm = MineArmShow.new(rules)
+	_arm.noted.connect(noted.emit)
 	_had = rules.charges.count()
 	_shows_hand = rules.broken == 0
 	_finger.tapped.connect(_on_tapped)
@@ -86,6 +90,9 @@ func set_rules(area_rules: AreaRules) -> void:
 	add_child(_buttons)
 	_fight = FightButton.new(rules)
 	add_child(_fight)
+	_waiting = WaitingButton.new(rules)
+	_waiting.pressed.connect(func() -> void: window_wanted.emit(WaitingWindow.new(rules, pixel)))
+	add_child(_waiting)
 	rules.fell.connect(_on_fell)
 	rules.floor_cracked.connect(_on_floor_cracked)
 	rules.floor_opened.connect(_on_floor_opened)
@@ -117,9 +124,8 @@ func set_rules(area_rules: AreaRules) -> void:
 
 func _fit_world(world_size: Vector2i) -> void:
 	_wall.fit(world_size)
-	_buttons.fit(pixel)
-	_fight.fit(pixel)
-	_boss.fit(pixel)
+	for part: Variant in [_buttons, _fight, _waiting, _boss]:
+		part.fit(pixel)
 	_camera.top = _camera_goal()
 
 
@@ -172,8 +178,16 @@ func _process(delta: float) -> void:
 	_door.pass_time(delta)
 	_boss.pass_time(delta)
 	_buttons.are_off = _boss.is_active()
-	if _finger.state == MineFinger.State.HOLDING and _next.is_empty() and _rest <= JUMP_EARLY:
-		_want(rules.hold_seconds())
+	var was_on: bool = rules.arm.is_on
+	_arm.pass_time(delta, _finger.state, _strikes.is_busy() or _cave.is_active() or _door.is_active() or _boss.is_active())
+	if was_on and not rules.arm.is_on:
+		_rest = minf(_rest, rules.tap_seconds())  # you take over at once
+		_next = {}
+	if _next.is_empty() and _rest <= JUMP_EARLY:
+		if _finger.state == MineFinger.State.HOLDING:
+			_want(rules.hold_seconds())
+		elif _arm.wants_hit():
+			_want(rules.arm.hit_seconds())
 	_dig_when_ready()
 	_digger.pass_time(delta)
 	_bits.pass_time(delta)
@@ -232,24 +246,24 @@ func _dig_when_ready() -> void:
 	_next = {}
 	var picture := Art.picture(_wall.picture_at(block))
 	var result: Dictionary = rules.dig(block)
-	_digger.swing_at(block, stand)
+	_digger.swing_at(block, stand, MineArmShow.SWING if rules.arm.is_on else MineDigger.SWING)
 	_bits.hit(block, picture, (stand - block).sign(), result)
 	_wall.redraw()
 	_shows_hand = false
-	Sounds.play("break" if result.broke else "hit")
+	_play("break" if result.broke else "hit")
 	if not result.ore.is_empty():
-		Sounds.play("hit_" + rules.ore_sound(result.ore))
+		_play("hit_" + rules.ore_sound(result.ore))
 		if result.broke:
 			_loot.pop(result.ore, block)
 	_loot.pop_gold(result)
 	_show_find(result)
 	_show_extra(block, result)
 	if rules.charges.count() > _had:
-		Sounds.play("charge")
+		_play("charge")
 	_had = rules.charges.count()
 	if result.broke:
 		_shake_by(SHAKE_BREAK, SHAKE)
-		Input.vibrate_handheld(VIBRATE)
+		_buzz(VIBRATE)
 
 
 ## With you under it, you pop out on top, and go on from there.
@@ -261,7 +275,7 @@ func _on_fell(fall: Dictionary) -> void:
 	_digger.ride(_falls.height_left.bind(fall.column))
 	_bits.ring(fall.from)
 	_bits.shatter(rules.digger, Art.picture("blocks_under_1"))
-	Sounds.play("break")
+	_play("break")
 	_block = MineRules.NOWHERE
 	_next = {}
 
@@ -269,17 +283,17 @@ func _on_fell(fall: Dictionary) -> void:
 ## The more blocks came down, the harder it hits.
 func _on_landed(count: int, is_first: bool) -> void:
 	var strength := clampf(count / 8.0, 0.0, 1.0)
-	Sounds.play("thud", lerpf(0.55, 1.0, strength) if is_first else 0.4)
+	_play("thud", lerpf(0.55, 1.0, strength) if is_first else 0.4)
 	_shake_by(lerpf(2.0, 5.0, strength) if is_first else 1.5, lerpf(0.15, 0.4, strength) if is_first else 0.1)
 	if is_first:
-		Input.vibrate_handheld(roundi(lerpf(35.0, 150.0, strength)))
+		_buzz(roundi(lerpf(35.0, 150.0, strength)))
 
 
 func _on_picked(item: String) -> void:
 	if item == Bag.GOLD:
-		Sounds.play("coins", 0.4)
+		_play("coins", 0.4)
 		return
-	Sounds.play("pick")
+	_play("pick")
 	_bits.say(_digger.middle() + Vector2(-3.0, -12.0), "+1", FOUND_COLOR)
 
 
@@ -294,23 +308,23 @@ func _show_extra(block: Vector2i, result: Dictionary) -> void:
 	_effects.show_hits(block, result.extra)
 	var head: String = rules.pickaxe.worn(MinePickaxe.HEAD)
 	if head != "":
-		Sounds.play("head_" + head)
+		_play("head_" + head)
 	if head == "hammer":
 		_bits.ring(block)
 		_shake_by(HAMMER_SHAKE, SHAKE)
 	if rules.pickaxe.shows_veins() and not result.ore.is_empty() and not result.broke:
-		Sounds.play("vein")
+		_play("vein")
 	var has_lightning := false
 	for hit: Dictionary in result.extra:
 		has_lightning = has_lightning or hit.from == MinePickaxe.LIGHTNING
 		if hit.broke:
-			Sounds.play("break", 0.5)
+			_play("break", 0.5)
 			_loot.pop_gold(hit)
 			_show_find(hit)
 			if not hit.ore.is_empty():
 				_loot.pop(hit.ore, hit.cell)
 	if has_lightning:
-		Sounds.play("lightning")
+		_play("lightning")
 
 
 func _draw_ores() -> void:
@@ -334,7 +348,7 @@ func _hand_place() -> Vector2:
 
 
 func _on_floor_cracked() -> void:
-	Sounds.play("crack")
+	_play("crack")
 	_shake_by(2.0, rules.seconds_to_next())
 
 
@@ -343,20 +357,31 @@ func _on_floor_opened(row: int) -> void:
 		_bits.shatter(Vector2i(column, row), Art.picture(MineWall.FLOOR_PICTURE))
 	_wall.redraw()
 	_digger.drop()
-	Sounds.play("collapse")
+	_play("collapse")
 	_shake_by(5.0, 0.35)
-	Input.vibrate_handheld(200)
-	noted.emit("Cleared! %d m" % rules.depth())
+	_buzz(200)
+	noted.emit("New: Steady arm. See Pickaxe" if rules.arm.is_new() else "Cleared! %d m" % rules.depth())
 
 
 func _on_dropped() -> void:
 	_bits.landing(rules.digger, 1.0)
-	Sounds.play("thud", 0.7)
+	_play("thud", 0.7)
 	_shake_by(3.0, 0.2)
 
 
+## While you dig by yourself, all of it is calm: softer sounds, and no shaking.
+func _play(sound: String, loud := 1.0) -> void:
+	Sounds.play(sound, loud * (MineArmShow.LOUD if rules.arm.is_on else 1.0))
+
+
+func _buzz(milliseconds: int) -> void:
+	if not rules.arm.is_on:
+		Input.vibrate_handheld(milliseconds)
+
+
 func _shake_by(pixels: float, seconds: float) -> void:
-	_camera.shake_by(pixels, seconds)
+	if not rules.arm.is_on:
+		_camera.shake_by(pixels, seconds)
 
 
 func _camera_goal() -> float:

@@ -41,6 +41,14 @@ func _ready() -> void:
 		_event = (_event + 1) % kinds.size()
 		events.warn(kinds[_event])
 		_message.text = "%s Go back now" % AreaList.content("mine").events.names[kinds[_event]])
+	%Waits.pressed.connect(func() -> void:
+		var mine: MineRules = Session.game.area("mine")
+		if mine.arm.level == 0:
+			mine.arm.level = 1
+		var kinds: Array = AreaList.content("mine").events.kinds
+		_event = (_event + 1) % kinds.size()
+		mine.events.waiting.append(kinds[_event])
+		_message.text = "You have the arm, 1 event waits")
 	%Door.pressed.connect(func() -> void:
 		Session.game.area("mine").door.ask_here()
 		_message.text = "A door when this room is empty")

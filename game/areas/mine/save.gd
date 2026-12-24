@@ -6,7 +6,7 @@ extends RefCounted
 static func to_data(rules: MineRules) -> Dictionary:
 	var data := {"broken": rules.broken, "seed": rules.seed_number, "pickaxe": rules.pickaxe.to_data(),
 		"charges": rules.charges.to_data(), "caves": rules.caves.to_data(), "events": rules.events.to_data(),
-		"door": rules.door.to_data(), "gate": rules.gate.to_data()}
+		"door": rules.door.to_data(), "gate": rules.gate.to_data(), "arm": rules.arm.to_data()}
 	data.merge(rules.gate.place_to_data())
 	return data
 
@@ -18,11 +18,15 @@ static func from_data(rules: MineRules, data: Dictionary) -> void:
 	rules.pickaxe.from_data(data.get("pickaxe", {"sharpened": data.get("sharpened", 0)}))
 	rules.caves.from_data(data.get("caves", {}))
 	rules.events.from_data(data.get("events", {}))
-	rules.door.from_data(int(data.get("door", MineDoor.NO_ROOM)))
+	# Before 0.1.18, only the room of the last door was saved.
+	var door: Variant = data.get("door", {})
+	rules.door.from_data(door if door is Dictionary else {"room": door})
+	rules.arm.from_data(data.get("arm", {}))
 	if data.has("seed"):
 		rules.set_seed(int(data.seed))
 	# A save from before there were rooms: a fresh room, about as deep as you were.
 	ground.go_to_room(int(data.get("room", ground.room_of(maxi(0, int(data.get("deepest", 0)))))))
+	ground.is_by_itself = data.get("by_itself", false)
 	rules.gate.from_data(data.get("gate", {}))
 	rules.charges.from_data(int(data.get("charges", 0)))  # after the gate, that can give you more of them
 	if data.has("room"):
