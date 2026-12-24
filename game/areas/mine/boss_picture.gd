@@ -21,6 +21,17 @@ const HANGS := 4 * BLOCK
 const SHAKES_LOOSE := 0.8  # seconds, then it flies up
 const FLIES_FOR := 0.7
 
+## The middle of both eyes in each face.
+const EYES: Dictionary[String, Array] = {
+	"boss_face": [Vector2(20, 8), Vector2(54, 8)],
+	"boss_face_approach": [Vector2(12, 8), Vector2(47, 8)],
+	"boss_face_attack": [Vector2(20, 9), Vector2(52, 9)],
+}
+## The pupils in the picture itself. They are painted over, because the eyes follow you.
+const OLD_PUPILS: Array[Vector2] = [Vector2(20, 7), Vector2(50, 7)]
+const LOOKS := Vector2(4, 3)  # art pixels from the middle of an eye
+const EYE_SPEED := 12.0  # higher follows faster
+
 var _rules: MineRules
 var _boss: MineBoss
 var _time := 0.0
@@ -35,6 +46,8 @@ var _lift_for := 9.0
 var _lift := 0.0
 var _lift_takes := 0.42
 var _hurt_for := HURT_FOR
+## Where both eyes look, from -1 to 1.
+var _look := Vector2.ZERO
 var _is_out := false
 
 
@@ -89,6 +102,7 @@ func knock_out() -> void:
 func pass_time(delta: float) -> void:
 	_time = fmod(_time + delta, 60.0)
 	_awake_for += delta
+	_look = _look.lerp(_where_you_are(), 1.0 - exp(-EYE_SPEED * delta))
 	_struck_for += delta
 	_slammed_for += delta
 	_loose_for += delta
@@ -203,10 +217,32 @@ func _draw_face(on: CanvasItem, at: Vector2) -> void:
 	if height > 0.0:
 		on.draw_texture_rect_region(face, Rect2(place + Vector2(0.0, from), Vector2(face.get_width(), height)),
 			Rect2(0.0, from, face.get_width(), height))
-	if _boss.attack in [MineBoss.PUNCH, MineBoss.WAVE, MineBoss.ROCKS]:
-		for x: float in [15.0, 57.0]:  # its eyes light up
-			on.draw_rect(Rect2(place + Vector2(x, 7.0), Vector2(3, 3)),
-				MineBossSigns.NOW if _boss.is_parry_time(_rules.digger.x) else MineBossSigns.DANGER)
+	if shown == 1.0:
+		_draw_pupils(on, id, place)
+
+
+## Both look the same way. They light up in an attack, and are white in the moment to parry.
+func _draw_pupils(on: CanvasItem, id: String, place: Vector2) -> void:
+	if id == "boss_face_attack":
+		for old: Vector2 in OLD_PUPILS:
+			on.draw_rect(Rect2(place + old, Vector2(3, 3)), Color.BLACK)
+	var is_now := _boss.is_parry_time(_rules.digger.x)
+	var color := MineBossSigns.NOW if is_now else MineBossSigns.DANGER
+	for eye: Vector2 in EYES[id]:
+		var middle := place + eye + (_look * LOOKS).round()
+		if _boss.attack != "":
+			on.draw_rect(Rect2(middle - Vector2(1, 1), Vector2(3, 3)), color)
+		on.draw_rect(Rect2(middle - Vector2(1, 0), Vector2(3, 1)), color)
+		on.draw_rect(Rect2(middle - Vector2(0, 1), Vector2(1, 3)), color)
+		on.draw_rect(Rect2(middle, Vector2.ONE), Color.WHITE)
+
+
+## Seen from the boss. While it is stunned, its eyes roll.
+func _where_you_are() -> Vector2:
+	if _boss.is_stunned():
+		return Vector2.from_angle(_time * 9.0)
+	var side := (_rules.digger.x + 0.5) / (MineRules.COLUMNS / 2.0) - 1.0
+	return Vector2(side, 1.0 if _boss.is_above else -1.0)
 
 
 ## A fist peeks out just before it comes. From above it has an arm.
