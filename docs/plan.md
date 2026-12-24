@@ -18,7 +18,7 @@ The mine is the heart of the game, and the way down is locked. Each new area giv
 | Areas | Forest, Fishing, Farm and pens, Dungeon, Raid | You chose it |
 | Removed | Hunting grounds and Mountain quarry | You chose it |
 | Fishing | Workers fish while you are away; you walk, row and fill your own fishing log | You chose it |
-| Idle or active | Balanced: Workers earn a solid part, playing yourself is faster and finds the rare things | You chose it |
+| Idle or active | From digging by hand to leading a crew that digs by itself; playing stays 2 to 3 times as fast, and only you open what is found | You chose it |
 | Online | Offline first; sign-in, online saves and leaderboards in the last milestone | You chose it |
 | Ascension | Returns, in a late milestone | You chose it |
 | Old saves | Everyone starts fresh; old players get a small cosmetic thank-you | You chose it |
@@ -71,7 +71,8 @@ How digging works, chosen on 23 December 2026:
 - **You are a Worker** with a lantern and a pickaxe, who finds their own way through the dirt. Every block has to go,
   so where to dig is not a choice. You set the pace and you strike when it counts. Changed on 24 December 2026.
 - **Hold or tap anywhere:** holding digs at a steady pace, tapping is up to twice as fast. Where your finger is
-  doesn't matter. Without touching, nothing happens: digging by itself comes from Workers and miner upgrades.
+  doesn't matter. Without touching, nothing happens until you have the Steady arm. See "From digging yourself to
+  leading a crew".
 - **The way:** down under you, then column by column from the ground, from the side. With the Chisel from the top.
 - **Charges:** digging fills three crystals at the bottom, one per 20 hits. With one ready, your pickaxe glows.
 - **Power moves:** a flick uses a charge, and starts where your finger is. Down: a smash through that whole column.
@@ -225,6 +226,120 @@ One memorable boss at each gate replaces a boss every 100 m. Holding a finger to
 
 With a pickaxe you normally have at 100 m, the whole fight takes about 1.5 minutes, and most people win the second or
 third time.
+
+## From digging yourself to leading a crew
+
+The mine starts as work for your own finger and slowly becomes a place that runs by itself, with you in charge. Chosen
+by Dennis on 24 December 2026: the first digging by itself comes within 15 minutes, the crew digs in your own shaft,
+discoveries are saved for you, and late in the game the crew digs and you lead. The amounts are proposals, to be tuned
+by playing.
+
+### The six stages
+
+| Stage | When | What digs by itself | What you do | Playing is |
+| --- | --- | --- | --- | --- |
+| 1. By hand | The first minutes | Nothing | Hold, tap, flick | All of it |
+| 2. Steady arm | Milestone 1, about minute 8 | Your own Worker goes on slowly when you let go | The same, but you can look around, sell and upgrade meanwhile | 8 to 3 times as fast |
+| 3. First Worker | Milestone 2 | A hired Worker takes a column beside you, also while you are away | Hire, feed, give gear, choose talents | 3 to 4 times as fast |
+| 4. First Drill | Milestone 2, The Caverns | A Drill with a rider, through whole columns | Upgrade the Drill, keep its coal filled | 3 times as fast |
+| 5. The crew | Milestones 3 to 5 | Up to 5 Workers and 3 Drills | Give orders, open what they found | 2.5 to 3 times as fast |
+| 6. You lead | Milestone 6 and later | All normal digging, with 5 Drills and a foreman | Orders, power moves, discoveries, bosses | 2 to 3 times as fast |
+
+**Every new layer sets the crew back.** Behind a gate the rock is much harder, so the crew starts at about half of its
+share there. For a while your own pickaxe matters most again, until better bars and levels bring the crew back. So you
+become idle in waves, and a new layer always feels like yours first.
+
+### Stage 2: the Steady arm
+
+The first upgrade for yourself. It shows up at 25 m, and you can pay for it at about 45 m.
+
+| Level | Your Worker digs, compared with holding | Price |
+| --- | --- | --- |
+| 1 | 25% | 60 gold |
+| 2 | 35% | 150 gold |
+| 3 | 45% | 400 gold |
+| 4 | 60% | 1,000 gold |
+| 5 | 75% | 2,500 gold |
+
+- It starts 2 seconds after you let go. Touching the screen always takes over at once.
+- In Milestone 1 it works while the game is open. Digging while the game is closed comes in Milestone 2, together with
+  the screen that tells you what happened.
+- Holding stays faster than the highest level, and tapping stays about twice as fast as holding.
+
+### Stages 3 to 5: the crew in your shaft
+
+- **Each has a place:** every Worker takes a column of their own, and a Drill goes down a whole column. Nobody takes the
+  block you are working on, and nobody gets stuck: falling dirt carries them, like you.
+- **What makes them faster:** their level, their pickaxe, their talents and food for Workers; bit, engine and rider for
+  Drills.
+- **Rooms go faster and faster:** a full room by hand takes about 45 seconds. With a full crew that fits its layer, and
+  you playing, about 15.
+- **Orders**, one tap at the side of the mine, from the second Worker on:
+
+| Order | What the crew does |
+| --- | --- |
+| Go deep | The quickest way through each room |
+| Get ore | Takes the ores first, and also digs seams in the walls. Goes down at half speed |
+| Follow me | Works right next to you: your power moves hit harder, for each Worker beside you |
+
+- **At a gate** the crew cannot go on. It then digs seams in the walls, so a night is never wasted.
+- **In a boss fight** the crew steps aside. Bosses are for you.
+
+### Stage 6: you lead
+
+- **The foreman**, your best Worker, chooses the order that brings the next gate closer. You can always overrule it.
+- **Rally:** a full set of crystals can be spent at once, to make the whole crew dig three times as fast for 20 seconds.
+- **The day changes:** you open the game, open what was found, spend what was earned, lead for a few minutes and fight
+  when you are ready. Five minutes is a good visit, and an hour still pays.
+
+### What they find is saved for you
+
+The crew never opens anything special. It goes on a list, with a small button in the mine that shows how many wait.
+
+| Found | What happens |
+| --- | --- |
+| Side cave | You walk in from the list, and it is the same cave you would have found |
+| Mystery door | You choose at the vault, with the gold of the depth where it stood |
+| Event | A gold rush, gas leak, cave-in or lights out waits, and you start it when you want |
+| Find for the book | Lies in the dirt of a saved cave. Only you can pick it up |
+
+- The list holds 5, and up to 12 with a bigger Storehouse. When it is full, nothing new is added and it says so.
+- Something you walk past yourself also goes on the list, so you no longer lose a cave because its room broke.
+- When you haven't touched the screen for 10 seconds, a door or an event doesn't wait for you or start: it goes on the
+  list and digging goes on.
+
+### While you are away
+
+- Workers and Drills go on at half pace, up to 8 hours, as in "Workers and time away".
+- One night in a new layer brings you about a third of the way through it. Never through a gate, and never past a boss.
+- Drills stop when their coal is gone, and Workers slow down when the pantry is empty. The return screen says so.
+- The return screen shows metres, ores, levels, and the list with what is waiting.
+
+### What always stays yours
+
+Power moves and crystals, bosses, opening discoveries, finds for the book, rare gems, and building your pickaxe. Hits of
+the crew don't fill crystals. Blocks they break give you half of the Mining experience.
+
+### Where each part is built
+
+| Milestone | Added to the mine |
+| --- | --- |
+| 1. The mine | Step 6: the Steady arm, and the list for discoveries |
+| 2. Workers and Workshop | The first two Workers in your shaft, time away, the return screen, the first Drill, Go deep and Get ore |
+| 3. Forest | The third Worker, a second Drill and the rail line, Follow me, a longer list with the Storehouse |
+| 4. Fishing | The fourth Worker, a third Drill, and Drills that open the way to side caves for you |
+| 5. Farm and pens | The fifth Worker, a fourth Drill, meals that make the crew faster |
+| 6. Dungeon | The fifth Drill, the foreman and the rally |
+| 8. The long game | Ascension perks that let you start with some of this |
+
+### How we know it works
+
+Three robot players play every layer in the tests: one that never touches the screen, one that only holds, and one that
+taps and uses power moves.
+
+- Playing has to be 2 to 4 times as fast as not touching, in every layer from Milestone 2 on.
+- The robot that never touches the screen also gets to every gate in the end, except that it cannot beat its boss.
+- No upgrade for the crew makes your own pickaxe useless: your hits stay at least a third of the total while you play.
 
 ## Workers and time away
 
@@ -400,7 +515,7 @@ Ten parts, each ending in a game you can play. From Milestone 2 on, each one add
 | Milestone | What it delivers | Mine opens to | Gate |
 | --- | --- | --- | --- |
 | 0. Foundation and look | The core, saving, the pixel screen, testing on the go, a fake area | A test wall | The fake area is added without changing another file, at 60 fps on your phone |
-| 1. The mine | Digging, ores, tool builds, discoveries, the first boss | 100 m | You play 15 minutes with only the mine and want to go on |
+| 1. The mine | Digging, ores, tool builds, discoveries, the first boss, the first idle digging | 100 m | You play 15 minutes with only the mine and want to go on |
 | 2. Workers and Workshop | Workers with their own levels, time away, Furnace, Anvil, the first Drill and its upgrades | The Caverns, 250 m | After a night away you understand at once what happened |
 | 3. Forest | 2 regions, Sawmill, Crafting, the Base | Crystal Caves, 450 m | The Forest passes the finished list |
 | 4. Fishing | 3 waters, walking and rowing, the log, boats, Cooking, Aquarium | The Deep Dark, 700 m | You choose to fish yourself while Workers already do |
@@ -441,7 +556,8 @@ Later milestones get their own step list when they start, from your answers at t
 | 3. Tool builds | The pickaxe with three parts, 2 heads, 2 handles and 2 gems | Two builds make you dig differently |
 | 4. Discoveries | Side caves, one mystery door, four events, the first secrets | Something unexpected about every 2 minutes |
 | 5. First boss | Attacks with warnings, block and parry, two phases | You lose once, know why, and win later |
-| 6. First gate | The gate line, its requirements and the opening show | You always know what to do next |
+| 6. First idle digging | The Steady arm, and the list that saves discoveries for you | You put the phone down for a minute, and are glad when you look again |
+| 7. First gate | The gate line, its requirements and the opening show | You always know what to do next |
 
 In Milestone 1 the first gate only asks for the handle and Mining 10. The copper pickaxe and the Worker join in Milestone 2, when both exist.
 
@@ -451,6 +567,7 @@ In Milestone 1 the first gate only asks for the handle and Mining 10. The copper
 | --- | --- | --- |
 | It is a very big game | The rebuild takes so long that it never feels finished | Every milestone is a complete small game; you can stop after any of them |
 | Three games at once | Nights, Pond and Idle slow each other down | This rebuild goes first; Nights pauses at a finished step, in Milestone 1 |
+| The mine becomes too idle | You only watch, and your pickaxe no longer matters | New layers set the crew back, discoveries wait for you, and the robot players measure it |
 | Locked gates feel like a wall | Players stop at a requirement | Always show progress and the way there; the robot player measures the waiting time |
 | Full fishing is almost a game of its own | Milestone 4 grows and grows | Three waters first; copy from Knoflook Pond where it fits |
 | The old game feels richer for a long time | You miss things and add them too early | The old game stays online; missed things go to Later ideas |
