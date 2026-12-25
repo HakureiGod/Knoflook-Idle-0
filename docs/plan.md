@@ -126,6 +126,20 @@ Every gate needs all four of its requirements before the boss appears. The depth
   120 m, past "The Caverns" in big letters.
 - **Behind it, for now:** your deep blocks, 3 hits tougher dirt, and 2 of every ore. Milestone 2 fills it in.
 
+### The Caverns
+
+Step 6 of Milestone 2, with Dennis' answers of 25 December 2026. Not built yet:
+
+- **Look:** he chooses from three examples: blue-grey and wet, mossy with glowing mushrooms, or darker brown.
+- **New ores:** iron from about 140 m, and amber as the gem of this layer. Silver waits for the Crystal Caves.
+- **Iron** is tough but always possible. A bronze pickaxe or the Drill makes it quick.
+- **Iron bars and gear:** smelted with coal, for a pickaxe, armour, gear for Workers and parts of the Drill.
+- **Special rule:** sometimes a slime jumps out of a block you break. Tap it a few times for extra ore and gold.
+- **New events:** bats (flick them away, they drop what they carry), a flood (clear the room before it is full), and glow
+  worms (the lights go out, and tiny lights show the best ore). The four old ones still come too.
+- **New side caves:** an underground pool, an iron vein, a slime nest with a chest, and new finds for the book.
+- **250 m:** you just dig on, until the gate of step 7 is there.
+
 ### Discoveries
 
 The goal is something unexpected about every two minutes of digging.
