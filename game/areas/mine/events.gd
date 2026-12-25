@@ -9,6 +9,8 @@ signal warned(kind: String)
 signal saved(kind: String)
 signal started(kind: String)
 signal ended(kind: String)
+## You made it in time, just before it ends. gives: {item: count}
+signal won(kind: String, gives: Dictionary)
 ## You blew at the gas. is_gone: all of it.
 signal blown(is_gone: bool)
 
@@ -16,14 +18,21 @@ const RUSH := "rush"
 const GAS := "gas"
 const CAVE_IN := "cave_in"
 const DARK := "dark"
+## Only in The Caverns.
+const BATS := "bats"
+const FLOOD := "flood"
+const WORMS := "worms"
 const NO_ROOM := -1
 
 ## The event that goes on, or that you are warned about. "" for none.
 var kind := ""
 ## How much gas there is: 0 to 1.
 var gas := 0.0
-## How many there have been.
+## How many there have been, and how many of them in The Caverns.
 var count := 0
+var deep_count := 0
+var bats := MineBats.new()
+var trail: MineTrail
 ## The ones that wait for you to start them.
 var waiting: Array[String] = []
 
@@ -35,6 +44,8 @@ var _finds: MineFinds
 var _seed := 0
 var _luck := RandomNumberGenerator.new()
 var _done_room := NO_ROOM
+## The room this one started in.
+var _room := NO_ROOM
 var _warns := 0.0
 var _left := 0.0
 var _next_rock := 0.0
@@ -45,6 +56,7 @@ func _init(ground: MineGround, caves: MineCaves, finds: MineFinds) -> void:
 	_ground = ground
 	_caves = caves
 	_finds = finds
+	trail = MineTrail.new(ground)
 
 
 func set_seed(number: int) -> void:
@@ -73,7 +85,28 @@ func is_on(which: String) -> bool:
 
 ## How much of its time is left, from 1 to 0.
 func share_left() -> float:
-	return 0.0 if kind == "" else _left / float(_content.seconds)
+	return 0.0 if kind == "" else _left / _seconds_of(kind)
+
+
+func _seconds_of(which: String) -> float:
+	return float(_content.seconds_of.get(which, _content.seconds))
+
+
+## If the lights are out.
+func is_dark() -> bool:
+	return is_on(DARK) or is_on(WORMS)
+
+
+## Takes turns between all kinds of your layer. The Caverns have more of them.
+func _next_kind() -> String:
+	if _ground.is_behind_gate(_ground.top()):
+		return MineTurns.pick(_content.deep_kinds, deep_count, _seed)
+	return MineTurns.pick(_content.kinds, count, _seed)
+
+
+func _count_one() -> void:
+	count += 1
+	deep_count += 1 if _ground.is_behind_gate(_ground.top()) else 0
 
 
 ## Starts the event of your room, once you have dug a little. waits: it is kept for later.
@@ -82,7 +115,7 @@ func check(waits := false) -> void:
 	if kind != "" or room == _done_room or not is_in_room(room):
 		return
 	var left := _ground.blocks_left()
-	var next := MineTurns.pick(_content.kinds, count, _seed)
+	var next := _next_kind()
 	if left > 0 and left <= int(_content.from_blocks_left[next]):
 		if waits:
 			_keep(next)
@@ -95,7 +128,7 @@ func _keep(which: String) -> void:
 	if waiting.size() >= int(_content.most_waiting):
 		saved.emit("")
 		return
-	count += 1
+	_count_one()
 	waiting.append(which)
 	saved.emit(which)
 
@@ -107,7 +140,7 @@ func start_waiting(number: int) -> void:
 
 
 func warn(which: String) -> void:
-	count += 1
+	_count_one()
 	_done_room = _ground.room
 	_begin(which)
 
@@ -115,10 +148,13 @@ func warn(which: String) -> void:
 func _begin(which: String) -> void:
 	kind = which
 	_warns = float(_content.warning)
-	_left = float(_content.seconds)
+	_left = _seconds_of(which)
+	_room = _ground.room
 	_next_rock = 0.0
 	_rocks = 0
 	gas = 0.0
+	bats.here.clear()
+	trail.clear()
 	warned.emit(kind)
 
 
@@ -139,6 +175,8 @@ func run(seconds: float, rules: MineRules) -> void:
 			_warns = 0.0
 			if kind == DARK:
 				add_dark_ores()
+			elif kind == BATS:
+				bats.come(_luck, _ground.top())
 			started.emit(kind)
 		return
 	_left -= seconds
@@ -151,14 +189,52 @@ func run(seconds: float, rules: MineRules) -> void:
 			_rocks += 1 if _drop_rock(rules) else 0
 		if _rocks == 0:
 			_left += seconds  # its time starts when there is room for the first rock
-	if _left <= Clock.SAME_MOMENT:
+	if _run_deep(seconds, rules) or _left <= Clock.SAME_MOMENT:
 		stop()
+
+
+## What the events of The Caverns do. True when one is over sooner.
+func _run_deep(seconds: float, rules: MineRules) -> bool:
+	match kind:
+		BATS:
+			bats.run(seconds)
+			return bats.here.is_empty()
+		FLOOD:
+			if _ground.room == _room and _ground.blocks_left() > 0:
+				return false
+			_win(rules, {Bag.GOLD: int(_content.flood.gold) + _ground.top() / int(_content.flood.gold_rows),
+				MineOres.pick(_luck, MineOres.PLAIN, _ground.top()): int(_content.flood.ores)})
+			return true
+		WORMS:
+			if trail.prize == "":
+				_left += seconds  # its time starts when there is dirt enough for a trail
+				if _ground.blocks_left() >= int(_content.worms.length):
+					var prizes: Array = _content.worms.prizes.keys()
+					trail.lay(rules.digger.x, int(_content.worms.length), prizes[_luck.randi_range(0, prizes.size() - 1)], _luck)
+			elif trail.is_done():
+				_win(rules, {trail.prize: int(_content.worms.prizes[trail.prize])})
+				return true
+	return false
+
+
+## The last block of the room broke. What you won with that is yours at once, also when a door is next.
+func room_is_empty(rules: MineRules) -> void:
+	if (is_on(FLOOD) or (is_on(WORMS) and trail.prize != "")) and _run_deep(0.0, rules):
+		stop()
+
+
+func _win(rules: MineRules, gives: Dictionary) -> void:
+	for item: String in gives:
+		rules.earn(item, gives[item])
+	won.emit(kind, gives)
 
 
 func stop() -> void:
 	var was := kind
 	kind = ""
 	gas = 0.0
+	bats.here.clear()
+	trail.clear()
 	ended.emit(was)
 
 
@@ -210,13 +286,16 @@ func _drop_rock(rules: MineRules) -> bool:
 
 
 func to_data() -> Dictionary:
-	return {"count": count, "room": _done_room, "waiting": waiting.duplicate()}
+	return {"count": count, "deep": deep_count, "room": _done_room, "waiting": waiting.duplicate()}
 
 
 ## An event that was going on is over when you come back.
 func from_data(data: Dictionary) -> void:
 	count = int(data.get("count", 0))
+	deep_count = int(data.get("deep", 0))
 	waiting.assign(data.get("waiting", []))
 	_done_room = int(data.get("room", NO_ROOM))
 	kind = ""
 	gas = 0.0
+	bats.here.clear()
+	trail.clear()

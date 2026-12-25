@@ -121,6 +121,9 @@ func top_of(column: int) -> Vector2i:
 ## The block to go on with after this one, so you clear the whole room by yourself: the one that falls into its
 ## place, the one behind it, the one under you, or the nearest.
 func go_on(block: Vector2i) -> Vector2i:
+	var lit := events.trail.next(can_dig)  # glow worms show the way
+	if lit != NOWHERE:
+		return lit
 	var following := next_after(block)
 	if following != NOWHERE:
 		return following
@@ -369,6 +372,8 @@ func skip_rooms(count: int) -> void:
 ## Starts what comes after the last block. Also call this when a door or the boss is gone.
 func check_cleared() -> void:
 	events.check(arm.is_on)
+	if ground.blocks_left() == 0:
+		events.room_is_empty(self)
 	if caves.holds_floor():
 		caves.hold(charges)
 	elif _opens_in == INF and ground.blocks_left() == 0 and not is_waiting():

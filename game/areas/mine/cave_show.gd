@@ -48,6 +48,7 @@ var _lifted: Texture2D
 var _lifted_for := LIFT_FOR
 var _told_room := -1
 var _trapped: MineTrappedShow
+var _games: MineCaveGamesShow
 var _has_asked := false
 ## The window to choose is open.
 var is_choosing := false
@@ -60,6 +61,12 @@ func _init(rules: MineRules, digger: MineDigger, wall: MineWall, bits: MineBits,
 	_bits = bits
 	_loot = loot
 	_trapped = MineTrappedShow.new(rules, bits)
+	_games = MineCaveGamesShow.new(rules, bits, loot)
+	_games.noted.connect(noted.emit)
+	_games.found.connect(lift)
+	_games.nest_cleared.connect(func() -> void:
+		_rest = REST
+		_wanted = 0.0)  # the chest opens by itself
 	rules.caves.held.connect(func(gave: bool) -> void:
 		noted.emit("The crack gives you a crystal" if gave else "Flick to the cave, or skip it")
 		if gave:
@@ -76,7 +83,15 @@ func is_active() -> bool:
 
 
 func want(rest: float) -> void:
-	_wanted = rest
+	_wanted = -1.0 if _games.is_on() else rest
+
+
+## Your finger, in art pixels of the mine.
+func tap(at: Vector2) -> void:
+	if _games.is_on() and state == State.INSIDE:
+		_games.tap(at)
+	else:
+		want(_rules.tap_seconds())
 
 
 ## Flicking back to the shaft takes you out.
@@ -95,6 +110,7 @@ func pass_time(delta: float) -> void:
 	if absf(slide - _slide_goal()) < 0.5:
 		slide = _slide_goal()
 	_trapped.pass_time(delta)
+	_games.pass_time(delta, state == State.INSIDE)
 	match state:
 		State.OUT:
 			if _rules.caves.is_inside() and not _digger.is_moving():
@@ -175,6 +191,7 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 	if is_active():
 		_draw_stands(on, corner)
 		_trapped.draw(on, corner)
+		_games.draw(on, corner)
 		for spot: Dictionary in _rules.caves.spots():
 			if spot.kind in LIFTED:
 				_draw_standing(on, Art.picture(spot.find) if spot.kind == MineCaves.FIND else MineGatePicture.handle(), _middle(spot.at) - corner.x, corner.y, roundf(sin(_time * 4.0) * 1.5) - 3.0)
@@ -216,6 +233,7 @@ func _ask_choice() -> void:
 
 func _look_around() -> void:
 	_trapped.enter()
+	_games.enter()
 	_has_asked = false
 	var last: Dictionary = _rules.caves.spots()[-1] if not _rules.caves.spots().is_empty() else {}
 	_stands = {"kind": last.kind, "at": last.at} if last.get("kind", "") in STANDS else {}

@@ -556,6 +556,23 @@
         "tank_iron": {"at": [16, 103, 13, 13], "from": "placeholder"},
         "cart_iron": {"at": [30, 103, 15, 13], "from": "placeholder"}
       }
+    },
+    {
+      "id": "caverns",
+      "title": "The Caverns",
+      "pictures": {
+        "bat_a": {"at": [0, 0, 37, 19], "from": "yours"},
+        "bat_b": {"at": [38, 0, 37, 19], "from": "yours"},
+        "bat_c": {"at": [76, 0, 37, 19], "from": "yours"},
+        "animal_bat": {"at": [0, 20, 15, 15], "from": "changed"},
+        "animal_fish": {"at": [16, 20, 18, 10], "from": "placeholder"},
+        "animal_worm": {"at": [35, 20, 16, 9], "from": "placeholder"},
+        "animal_crab": {"at": [52, 20, 18, 10], "from": "placeholder"},
+        "animal_snail": {"at": [71, 20, 16, 10], "from": "placeholder"},
+        "animal_spider": {"at": [88, 20, 16, 10], "from": "placeholder"},
+        "big_iron": {"at": [0, 36, 18, 13], "from": "placeholder"},
+        "big_amber": {"at": [19, 36, 18, 13], "from": "placeholder"}
+      }
     }
   ]
 }

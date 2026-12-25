@@ -43,7 +43,7 @@
   "forge_from": 45,
   "helper": {"from_depth": 30, "trapped": 3, "rocks_tougher": 2, "percent": 25, "moves_seconds": 0.5, "lands_seconds": 0.3},
   "drill": {"from": 104, "percent": 40, "tank": 30, "coal_seconds": 60, "bite_seconds": 0.3, "moves_seconds": 0.75, "low": 5},
-  "slimes": {"chance": 0.03, "most": 2, "taps": 4, "stays": 14, "hops_every": [1.1, 2.4], "gold": 10, "gold_rows": 10, "ores": 3, "gem_chance": 0.15},
+  "slimes": {"chance": 0.03, "most": 2, "taps": 4, "stays": 14, "hops_every": [1.1, 2.4], "gold": 10, "gold_rows": 10, "ores": 3, "gem_chance": 0.15, "more_ores": 2},
   "night": {
     "pace": 0.5,
     "layer_share": 0.33,
@@ -64,14 +64,18 @@
     "chest_ores": 5,
     "chest_gem": 0.25,
     "vein_ore": 2,
-    "vein_gem": 0.5
+    "vein_gem": 0.5,
+    "deep_kinds": ["pool", "nest", "iron_vein", "chest", "find", "vein", "camp"],
+    "iron_vein": {"iron_ore": 3, "amber": 1, "ambers": 2},
+    "pool": {"tries": 5, "gold": 12, "gold_rows": 6, "ores": 4, "gem_chance": 0.5},
+    "nest": {"slimes": 3, "taps": 3, "more_ores": 4}
   },
   "events": {
     "most_waiting": 5,
     "every": 7,
     "first_room": 4,
     "kinds": ["rush", "gas", "cave_in", "dark"],
-    "from_blocks_left": {"rush": 25, "gas": 25, "cave_in": 15, "dark": 25},
+    "from_blocks_left": {"rush": 25, "gas": 25, "cave_in": 15, "dark": 25, "bats": 25, "flood": 25, "worms": 25},
     "warning": 1.8,
     "seconds": 20,
     "rush_gold": 2,
@@ -83,8 +87,13 @@
     "rock_every": 1.2,
     "rock_height": 8,
     "dark_ores": 8,
-    "names": {"rush": "Gold rush!", "gas": "Gas leak!", "cave_in": "Cave-in!", "dark": "Lights out!"},
-    "hints": {"rush": "Every block gives gold. Dig!", "gas": "Flick up to blow the gas away", "cave_in": "The rocks hold ore", "dark": "Look for the glints of ore"}
+    "deep_kinds": ["bats", "rush", "flood", "dark", "worms", "gas", "cave_in"],
+    "seconds_of": {"flood": 18},
+    "bats": {"count": 12, "together": 3, "group_every": 3.2, "flies": 4.6, "gold": 5, "gold_rows": 25, "ores": 2},
+    "flood": {"gold": 30, "gold_rows": 5, "ores": 8},
+    "worms": {"length": 9, "prizes": {"iron_ore": 8, "amber": 3}},
+    "names": {"rush": "Gold rush!", "gas": "Gas leak!", "cave_in": "Cave-in!", "dark": "Lights out!", "bats": "Bats!", "flood": "Flood!", "worms": "Glow worms!"},
+    "hints": {"rush": "Every block gives gold. Dig!", "gas": "Flick up to blow the gas away", "cave_in": "The rocks hold ore", "dark": "Look for the glints of ore", "bats": "Swipe through the bats", "flood": "Clear the room in time!", "worms": "Follow the lights"}
   },
   "door": {"every": 8, "first_room": 5, "gold": 30, "risk_times": 3, "one_in": 2},
   "gate": {

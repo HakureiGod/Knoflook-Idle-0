@@ -24,8 +24,13 @@ func _init(rules: MineRules) -> void:
 
 
 func may_come(column: int) -> void:
-	if _rules.ground.is_behind_gate(_rules.ground.top()) and _luck.randf() < float(_content.chance):
+	if _rules.ground.is_behind_gate(_rules.ground.top()) and _luck.randf() < chance():
 		come(column)
+
+
+## For each broken block. The cave animals in your book make it higher.
+func chance() -> float:
+	return float(_content.chance) * (1.0 + _rules.book.percent(Book.SLIMES) / 100.0)
 
 
 ## Also for the test menu.
@@ -85,7 +90,7 @@ func _next_hop() -> float:
 func _gives() -> Dictionary:
 	var row := _rules.ground.top()
 	var gives := {Bag.GOLD: int(_content.gold) + row / int(_content.gold_rows),
-		MineOres.pick(_luck, MineOres.PLAIN, row): int(_content.ores)}
+		MineOres.pick(_luck, MineOres.PLAIN, row): int(_content.ores) + (int(_content.more_ores) if _rules.book.percent(Book.SLIMES) > 0 else 0)}
 	if _luck.randf() < float(_content.gem_chance):
 		gives[MineOres.pick(_luck, MineOres.GEMS, row)] = 1
 	return gives

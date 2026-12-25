@@ -8,6 +8,7 @@ const GOLD := "gold"
 const EXPERIENCE := "experience"
 const POWER := "power"
 const ORE := "ore"
+const SLIMES := "slimes"
 ## New finds come from this many unfinished sets at a time, so a set gets full now and then.
 const SETS_AT_ONCE := 2
 
@@ -46,11 +47,20 @@ func is_empty() -> bool:
 	return _found.is_empty() and _trophies.is_empty()
 
 
+## If you know about this set. One that you only find deep down stays a secret until the first find.
+func is_known(set_id: String) -> bool:
+	return not sets()[set_id].get("deep", false) or count(set_id) > 0
+
+
 ## Something you don't have yet, or "" when you have everything. The same number gives the same find.
-func pick_missing(number: int) -> String:
+## is_deep: behind the first gate. The deep sets come first there, and nowhere else.
+func pick_missing(number: int, is_deep := false) -> String:
 	var missing: Array[String] = []
 	var open_sets := 0
-	for id: String in sets():
+	var order := sets().keys().filter(func(id: String) -> bool: return not sets()[id].get("deep", false))
+	if is_deep:
+		order = sets().keys().filter(func(id: String) -> bool: return id not in order) + order
+	for id: String in order:
 		if not is_full(id) and open_sets < SETS_AT_ONCE:
 			open_sets += 1
 			for find: String in sets()[id].finds:

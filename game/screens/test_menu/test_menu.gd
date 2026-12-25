@@ -81,7 +81,7 @@ func _ready() -> void:
 		_message.text = "A crack in this room")
 	%Event.pressed.connect(func() -> void:
 		var events: MineEvents = Session.game.area("mine").events
-		var kinds: Array = AreaList.content("mine").events.kinds
+		var kinds: Array = AreaList.content("mine").events.deep_kinds
 		_event = (_event + 1) % kinds.size()
 		events.warn(kinds[_event])
 		_message.text = "%s Go back now" % AreaList.content("mine").events.names[kinds[_event]])
@@ -89,7 +89,7 @@ func _ready() -> void:
 		var mine: MineRules = Session.game.area("mine")
 		if mine.arm.level == 0:
 			mine.arm.level = 1
-		var kinds: Array = AreaList.content("mine").events.kinds
+		var kinds: Array = AreaList.content("mine").events.deep_kinds
 		_event = (_event + 1) % kinds.size()
 		mine.events.waiting.append(kinds[_event])
 		_message.text = "You have the arm, 1 event waits")

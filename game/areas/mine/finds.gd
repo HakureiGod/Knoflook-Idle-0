@@ -55,4 +55,4 @@ func find_at(cell: Vector2i, book: Book) -> String:
 
 ## The find of your room: always the same one until you have it.
 func pick(book: Book) -> String:
-	return book.pick_missing(hash(Vector3i(_seed, _ground.room, 7)))
+	return book.pick_missing(hash(Vector3i(_seed, _ground.room, 7)), _ground.is_behind_gate(_ground.top()))

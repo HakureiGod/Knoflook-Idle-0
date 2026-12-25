@@ -38,6 +38,7 @@ var _helper: MineCrewShow
 var _strikes: MineStrikes
 var _cave: MineCaveShow
 var _event: MineEventShow
+var _deep: MineDeepShow
 var _door: MineDoorShow
 var _boss: MineBossShow
 var _gate: MineGateShow
@@ -78,6 +79,8 @@ func set_rules(area_rules: AreaRules) -> void:
 		window.closed.connect(func() -> void: _cave.is_choosing = false)
 		window_wanted.emit(window))
 	_event = MineEventShow.new(rules, _bits)
+	_deep = MineDeepShow.new(rules, _bits, _loot)
+	_deep.noted.connect(noted.emit)
 	_door = MineDoorShow.new(rules, _digger, _bits)
 	_door.entered.connect(_open_vault)
 	_gate = MineGateShow.new(rules, _digger, _bits)
@@ -140,7 +143,8 @@ func set_rules(area_rules: AreaRules) -> void:
 	_front.draw.connect(func() -> void:
 		_event.draw_behind(_front, _corner())
 		_water.draw(_front, _corner(), view.world_size().y, _digger.middle(), _event.dark)
-		_effects.draw_ores(_front, rules, _wall, _corner(), _event.dark > 0.5)
+		_effects.draw_ores(_front, rules, _wall, _corner(), _event.shows_ores())
+		_deep.draw_behind(_front, _corner(), _wall)
 		_cave.draw(_front, _corner())
 		_door.draw(_front, _corner())
 		_gate.draw_behind(_front, _corner())
@@ -155,6 +159,7 @@ func set_rules(area_rules: AreaRules) -> void:
 		_effects.draw(_front, _corner())
 		_blast.draw(_front, _corner())
 		_loot.draw(_front, _corner())
+		_deep.draw_over(_front, _corner(), view.world_size())
 		_event.draw_over(_front, _corner(), view.world_size().x)
 		_gate.draw_over(_front, _corner(), view.world_size().x)
 		_boss.draw_over(_front, _corner(), view.world_size().x)
@@ -216,6 +221,9 @@ func show_night(items: Dictionary, seconds: float) -> void:
 func _gui_input(event: InputEvent) -> void:
 	_camera.read(event)
 	_finger.read(event, pixel)
+	var motion := event as InputEventMouseMotion
+	if motion and _finger.state != MineFinger.State.UP:
+		_deep.bats.swipe((motion.position - motion.relative) / pixel, motion.position / pixel)
 
 
 func _on_tapped() -> void:
@@ -228,7 +236,9 @@ func _on_tapped() -> void:
 	if _door.is_active():
 		_tap_door()
 		return
-	if _cave.is_active() or not _slimes.tap(_finger_place()):
+	if _cave.is_active():
+		_cave.tap(_finger_place())
+	elif not _deep.bats.swipe(_finger.at / pixel, _finger.at / pixel) and not _slimes.tap(_finger_place()):
 		_want(rules.tap_seconds())
 
 
@@ -256,6 +266,8 @@ func _on_flicked(way: Vector2i, from: Vector2) -> void:
 	if _cave.is_active():
 		_cave.flick(way)
 		return
+	if _deep.bats.takes_flick():
+		return
 	_strikes.ask(way, _cell_at(from))
 	_block = MineRules.NOWHERE
 	_next = {}
@@ -268,6 +280,7 @@ func _process(delta: float) -> void:
 	_strikes.pass_time(delta)
 	_cave.pass_time(delta)
 	_event.pass_time(delta)
+	_deep.pass_time(delta)
 	_door.pass_time(delta)
 	_boss.pass_time(delta)
 	_gate.pass_time(delta)

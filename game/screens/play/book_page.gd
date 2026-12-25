@@ -20,6 +20,8 @@ func _init(book: Book, pixel: int, can_fight: bool) -> void:
 		if book.has_trophy(boss):
 			_add_trophy(boss, pixel, can_fight)
 	for id: String in Book.sets():
+		if not book.is_known(id):
+			continue
 		var content: Dictionary = Book.sets()[id]
 		var head := _add_label("%s %d/%d" % [content.name, book.count(id), content.finds.size()])
 		head.add_theme_color_override("font_color", FULL_COLOR if book.is_full(id) else GameWindow.HEAD_COLOR)

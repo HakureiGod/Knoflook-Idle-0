@@ -10,6 +10,7 @@ const BLOCK := PixelSize.BLOCK
 const COLORS: Dictionary[String, Color] = {
 	MineEvents.RUSH: Color("ffd23f"), MineEvents.GAS: Color("8bd450"),
 	MineEvents.CAVE_IN: Color("e08a5a"), MineEvents.DARK: Color("9db4ff"),
+	MineEvents.BATS: Color("c9a6ff"), MineEvents.FLOOD: Color("7cc4ff"), MineEvents.WORMS: Color("d8ff7a"),
 }
 const BAR := Vector2(110, 7)
 const BAR_TOP := 24.0  # under the note
@@ -44,7 +45,7 @@ func pass_time(delta: float) -> void:
 	_time = fmod(_time + delta, 60.0)
 	_name.pass_time(delta)
 	var events := _rules.events
-	dark = move_toward(dark, 1.0 if events.is_on(MineEvents.DARK) and not _rules.caves.is_inside() else 0.0, DARK_FADE * delta)
+	dark = move_toward(dark, 1.0 if events.is_dark() and not _rules.caves.is_inside() else 0.0, DARK_FADE * delta)
 	_gas = move_toward(_gas, events.gas, 2.0 * delta)
 	for cloud: Dictionary in _clouds:
 		cloud.age += delta
@@ -52,6 +53,11 @@ func pass_time(delta: float) -> void:
 	_clouds = _clouds.filter(func(cloud: Dictionary) -> bool: return cloud.age < 0.9)
 	if (events.is_on(MineEvents.CAVE_IN) or events.is_warning()) and randf() < 12.0 * delta:
 		_bits.trickle(Vector2i(randi_range(0, MineRules.COLUMNS - 1), _rules.ground.top() - randi_range(3, 7)), MineLook.at("blocks_under_1", _rules.ground.top()))
+
+
+## If all ore glints because the lights are out. Not with glow worms: those show the way.
+func shows_ores() -> bool:
+	return dark > 0.5 and not _rules.events.is_on(MineEvents.WORMS)
 
 
 ## In the lights, before a lantern goes out it flickers.

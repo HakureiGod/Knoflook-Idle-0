@@ -150,11 +150,26 @@ Step 6 of Milestone 2, with Dennis' answers of 25 December 2026. Numbers are in 
 | Bit, engine | 130% harder; twice as fast, burns 120% more |
 | Tank, cart | 400 coal; 45% chance of one more ore |
 
-**Part 2, not built yet:**
+**Part 2, built.** His answers of 25 December 2026:
 
-- **New events:** bats (flick them away, they drop what they carry), a flood (clear the room before it is full), and glow
-  worms (the lights go out, and tiny lights show the best ore). The four old ones still come too.
-- **New side caves:** an underground pool, an iron vein, a slime nest with a chest, and new finds for the book.
+- **New events**, in turns with the four old ones, and only in The Caverns:
+
+| Event | What happens |
+| --- | --- |
+| Bats | A swarm of 12 flies up, each with gold or ore. Swipe or tap through them and they drop it. The ones you miss fly away with it. No crystal is used while they are there. His own bat from Knoflook Nights |
+| Flood | Water rises for 18 seconds. Clear the room in time for gold and 8 extra ore. Too late: it drains away, and you just dig on |
+| Glow worms | The lights go out, and a line of worms leads over 9 blocks. Your Worker follows it by itself. At the end lies a big piece of iron or amber |
+
+- **New side caves**, in turns with the four old ones:
+
+| Side cave | What happens |
+| --- | --- |
+| Underground pool | Bubbles come up in one of 5 spots, 5 times. Tap there in time: gold, ore, a gem or a find. Later you can fish here |
+| Slime nest | Three slimes in front of a chest, 3 taps each. They can't hurt you, and there is no hurry. Then the chest opens |
+| Iron vein | A wall of iron, with amber at the bottom, that you break yourself |
+
+- **Cave animals:** a fifth page for the book: blind fish, glow worm, cave crab, bat, snail and white spider. You only find
+  them behind the gate, and the page is a secret until the first one. Full page: slimes come 50% more often and give 2 more ore.
 - **250 m:** you just dig on, until the gate of step 7 is there.
 
 ### Discoveries

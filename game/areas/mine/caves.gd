@@ -16,6 +16,10 @@ const FORGE := "forge"
 const DRILL := "drill"
 const ROCK := "rock"
 const TRAPPED := "trapped"
+## Only in The Caverns. See MineCaveGames.
+const IRON_VEIN := "iron_vein"
+const POOL := "pool"
+const NEST := "nest"
 ## The shape of a cave from its entrance: the steps away from the shaft, and the rows up.
 const SHAPE: Array[Vector2i] = [
 	Vector2i(1, 0),
@@ -32,8 +36,9 @@ const VEIN_STEPS: Array[Vector2i] = [
 const ROCK_STEPS: Array[Vector2i] = [Vector2i(3, 1), Vector2i(4, 1), Vector2i(3, 0), Vector2i(4, 0)]
 const NO_ROOM := -1
 
-## How many you have opened.
+## How many you have opened, and how many of them in The Caverns.
 var opened := 0
+var opened_deep := 0
 
 var _content: Dictionary = AreaList.content("mine").caves
 var _ground: MineGround
@@ -169,7 +174,8 @@ func open(tough: int, find: String, has_handle := false, trapped: Array[Worker] 
 		return
 	var luck := RandomNumberGenerator.new()
 	luck.seed = hash(Vector3i(_seed, _ground.room, 4))
-	var kind := MineTurns.pick(_content.kinds, opened, _seed)
+	var is_deep := _ground.is_behind_gate(_ground.top())
+	var kind := MineTurns.pick(_content.deep_kinds, opened_deep, _seed) if is_deep else MineTurns.pick(_content.kinds, opened, _seed)
 	if has_handle:
 		find = ""
 	if special != "":
@@ -179,12 +185,19 @@ func open(tough: int, find: String, has_handle := false, trapped: Array[Worker] 
 	_inside = {"side": there.side, "row": there.row, "spots": []}
 	if has_handle:
 		_inside.spots.append({"kind": HANDLE, "at": _cell(Vector2i(3, 0))})
-	if not find.is_empty() and (kind == FIND or luck.randf() < float(_content.extra_find)):
+	if kind == POOL:
+		_inside.spots.append(MineCaveGames.make_pool(_cell(Vector2i(4, 0)), luck, _ground.top(), find))
+	elif kind == NEST:
+		_inside.spots.append(MineCaveGames.make_nest(_cell(Vector2i(4, 0))))
+	elif not find.is_empty() and (kind == FIND or luck.randf() < float(_content.extra_find)):
 		_inside.spots.append({"kind": FIND, "at": _cell(Vector2i(4 if kind == FIND else 3, 0)), "find": find})
-	if kind == CHEST:
-		_inside.spots.append({"kind": CHEST, "at": _cell(Vector2i(5, 0)), "gives": _chest(luck)})
+	if kind in [CHEST, NEST]:
+		var more := int(_content.nest.more_ores) if kind == NEST else 0
+		_inside.spots.append({"kind": CHEST, "at": _cell(Vector2i(5, 0)), "gives": _chest(luck, more)})
 	elif kind in [CAMP, FORGE, DRILL]:
 		_inside.spots.append({"kind": kind, "at": _cell(Vector2i(5, 0))})
+	elif kind == IRON_VEIN:
+		_fill_iron_vein(tough)
 	elif kind == VEIN:
 		var ore := MineOres.pick(luck, MineOres.PLAIN, _ground.top())
 		var has_gem := luck.randf() < float(_content.vein_gem)
@@ -195,8 +208,18 @@ func open(tough: int, find: String, has_handle := false, trapped: Array[Worker] 
 			_inside.spots.append({"kind": VEIN, "at": _cell(VEIN_STEPS[number]), "ore": inside,
 				"count": 1 if is_gem else int(_content.vein_ore), "whole": hits, "left": hits})
 	opened += 1
+	opened_deep += 1 if is_deep else 0
 	_opened_room = _ground.room
 	_is_skipped = false
+
+
+## All iron, with amber at the bottom of the back.
+func _fill_iron_vein(tough: int) -> void:
+	for number: int in VEIN_STEPS.size():
+		var ore := "amber" if number >= VEIN_STEPS.size() - int(_content.iron_vein.ambers) else "iron_ore"
+		var hits := tough + int(AreaList.content("mine").ores[ore].extra_hits)
+		_inside.spots.append({"kind": VEIN, "at": _cell(VEIN_STEPS[number]), "ore": ore,
+			"count": int(_content.iron_vein[ore]), "whole": hits, "left": hits})
 
 
 func _trap(tough: int, trapped: Array[Worker]) -> void:
@@ -216,14 +239,16 @@ func next() -> Dictionary:
 
 
 ## Does the next thing: hits the ore, or takes what is there. Returns its spot with done, and full: the set of
-## your book it finished, or "". choice: which of the trapped Workers joins you.
+## your book it finished, or "". choice: which of the trapped Workers joins you, or which slime you tap.
 func do_next(rules: MineRules, choice := 0) -> Dictionary:
 	var spot := next()
 	var is_done := true
 	if spot.kind in [VEIN, ROCK]:
 		rules.charges.fill(rules.book.more(Book.POWER, 1))
-		spot.left = maxi(0, spot.left - rules.power())
+		spot.left = maxi(0, spot.left - maxi(1, roundi(rules.power() / rules.pickaxe.hardness(spot.ore))))
 		is_done = spot.left == 0
+	elif spot.kind in [POOL, NEST]:
+		return MineCaveGames.play(rules, spot, choice, _inside.spots)
 	var result := spot.duplicate()
 	result.done = is_done
 	result.full = ""
@@ -258,6 +283,11 @@ func do_next(rules: MineRules, choice := 0) -> Dictionary:
 	return result
 
 
+## The next thing is over, without anything for you.
+func drop_next() -> void:
+	_inside.spots.pop_front()
+
+
 ## Back to the shaft, where the floor of an empty room can break now.
 func leave(rules: MineRules) -> void:
 	_inside = {}
@@ -268,11 +298,12 @@ func to_data() -> Dictionary:
 	var saved := _inside.duplicate(true)
 	for spot: Dictionary in saved.get("spots", []):
 		spot.at = [spot.at.x, spot.at.y]
-	return {"opened": opened, "room": _opened_room, "skipped": _is_skipped, "asked": _asked_room, "inside": saved}
+	return {"opened": opened, "deep": opened_deep, "room": _opened_room, "skipped": _is_skipped, "asked": _asked_room, "inside": saved}
 
 
 func from_data(data: Dictionary) -> void:
 	opened = int(data.get("opened", 0))
+	opened_deep = int(data.get("deep", 0))
 	_opened_room = int(data.get("room", NO_ROOM))
 	_is_skipped = data.get("skipped", false)
 	_asked_room = int(data.get("asked", NO_ROOM))
@@ -286,6 +317,7 @@ func from_data(data: Dictionary) -> void:
 		for key: String in ["left", "whole", "count"]:
 			if spot.has(key):
 				spot[key] = int(spot[key])
+		MineCaveGames.repair(spot)
 		for item: String in spot.get("gives", {}):
 			spot.gives[item] = int(spot.gives[item])
 
@@ -295,9 +327,9 @@ func _cell(step: Vector2i) -> Vector2i:
 	return Vector2i(first + step.x * _inside.side, _inside.row - step.y)
 
 
-func _chest(luck: RandomNumberGenerator) -> Dictionary:
+func _chest(luck: RandomNumberGenerator, more_ores := 0) -> Dictionary:
 	var gives := {Bag.GOLD: int(_content.chest_gold) + _ground.top() / int(_content.chest_gold_rows)}
-	for number: int in int(_content.chest_ores):
+	for number: int in int(_content.chest_ores) + more_ores:
 		var ore := MineOres.pick(luck, MineOres.PLAIN, _ground.top())
 		gives[ore] = gives.get(ore, 0) + 1
 	if luck.randf() < float(_content.chest_gem):

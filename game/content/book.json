@@ -22,6 +22,11 @@
       "finds": {
         "odd_cube": "Glowing cube", "odd_eye": "Stone eye", "odd_robot": "Small robot",
         "odd_key": "Humming key", "odd_mask": "Odd mask", "odd_star": "Star stone"
+      }},
+    "animals": {"name": "Cave animals", "bonus": "slimes", "percent": 50, "deep": true, "text": "More slimes, +2 ore each",
+      "finds": {
+        "animal_fish": "Blind fish", "animal_worm": "Glow worm", "animal_crab": "Cave crab",
+        "animal_bat": "Bat", "animal_snail": "Snail", "animal_spider": "White spider"
       }}
   }
 }

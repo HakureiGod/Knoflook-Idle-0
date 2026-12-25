@@ -120,21 +120,21 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 		var look := "ground"
 		if shown.hop >= 0.0:
 			look = "jump" if shown.hop < HOPS_FOR * 0.55 else "fall"
-		var picture := _picture(look)
-		var size := picture.get_size()
+		var shape := picture(look)
+		var size := shape.get_size()
 		var flat := roundf(3.0 * maxf(0.0, 1.0 - shown.hit / SQUASH)) if look == "ground" else 0.0
 		if look == "ground" and fmod(shown.age, 1.2) < 0.5:
 			flat = maxf(flat, 1.0)  # it breathes
 		var place := Rect2((shown.feet - Vector2(corner) - Vector2(size.x / 2.0 + flat, size.y - flat)).round(), size + Vector2(flat * 2.0, -flat))
-		on.draw_texture_rect(picture, place, false, Color(2.2, 2.2, 2.2) if shown.hit < FLASH and shown.slime.taps < _most() else Color.WHITE)
+		on.draw_texture_rect(shape, place, false, Color(2.2, 2.2, 2.2) if shown.hit < FLASH and shown.slime.taps < _most() else Color.WHITE)
 		if shown.slime.taps < _most():
-			_draw_taps(on, Vector2(place.get_center().x, place.position.y - 6.0).round(), shown.slime.taps)
+			draw_taps(on, Vector2(place.get_center().x, place.position.y - 6.0).round(), shown.slime.taps, _most())
 
 
 ## A dot for each tap it still takes.
-func _draw_taps(on: CanvasItem, at: Vector2, left: int) -> void:
-	var from := at - Vector2(_most() * 2.0, 0.0)
-	for number: int in _most():
+static func draw_taps(on: CanvasItem, at: Vector2, left: int, most: int) -> void:
+	var from := at - Vector2(most * 2.0, 0.0)
+	for number: int in most:
 		on.draw_rect(Rect2(from + Vector2(number * 4.0, 0.0), Vector2(5, 5)), Color.BLACK)
 	for number: int in left:
 		on.draw_rect(Rect2(from + Vector2(number * 4.0 + 1.0, 1.0), Vector2(3, 3)), GIVES_COLOR)
@@ -197,7 +197,7 @@ func _play(sound: String, loud := 0.8) -> void:
 		Sounds.play(sound, loud)
 
 
-static func _picture(look: String) -> Texture2D:
+static func picture(look: String) -> Texture2D:
 	if not _pictures.has(look):
 		_pictures[look] = MineLook.recolored(Art.picture("slime_" + look), GREEN)
 	return _pictures[look]

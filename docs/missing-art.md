@@ -34,6 +34,10 @@ In the game: **Your art** on the start screen.
 | Buttons for Mine, Workers, Workshop, Surface and More | Only the Upgrades, Inventory and Shop buttons |
 | The Caverns: its own blocks, drops and puddles | Your blocks in blue-grey; the water is drawn in code |
 | Slimes of The Caverns | Your blue slime, in green |
+| Bats | Your own, from Knoflook Nights, with a thin light edge |
+| Cave animals for the book: blind fish, glow worm, cave crab, snail, white spider | A placeholder of about 16 x 10; the bat is yours |
+| Big piece of iron, big piece of amber | A placeholder of 18 x 13 |
+| Underground pool with bubbles, glow worms on the blocks, flood water | Drawn in code |
 
 ## Milestone 3: Forest
 
