@@ -334,10 +334,20 @@ Changed by Dennis in step 6: caves and doors don't go on a list, they only come 
 
 ### While you are away
 
-- Workers and Drills go on at half pace, up to 8 hours, as in "Workers and time away".
-- One night in a new layer brings you about a third of the way through it. Never through a gate, and never past a boss.
-- Drills stop when their coal is gone, and Workers slow down when the pantry is empty. The return screen says so.
-- The return screen shows metres, ores, levels, and the events that are waiting.
+Chosen by Dennis on 25 December 2026, built in Milestone 2, step 3:
+
+- **Where:** Workers first go deeper, about a third of the layer in a full night (36 m to 72 m, for example), and then dig
+  ore from the walls, which is harder. A shorter time away goes less deep, and a break of less than about an hour and a
+  half leaves your room as it is. Never into the room of a closed gate.
+- **Pace:** half speed, for 8 hours at most, which can grow later. Your own Steady arm also digs at half speed.
+- **Caves, doors and events** are skipped. When there was a crack or a door in the room you left, it comes back later.
+- **Finds:** about one full night in three they found something: a gem, a gold nugget or a lump of ore.
+- **Coming back:** your Worker waves from a pile of ore. Tap it, it all flies to you, and a window tells how deep they
+  went, what came in, who gained levels and why they stopped. The mine waits until you have read it.
+- **Short breaks** under 5 minutes only give a note at the top.
+- One night of one Worker is worth about one good upgrade and 5 to 9 levels. The numbers are in
+  `game/areas/mine/content.json`, under night.
+- Later: Drills stop when their coal is gone, and Workers slow down when the pantry is empty. The window says so.
 
 ### What always stays yours
 
@@ -381,7 +391,7 @@ taps and uses power moves.
 - **Power moves:** they jump up in time, and cheer when 5 blocks or more break.
 - **When you let go:** the Steady arm still digs, and your Worker digs on. Rooms you don't dig yourself have no caves or
   doors; those come later. In a room with a crack, a door or the boss next, the last block is for you.
-- **Behind another tab** only your Worker digs on. While the game is closed they rest, until step 3.
+- **Behind another tab** only your Worker digs on. While the game is closed, see "While you are away".
 - **In a boss fight** they step aside.
 
 ### Levels and talents (chosen by Dennis, 25 December 2026)
@@ -523,7 +533,7 @@ Areas never talk to each other, only to the core. So a bug in the Farm can’t b
 
 Chosen on 23 December 2026. The numbers are in `game/content/`.
 
-- **Time away** counts for 8 hours at most, which can grow later, and Workers work as fast as when the game is open.
+- **Time away** counts for 8 hours at most, which can grow later, and Workers work at half speed.
 - **Coming back** shows one window: how long you were away, and what came in for each area.
 - **Items and gold** have no limit.
 - **Large numbers** are short: 12.3K, 4.56M. They are always rounded down.

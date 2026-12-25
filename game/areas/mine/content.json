@@ -34,6 +34,16 @@
     ]
   },
   "helper": {"from_depth": 30, "trapped": 3, "rocks_tougher": 2, "percent": 25, "moves_seconds": 0.5, "lands_seconds": 0.3},
+  "night": {
+    "pace": 0.5,
+    "layer_share": 0.33,
+    "wall_ore": 0.25,
+    "wall_tougher": 6,
+    "talent": 0.1,
+    "find_chance": 0.34,
+    "nugget": [100, 200],
+    "lump": [20, 40]
+  },
   "caves": {
     "every": 5,
     "first_room": 2,

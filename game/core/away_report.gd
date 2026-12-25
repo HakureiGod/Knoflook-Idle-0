@@ -1,0 +1,45 @@
+class_name AwayReport
+extends RefCounted
+## What happened while you were away: {seconds, counted, areas: [{id, title, items: {item: count}, story: more to tell,
+## see the area's stop_counting()}]}. It waits, also in the save file, until you have looked at it.
+
+
+## Two times away in a row, told as one.
+static func merge(old: Dictionary, new: Dictionary) -> Dictionary:
+	if old.is_empty():
+		return new
+	var both := new.duplicate(true)
+	both.seconds += old.seconds
+	both.counted += old.counted
+	for before: Dictionary in old.areas:
+		var same: Array = both.areas.filter(func(area: Dictionary) -> bool: return area.id == before.id)
+		if same.is_empty():
+			both.areas.append(before)
+			continue
+		var area: Dictionary = same[0]
+		for item: String in before.items:
+			area.items[item] = int(area.items.get(item, 0)) + int(before.items[item])
+		area.story = _merge_stories(before.story, area.story)
+	return both
+
+
+## Everything that came in, without the gold.
+static func ores_in(report: Dictionary) -> int:
+	var count := 0
+	for area: Dictionary in report.areas:
+		for item: String in area.items:
+			count += int(area.items[item]) if item != Bag.GOLD else 0
+	return count
+
+
+static func _merge_stories(old: Dictionary, new: Dictionary) -> Dictionary:
+	if old.is_empty() or new.is_empty():
+		return old if new.is_empty() else new
+	var both := new.duplicate(true)
+	both.from = old.from
+	both.find = old.find if new.find.is_empty() else new.find
+	for worker: Dictionary in both.workers:
+		for before: Dictionary in old.workers:
+			if int(before.number) == int(worker.number):
+				worker.was = before.was
+	return both

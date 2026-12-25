@@ -38,6 +38,7 @@ var _event: MineEventShow
 var _door: MineDoorShow
 var _boss: MineBossShow
 var _gate: MineGateShow
+var _night: MineNightShow
 var _had := 0  # charges, a moment ago
 var _hand := MineHand.new()
 ## The hand shows this until your first hit.
@@ -84,6 +85,8 @@ func set_rules(area_rules: AreaRules) -> void:
 		_wall.redraw()
 		_camera.top = _camera_goal())
 	_finger.pressed.connect(_boss.press)
+	_night = MineNightShow.new(rules, _bits, _loot)
+	_night.opened.connect(func() -> void: night_opened.emit())
 	_arm = MineArmShow.new(rules)
 	_arm.noted.connect(noted.emit)
 	_had = rules.charges.count()
@@ -119,6 +122,7 @@ func set_rules(area_rules: AreaRules) -> void:
 		_gate.draw_behind(_front, _corner())
 		_boss.draw_behind(_front, _corner())
 		_bits.draw(_front, _corner())
+		_night.draw(_front, _corner())
 		_helper.draw(_front, _corner())
 		if not _door.hides_worker() and not _boss.hides_worker():
 			_digger.draw(_front, _corner() + Vector2i(0, _boss.lift()))
@@ -132,6 +136,8 @@ func set_rules(area_rules: AreaRules) -> void:
 			_hand.draw(_front, _hand_place())
 		elif _door.hand_place() != Vector2.INF:
 			_hand.draw(_front, _door.hand_place() - Vector2(_corner()))
+		elif _night.hand_place() != Vector2.INF:
+			_hand.draw(_front, _night.hand_place() - Vector2(_corner()))
 		elif _cave.shows_flick() and not _strikes.is_busy() and not _boss.is_active():
 			var place := _cave.flick_place()
 			_hand.draw_flick(_front, place.at - Vector2(_corner()), place.side))
@@ -148,14 +154,34 @@ func _fit_world(world_size: Vector2i) -> void:
 func _notification(what: int) -> void:
 	if rules == null or what not in [NOTIFICATION_VISIBILITY_CHANGED, NOTIFICATION_EXIT_TREE]:
 		return
+	rules.is_paused = rules.is_paused and what != NOTIFICATION_EXIT_TREE
 	var is_shown := visible and what != NOTIFICATION_EXIT_TREE
 	rules.arm.watch(is_shown)
 	_helper.show_now(is_shown)
 	if is_shown:
-		_falls.forget()
-		_digger.settle_now()
-		_camera.top = _camera_goal()
-		_wall.redraw()
+		_settle()
+
+
+## Everything may be somewhere else now, so it goes there at once.
+func _settle() -> void:
+	_falls.forget()
+	_digger.settle_now()
+	_camera.top = _camera_goal()
+	_wall.redraw()
+
+
+## You know what happened, so the mine goes on.
+func end_night() -> void:
+	_night.is_told = false
+
+
+## You were away. Your Worker waits for you on a pile of what came in.
+func show_night(items: Dictionary, seconds: float) -> void:
+	_block = MineRules.NOWHERE
+	_next = {}
+	_night.start(items, seconds)
+	if not _cave.is_active() and not _boss.is_active():
+		_settle()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -164,6 +190,9 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _on_tapped() -> void:
+	if _night.is_active():
+		_night.open()
+		return
 	if _boss.is_active():
 		_boss.tap()
 		return
@@ -187,7 +216,7 @@ func _on_flicked(way: Vector2i, from: Vector2) -> void:
 	if _boss.is_active():
 		_boss.flick(way)
 		return
-	if _door.is_active():
+	if _door.is_active() or _night.is_active():
 		return
 	if _cave.is_active():
 		_cave.flick(way)
@@ -207,10 +236,13 @@ func _process(delta: float) -> void:
 	_door.pass_time(delta)
 	_boss.pass_time(delta)
 	_gate.pass_time(delta)
+	_night.pass_time(delta, _cave.is_active() or _boss.is_active() or _door.is_active() or _gate.is_opening())
+	_helper.on_pile = _night.height()
+	rules.is_paused = _night.is_active()
 	_helper.pass_time(delta, _boss.is_active())
 	_buttons.are_off = _boss.is_active()
 	var was_on: bool = rules.arm.is_on
-	_arm.pass_time(delta, _finger.state, _strikes.is_busy() or _cave.is_active() or _door.is_active() or _boss.is_active() or _gate.is_opening())
+	_arm.pass_time(delta, _finger.state, _strikes.is_busy() or _cave.is_active() or _door.is_active() or _boss.is_active() or _gate.is_opening() or _night.is_active())
 	if was_on and not rules.arm.is_on:
 		_rest = minf(_rest, rules.tap_seconds())  # you take over at once
 		_next = {}
@@ -243,6 +275,9 @@ func _go_to(place: Vector2i) -> void:
 func _want(wait: float) -> void:
 	if _cave.is_active():
 		_cave.want(wait)
+		return
+	if _night.is_active():
+		_night.open()
 		return
 	if _strikes.is_busy() or _door.is_active() or _boss.is_active():
 		return

@@ -28,6 +28,8 @@ var _loot: MineLoot
 var _effects: MineEffects
 var _figure: MineCrewDigger
 var _hops := 0
+## They stand on their pile of ore from the night: how high, in art pixels, or 0.
+var on_pile := 0
 ## Thrown rocks in the air: {from, to, age}.
 var _rocks: Array[Dictionary] = []
 ## Seconds since they stepped aside for a fight, or -1.
@@ -77,7 +79,7 @@ func show_now(shown: bool) -> void:
 
 ## is_fight: they step aside for the boss.
 func pass_time(delta: float, is_fight: bool) -> void:
-	_rules.helper.is_on = true
+	_rules.helper.is_on = on_pile == 0
 	if _figure == null:
 		if not _rules.helper.is_here() or _rules.caves.is_inside():
 			return
@@ -90,6 +92,10 @@ func pass_time(delta: float, is_fight: bool) -> void:
 	elif _away >= 0.0:
 		_away = -1.0
 		_figure.drop_in(COMES_FROM)
+	if on_pile > 0 and not _figure.waves:
+		_figure.settle_now()
+	_figure.waves = on_pile > 0
+	_figure.holds_pickaxe = on_pile == 0
 	_figure.pass_time(delta)
 	for rock: Dictionary in _rocks:
 		rock.age += delta
@@ -111,7 +117,7 @@ func dodge(result: Dictionary) -> void:
 
 func draw(on: CanvasItem, corner: Vector2i) -> void:
 	if _figure and _away < AWAY_FOR:
-		_figure.draw(on, corner)
+		_figure.draw(on, corner + Vector2i(0, on_pile))
 	for rock: Dictionary in _rocks:
 		var share: float = rock.age / ROCK_FLIES
 		var at: Vector2 = rock.from.lerp(rock.to, share) - Vector2(corner) - Vector2(0.0, sin(share * PI) * ROCK_OVER)

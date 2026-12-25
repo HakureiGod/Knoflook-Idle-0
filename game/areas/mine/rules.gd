@@ -31,8 +31,12 @@ var boss: MineBoss
 var gate: MineGate
 var arm: MineArm
 var helper: MineHelper
+var night: MineNight
 ## The column you dug in last.
 var last_column := START.x
+
+## You are told what happened while you were away, and nothing goes on until you know.
+var is_paused := false
 
 var _content: Dictionary = AreaList.content("mine")
 ## Decides what lies where. 0 is a mine without ores.
@@ -58,6 +62,7 @@ func _init() -> void:
 	gate = MineGate.new(self)
 	arm = MineArm.new(self)
 	helper = MineHelper.new(self)
+	night = MineNight.new(self)
 	_loose = MineLoose.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
 
@@ -205,7 +210,7 @@ func hit(cell: Vector2i, damage: int, ore_count := 1, is_yours := true) -> Dicti
 ## A hit of your Worker, on top of a column. You get all of the ore, and half of the experience.
 func help(cell: Vector2i, damage: int, ore_count: int) -> Dictionary:
 	var result := hit(cell, damage, ore_count, false)
-	result.experience = _experience_for(ground.whole_hits(result.origin))
+	result.experience = experience_for(ground.whole_hits(result.origin))
 	if result.broke:
 		if digger.x == cell.x:
 			_fall()
@@ -253,12 +258,17 @@ func status() -> String:
 
 
 func seconds_to_next() -> float:
-	return INF if _is_waiting() else maxf(0.0, minf(minf(events.seconds_to_next(), helper.seconds_to_next()), minf(_opens_in, _loose.seconds_to_next())))
+	if night.is_on:
+		return night.seconds_to_next()
+	return INF if is_waiting() or is_paused else maxf(0.0, minf(minf(events.seconds_to_next(), helper.seconds_to_next()), minf(_opens_in, _loose.seconds_to_next())))
 
 
-## In the air without digging, you drop to the ground after a moment. See also _is_waiting.
+## In the air without digging, you drop to the ground after a moment. See also is_waiting.
 func run(seconds: float) -> void:
-	if _is_waiting():
+	if night.is_on:
+		night.run(seconds)
+		return
+	if is_waiting() or is_paused:
 		return
 	events.run(seconds, self)
 	_rests_for += seconds
@@ -274,7 +284,7 @@ func run(seconds: float) -> void:
 
 
 ## In a side cave, while a door stands there, and in a fight with the boss the shaft waits.
-func _is_waiting() -> bool:
+func is_waiting() -> bool:
 	return caves.is_inside() or door.is_here() or boss.is_here()
 
 
@@ -297,10 +307,15 @@ func is_loose(column: int) -> bool:
 	return _loose.has(column)
 
 
-## While the game is closed your Worker rests, for now.
-func start_counting() -> void:
+## While the game is closed, see MineNight.
+func start_counting(seconds := 0.0) -> void:
 	super()
 	helper.is_on = false
+	night.start(seconds)
+
+
+func stop_counting() -> Dictionary:
+	return night.stop()
 
 
 func to_data() -> Dictionary:
@@ -332,7 +347,7 @@ func check_cleared() -> void:
 	events.check(arm.is_on)
 	if caves.holds_floor():
 		caves.hold(charges)
-	elif _opens_in == INF and ground.blocks_left() == 0 and not _is_waiting():
+	elif _opens_in == INF and ground.blocks_left() == 0 and not is_waiting():
 		if gate.knock():
 			return
 		_opens_in = gate.opens_after()
@@ -343,7 +358,7 @@ func check_cleared() -> void:
 func _open_floor() -> void:
 	var row := ground.floor_row()
 	sight.forget()
-	var block_experience := _experience_for(ground.toughness(row))
+	var block_experience := experience_for(ground.toughness(row))
 	_opens_in = INF
 	if gate.fills_up():
 		gate.refill()
@@ -362,14 +377,14 @@ func break_open(tough: int, ore: String, ore_count: int, is_yours := true) -> vo
 	broken += 1
 	if not ore.is_empty():
 		earn(ore, book.more(Book.ORE, ore_count))
-	_learn(_experience_for(tough) if is_yours else helper.half(_experience_for(tough)))
+	_learn(experience_for(tough) if is_yours else helper.half(experience_for(tough)))
 
 
 func _learn(experience: int) -> void:
 	skills.add(SKILL, book.more(Book.EXPERIENCE, experience))
 
 
-func _experience_for(tough: int) -> int:
+func experience_for(tough: int) -> int:
 	return int(_content.experience) + tough - int(_content.hits)
 
 

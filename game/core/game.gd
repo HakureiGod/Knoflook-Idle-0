@@ -16,6 +16,9 @@ var areas: Array[AreaRules] = []
 ## The time on the phone up to which everything has been played, in seconds since 1970.
 var seen := 0.0
 
+## What happened while you were away and you did not look at yet, or {}. See AwayReport.
+var report: Dictionary = {}
+
 ## Saved parts of areas this version doesn't have. They are kept, not deleted.
 var _unknown_areas: Dictionary = {}
 
@@ -41,7 +44,7 @@ func area(id: String) -> AreaRules:
 
 
 ## Plays up to this time on the phone. After a long gap it returns what happened while you were away:
-## {seconds, counted, areas: [{title, items}]}, otherwise {}.
+## see AwayReport. Otherwise {}.
 func play_until(now: float) -> Dictionary:
 	var gap := now - seen
 	seen = now
@@ -71,6 +74,7 @@ func to_data() -> Dictionary:
 		"crew": crew.to_data(),
 		"unlocks": unlocks.to_data(),
 		"new": unlocks.new_to_data(),
+		"report": report,
 		"areas": parts,
 	}
 
@@ -83,6 +87,7 @@ func from_data(data: Dictionary) -> void:
 	skills.from_data(data.get("skills", {}))
 	book.from_data(data.get("book", {}))
 	crew.from_data(data.get("crew", {}))
+	report = data.get("report", {})
 	unlocks.from_data(data.get("unlocks", []), data.get("new", []))
 	_unknown_areas = data.get("areas", {}).duplicate(true)
 	for area: AreaRules in areas:
@@ -95,10 +100,11 @@ func from_data(data: Dictionary) -> void:
 func _catch_up(gap: float) -> Dictionary:
 	var counted := minf(gap, away_limit())
 	for area: AreaRules in areas:
-		area.start_counting()
+		area.start_counting(counted)
 	Clock.advance(areas, counted)
-	var report := {"seconds": gap, "counted": counted, "areas": []}
+	var told := {"seconds": gap, "counted": counted, "areas": []}
 	for area: AreaRules in areas:
+		var story := area.stop_counting()
 		if not area.earned.is_empty():
-			report.areas.append({"title": area.title, "items": area.earned.duplicate()})
-	return report
+			told.areas.append({"id": area.id, "title": area.title, "items": area.earned.duplicate(), "story": story})
+	return told

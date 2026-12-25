@@ -113,6 +113,12 @@ func enter_room() -> void:
 			_rules.door.ask_here()
 
 
+## You skip what is in this room, because your Workers go on while you are away. It comes in a later one.
+func owe_here() -> void:
+	_owed_caves += 1 if kept_for() == "crack" else 0
+	_owed_doors += 1 if _rules.door.is_due() else 0
+
+
 ## The mine is on the screen now, or not any more. Without you everything there goes on by itself.
 func watch(watched: bool) -> void:
 	is_watched = watched

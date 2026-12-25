@@ -2,13 +2,14 @@ extends Node
 ## Runs the game on every screen: lets time pass, saves, and catches up when you come back.
 ## Loaded by Godot itself (an autoload), so every screen can use Session.game.
 
-## You were away long enough to show what came in. Screens ask for it with take_report().
+## You were away long enough to show what came in. It is in game.report until you looked at it.
 signal came_back
+## You were away only a moment: how many ores came in.
+signal looked_away(ores: int)
 
 var game: Game
 
 var _file := SaveFile.new()
-var _report: Dictionary = {}
 var _since_save := 0.0
 
 
@@ -19,10 +20,13 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var report := game.play_until(Time.get_unix_time_from_system())
 	if not report.is_empty():
-		save()
-		if report.seconds >= Content.file("time").report_from_seconds and not report.areas.is_empty():
-			_report = report
+		var is_long: bool = report.seconds >= Content.file("time").report_from_seconds or not game.report.is_empty()
+		if is_long and not report.areas.is_empty():
+			game.report = AwayReport.merge(game.report, report)
 			came_back.emit()
+		elif not report.areas.is_empty():
+			looked_away.emit(AwayReport.ores_in(report))
+		save()
 	_since_save += delta
 	if _since_save >= Content.file("time").save_every_seconds:
 		save()
@@ -38,13 +42,6 @@ func save() -> void:
 	_since_save = 0.0
 	if not _file.write(game.to_data()):
 		push_warning("The game could not be saved")
-
-
-## What came in while you were away, once. {} if there is nothing to show.
-func take_report() -> Dictionary:
-	var report := _report
-	_report = {}
-	return report
 
 
 func start_over() -> void:

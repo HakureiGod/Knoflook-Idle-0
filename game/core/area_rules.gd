@@ -52,8 +52,14 @@ func from_data(_data: Dictionary) -> void:
 	pass
 
 
-func start_counting() -> void:
+## The game was closed for this long, and that time is played now.
+func start_counting(_seconds := 0.0) -> void:
 	earned.clear()
+
+
+## That time is over. Returns what more there is to tell about it, or {}.
+func stop_counting() -> Dictionary:
+	return {}
 
 
 ## Adds something to the bag and counts it. Areas use this instead of the bag itself.

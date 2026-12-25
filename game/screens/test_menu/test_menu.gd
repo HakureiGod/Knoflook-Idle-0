@@ -15,11 +15,18 @@ var _sure_left := 0.0
 
 
 func _ready() -> void:
-	%Deeper.text = "%d rooms deeper" % ROOMS
+	%Deeper.text = "+%d rooms" % ROOMS
 	%Deeper.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")
 		mine.skip_rooms(ROOMS)
 		_message.text = "You are at %d m" % mine.depth())
+	%Away.pressed.connect(func() -> void:
+		var hours := float(Content.file("time").away_hours)
+		if Session.game.crew.workers.is_empty() and Session.game.area("mine").arm.level == 0:
+			_message.text = "Free a Worker first"
+			return
+		Session.game.seen -= hours * 3600.0
+		_message.text = "8 hours later. Go back now")
 	%Learn.pressed.connect(func() -> void:
 		Session.game.skills.add(MineRules.SKILL, 50)
 		_message.text = "Mining level %d" % Session.game.skills.level(MineRules.SKILL))

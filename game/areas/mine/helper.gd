@@ -15,7 +15,7 @@ signal found_gem(gem: String, at: Vector2i)
 const AREA := "mine"
 const NONE := -1
 
-## The screen turns this on. Digging while the game is closed comes later.
+## The screen turns this on. For digging while the game is closed, see MineNight.
 var is_on := false
 var column := MineRules.COLUMNS - 1
 var talents: MineTalents
@@ -65,7 +65,11 @@ func trapped() -> Array[Worker]:
 
 ## Seconds between two hits.
 func hit_seconds() -> float:
-	return _rules.hold_seconds() * 100.0 / float(_content.percent) / worker().speed()
+	return hit_seconds_of(worker())
+
+
+func hit_seconds_of(who: Worker) -> float:
+	return _rules.hold_seconds() * 100.0 / float(_content.percent) / who.speed()
 
 
 ## The column you should leave to them while there is another one, or NONE.

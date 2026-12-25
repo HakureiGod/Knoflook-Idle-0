@@ -1,5 +1,5 @@
 {
   "away_hours": 8,
-  "report_from_seconds": 60,
+  "report_from_seconds": 300,
   "save_every_seconds": 5
 }

@@ -32,10 +32,20 @@ theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
 text = "For testing only"
 horizontal_alignment = 1
 
-[node name="Deeper" type="Button" parent="Middle/Lines"]
+[node name="Far" type="HBoxContainer" parent="Middle/Lines"]
+layout_mode = 2
+
+[node name="Deeper" type="Button" parent="Middle/Lines/Far"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = ""
+
+[node name="Away" type="Button" parent="Middle/Lines/Far"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "8h away"
 
 [node name="Levels" type="HBoxContainer" parent="Middle/Lines"]
 layout_mode = 2

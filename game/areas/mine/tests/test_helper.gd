@@ -141,14 +141,6 @@ func test_while_nobody_plays() -> void:
 	check_equal(mine.ground.room, mine.gate.room() - 1, "never on to the boss")
 
 
-func test_they_rest_while_the_game_is_closed() -> void:
-	var mine := _with_worker("quick_hands")
-	mine.arm.is_on = true
-	mine.start_counting()
-	mine.run(30.0)
-	check_equal(mine.helper.worker().blocks, 0, "nothing")
-
-
 func test_behind_another_tab() -> void:
 	var mine := _with_worker("quick_hands")
 	mine.arm.level = 1

@@ -59,6 +59,12 @@ func _ready() -> void:
 	super()
 	_show_mine()
 	_show_news()
+	Session.came_back.connect(_show_away)
+	Session.looked_away.connect(func(ores: int) -> void:
+		if ores > 0:
+			_show_note("While you were away: +%d ore" % ores))
+	_mine.night_opened.connect(_tell_away)
+	_show_away()
 
 
 func _fit() -> void:
@@ -216,6 +222,33 @@ func _show_news() -> void:
 	_surface_tab.show_dot(not new_titles.is_empty())
 	if not new_titles.is_empty():
 		_show_note("New: %s" % ", ".join(new_titles))
+
+
+## You were away. In the mine a pile of ore waits, and tapping it opens the window with the story.
+func _show_away() -> void:
+	var report: Dictionary = Session.game.report
+	if report.is_empty():
+		return
+	_show_news()
+	for area: Dictionary in report.areas:
+		if not area.story.is_empty():
+			if is_instance_valid(_area_window):
+				_area_window.close()
+			_show_mine()
+			_mine.show_night(area.items, report.seconds)
+			return
+	_tell_away()
+
+
+func _tell_away() -> void:
+	if Session.game.report.is_empty():
+		return
+	if is_instance_valid(_area_window):
+		_area_window.close()  # never a window on a window
+	var window := AwayWindow.new(Session.game.report, Session.game.crew, pixel)
+	window.closed.connect(_mine.end_night)
+	_show_window(window)
+	Session.game.report = {}
 
 
 func _show_crew_dot() -> void:
