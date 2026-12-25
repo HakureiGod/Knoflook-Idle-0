@@ -132,7 +132,7 @@ func _hit() -> void:
 func own_dirt() -> Array[Vector2i]:
 	var tops: Array[Vector2i] = []
 	for other: int in MineRules.COLUMNS:
-		if other != _your_column() and _has_dirt(other):
+		if other != your_column() and _has_dirt(other):
 			tops.append(_rules.top_of(other) + Vector2i.DOWN)
 	return tops
 
@@ -168,19 +168,21 @@ func _strike(block: Vector2i, times: float, talent: String) -> Dictionary:
 
 ## Their own column while there is something left in it, else the one furthest away from you.
 func _best_column() -> int:
-	var yours := _your_column()
+	var yours := your_column()
 	if column != yours and _has_dirt(column):
 		return column
-	var best := NONE
-	for other: int in MineRules.COLUMNS:
-		if other == yours or not _has_dirt(other):
-			continue
-		if best == NONE or talents.prefers(other, best) or (not talents.prefers(best, other) and _far(other) > _far(best)):
-			best = other
+	# The column of the Drill only when there is no other one.
+	for leaves: int in [_rules.drill.own_column(), NONE]:
+		var best := NONE
+		for other: int in MineRules.COLUMNS:
+			if other == yours or other == leaves or not _has_dirt(other):
+				continue
+			if best == NONE or talents.prefers(other, best) or (not talents.prefers(best, other) and _far(other) > _far(best)):
+				best = other
+		if best != NONE:
+			return best
 	# The last column you share, but its last block is yours.
-	if best == NONE and yours != NONE and _blocks_in(yours) > 1:
-		return yours
-	return best
+	return yours if yours != NONE and blocks_in(yours) > 1 else NONE
 
 
 func _far(other: int) -> int:
@@ -188,7 +190,7 @@ func _far(other: int) -> int:
 
 
 ## The column you are working on, or NONE while you do nothing.
-func _your_column() -> int:
+func your_column() -> int:
 	return NONE if _rules.arm.is_on and not _rules.arm.digs() else _rules.last_column
 
 
@@ -196,5 +198,5 @@ func _has_dirt(other: int) -> bool:
 	return _rules.ground.is_dirt(_rules.top_of(other) + Vector2i.DOWN)
 
 
-func _blocks_in(other: int) -> int:
+func blocks_in(other: int) -> int:
 	return _rules.ground.dirt_left().filter(func(block: Vector2i) -> bool: return block.x == other).size()

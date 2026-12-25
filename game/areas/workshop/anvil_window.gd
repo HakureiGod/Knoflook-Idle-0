@@ -7,7 +7,7 @@ const DONE_COLOR := Color("5ff2c8")
 var _rules: WorkshopRules
 var _chosen := ""
 var _kind := ""
-var _tabs := HBoxContainer.new()
+var _tabs := HFlowContainer.new()
 var _things := HBoxContainer.new()
 var _name: Label
 var _about: Label
@@ -28,10 +28,12 @@ func _init(rules: WorkshopRules, pixel_size: int) -> void:
 	_about.custom_minimum_size.y = 33 * pixel  # room for three lines, so nothing jumps
 	lines.add_child(_cost)
 	_cost.custom_minimum_size.y = 13 * pixel
-	for row: HBoxContainer in [_tabs, _things, _cost]:
+	_tabs.alignment = FlowContainer.ALIGNMENT_CENTER
+	for row: HBoxContainer in [_things, _cost]:
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
-	for row: HBoxContainer in [_tabs, _things]:
-		row.add_theme_constant_override("separation", 2 * pixel)
+	_things.add_theme_constant_override("separation", 2 * pixel)
+	for way: String in ["h_separation", "v_separation"]:
+		_tabs.add_theme_constant_override(way, 2 * pixel)
 	_time = add_text("")
 	_make.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_make.pressed.connect(_on_make)

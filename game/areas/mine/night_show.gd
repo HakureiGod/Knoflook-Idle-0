@@ -139,7 +139,7 @@ func _best_column() -> int:
 	for column: int in MineRules.COLUMNS:
 		var steps := absi(column - _rules.digger.x)
 		var far := absi(_rules.top_of(column).y - _rules.digger.y) * 2.0 + absi(steps - 2)
-		if steps > 0 and far < least:
+		if steps > 0 and far < least and (column != _rules.drill.column or not _rules.drill.is_here()):
 			least = far
 			best = column
 	return best

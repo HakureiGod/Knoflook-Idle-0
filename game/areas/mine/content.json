@@ -41,6 +41,7 @@
   "light": {"reach": 80, "bright_reach": 116, "glints_within": 100},
   "forge_from": 45,
   "helper": {"from_depth": 30, "trapped": 3, "rocks_tougher": 2, "percent": 25, "moves_seconds": 0.5, "lands_seconds": 0.3},
+  "drill": {"from": 104, "percent": 40, "tank": 30, "coal_seconds": 60, "bite_seconds": 0.3, "moves_seconds": 0.75, "low": 5},
   "night": {
     "pace": 0.5,
     "layer_share": 0.33,

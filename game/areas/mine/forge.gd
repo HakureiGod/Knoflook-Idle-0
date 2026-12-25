@@ -20,5 +20,10 @@ func is_near() -> bool:
 	return not is_found() and _rules.ground.top() >= int(AreaList.content("mine").forge_from)
 
 
+## What waits in the next side cave, once in a game. The forge goes first.
+func next_special() -> String:
+	return MineCaves.FORGE if is_near() else MineCaves.DRILL if _rules.drill.is_near() else ""
+
+
 func find() -> void:
 	_rules.gear.add(ANVIL)

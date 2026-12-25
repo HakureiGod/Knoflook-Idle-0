@@ -95,7 +95,7 @@ func _card(worker: Worker) -> Control:
 	bar.custom_minimum_size.y = 5 * _pixel
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.add_child(bar)
-	add_text(words, "Digs in the mine" if worker.job == "mine" else "Has no job yet", SOFT_COLOR)
+	add_text(words, "Digs in the mine" if worker.job == "mine" else "Rides the Drill" if worker.job == MineDrill.JOB else "Has no job yet", SOFT_COLOR)
 	var done := add_text(words, "", SOFT_COLOR)
 	var choice := add_text(words, "Choose a talent!", WorkerPage.DONE_COLOR)
 	_live.append({"worker": worker, "level": level, "bar": bar, "done": done, "choice": choice})

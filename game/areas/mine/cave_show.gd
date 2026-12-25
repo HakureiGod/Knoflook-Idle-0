@@ -16,7 +16,7 @@ const BLOCK := PixelSize.BLOCK
 ## What your Worker holds up.
 const LIFTED: Array[String] = [MineCaves.FIND, MineCaves.HANDLE]
 ## What stays in its place in the back.
-const STANDS: Array[String] = [MineCaves.CHEST, MineCaves.CAMP, MineCaves.FORGE]
+const STANDS: Array[String] = [MineCaves.CHEST, MineCaves.CAMP, MineCaves.FORGE, MineCaves.DRILL]
 const SLIDES := 6.0  # higher slides faster
 const REST := 0.75  # seconds after you took something
 const LOOKS_FOR := 0.5  # seconds before you start on the first thing
@@ -154,7 +154,7 @@ func _hold_up(picture: Texture2D, name: String) -> void:
 
 ## Lanterns that burn in the cave.
 func lights() -> PackedVector2Array:
-	if _stands.get("kind", "") not in [MineCaves.CAMP, MineCaves.FORGE] or not is_active():
+	if _stands.get("kind", "") not in [MineCaves.CAMP, MineCaves.FORGE, MineCaves.DRILL] or not is_active():
 		return []
 	return [Vector2(_middle_of(6), _floor() - 18.0)]
 
@@ -271,6 +271,13 @@ func _go_on() -> void:
 			Input.vibrate_handheld(150)
 			_bits.ring(result.at)
 			noted.emit("Your Workshop is open!")
+		MineCaves.DRILL:
+			_stands = {}
+			_hold_up(Art.picture("drill_1"), "Broken Drill")
+			Sounds.play("bonus")
+			Input.vibrate_handheld(150)
+			_bits.ring(result.at)
+			noted.emit("Repair it on the Anvil!")
 		MineCaves.HANDLE:
 			_hold_up(MineGatePicture.handle(), "Old gate handle")
 			Sounds.play("bonus")
@@ -340,8 +347,8 @@ func _draw_stands(on: CanvasItem, corner: Vector2i) -> void:
 		if is_closed:
 			_sparkle(on, Vector2(x, _floor() - corner.y - 9.0), 11.0)
 		return
-	if _stands.kind == MineCaves.FORGE:
-		_draw_standing(on, Art.picture("anvil"), x, corner.y, 0.0)
+	if _stands.kind in [MineCaves.FORGE, MineCaves.DRILL]:
+		_draw_standing(on, Art.picture("anvil" if _stands.kind == MineCaves.FORGE else "drill_1"), x, corner.y, 0.0)
 		_draw_standing(on, Art.picture("old_lantern"), _middle_of(6) - corner.x, corner.y, 0.0)
 		_sparkle(on, Vector2(x, _floor() - corner.y - 9.0), 14.0)
 		return

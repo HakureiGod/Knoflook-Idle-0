@@ -63,6 +63,8 @@ func _tell(area: Dictionary, crew: Crew) -> void:
 	_add_items(came_in, items)
 	for told: Dictionary in story.workers:
 		_add_worker(crew.workers[int(told.number)], int(told.was))
+	if story.has("drill"):
+		_add_soft("The Drill ran out of coal after %s" % NumberText.time(float(story.drill.stopped)))
 	if story.gate:
 		_add_soft("The gate stopped %s" % _who.replace("They", "them").to_lower())
 	_add_soft("%s dug in the walls" % ("Then " + _who.to_lower() if story.to > story.from else _who))

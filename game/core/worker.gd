@@ -87,7 +87,12 @@ func speed() -> float:
 
 ## How hard they hit, with their level and their pickaxe.
 func damage() -> float:
-	return (1.0 + ((level() - 1) / 2) * float(Content.file("workers").level_damage)) * gear_times("damage")
+	return own_damage() * gear_times("damage")
+
+
+## The same without their pickaxe, for on a machine.
+func own_damage() -> float:
+	return 1.0 + ((level() - 1) / 2) * float(Content.file("workers").level_damage)
 
 
 ## How many times better their gear makes them at this.

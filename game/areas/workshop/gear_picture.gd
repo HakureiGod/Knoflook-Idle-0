@@ -18,6 +18,10 @@ static func _make(id: String) -> Texture2D:
 	var data: Dictionary = AreaList.content("workshop").gear[id]
 	if data.has("picture"):
 		return Art.picture(data.picture)
+	if data.has("icon"):
+		return Art.picture(data.icon)
+	if data.kind == "drill":
+		return DrillPicture.bit(data.metal) if data.piece == "bit" else Art.picture("%s_%s" % [data.piece, data.metal])
 	if data.has("is_item"):
 		return Art.picture(Content.item(id).picture)
 	match data.piece:

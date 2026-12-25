@@ -47,7 +47,7 @@ func _slot(piece: String) -> Button:
 	var id := _worker.wears[piece]
 	var button := TabButton.new("%s\n%s" % [NAMES[piece], _worker.metal_of(piece).capitalize() if id != "" else "Tap to give"
 		if not Crew.gear_for(piece, Session.game.gear).is_empty() else "None yet"], "")
-	button.set_picture(GearPicture.of(id) if id != "" else _shadow(piece))
+	button.set_picture(GearPicture.of(id) if id != "" else shadow("crew_copper_%s" % piece))
 	button.fit(_pixel)
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.show_chosen(piece == _open)
@@ -85,8 +85,9 @@ func _give(id: String) -> void:
 
 
 ## What could be there, in one dark colour.
-static func _shadow(piece: String) -> Texture2D:
-	var image := GearPicture.of("crew_copper_%s" % piece).get_image()
+static func shadow(id: String) -> Texture2D:
+	var image := GearPicture.of(id).get_image()
+	image.convert(Image.FORMAT_RGBA8)
 	for y: int in image.get_height():
 		for x: int in image.get_width():
 			if image.get_pixel(x, y).a > 0.0:

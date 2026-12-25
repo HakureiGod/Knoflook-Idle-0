@@ -76,24 +76,24 @@ func next_after(cell: Vector2i, digger: Vector2i) -> Vector2i:
 
 ## The next one after this block when nothing comes into its place: the one behind it, or see next_block.
 ## falls_into: tells what falls into a cell.
-func go_on(block: Vector2i, digger: Vector2i, from_top: bool, leaves: int, falls_into: Callable) -> Vector2i:
+func go_on(block: Vector2i, digger: Vector2i, from_top: bool, leaves: Array[int], falls_into: Callable) -> Vector2i:
 	var side := signi(block.x - digger.x) if block != NOWHERE else 0
 	var behind := block + Vector2i(side, 0)
-	if side != 0 and behind.x != leaves and not from_top and (can_dig(behind) or falls_into.call(behind) == behind):
+	if side != 0 and behind.x not in leaves and not from_top and (can_dig(behind) or falls_into.call(behind) == behind):
 		return behind
 	return next_block(digger, side, from_top, leaves)
 
 
 ## The next block when nothing falls into place: under you, or else in the nearest column. side: where to look
 ## first. from_top: from the top of that column, else from the ground. It can still be falling into its
-## place. leaves: the column of your Worker, that you only go to when it is the last one. NOWHERE when all is gone.
-func next_block(digger: Vector2i, side: int, from_top: bool, leaves := MineGround.NONE) -> Vector2i:
+## place. leaves: the columns of your Worker and your Drill, that you only go to when no others are left. NOWHERE when all is gone.
+func next_block(digger: Vector2i, side: int, from_top: bool, leaves: Array[int] = []) -> Vector2i:
 	if can_dig(digger + Vector2i.DOWN):
 		return digger + Vector2i.DOWN
 	var first := side if side != 0 else 1
 	for distance: int in MineGround.COLUMNS:
 		for column: int in [digger.x + first * distance, digger.x - first * distance]:
-			if column < 0 or column >= MineGround.COLUMNS or column == leaves or _ground.is_floor(top_of(column).y + 1):
+			if column < 0 or column >= MineGround.COLUMNS or column in leaves or _ground.is_floor(top_of(column).y + 1):
 				continue
 			if distance == 0 and _ground.is_under_dirt(digger):
 				continue  # it comes down by itself, and brings you up
@@ -102,7 +102,7 @@ func next_block(digger: Vector2i, side: int, from_top: bool, leaves := MineGroun
 			if not from_top and (is_waiting or can_dig(lowest)):
 				return lowest
 			return top_of(column) + Vector2i.DOWN
-	return NOWHERE if leaves == MineGround.NONE else next_block(digger, side, from_top)
+	return NOWHERE if leaves.is_empty() else next_block(digger, side, from_top, leaves.slice(0, -1))
 
 
 ## The last open cell of a row, on that side, or otherwise when it has none.

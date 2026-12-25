@@ -11,6 +11,8 @@ const ROCK_SHADE := Color(0.42, 0.42, 0.5)
 const FURNACE := -58.0
 const ANVIL := 56.0
 const BARS := -8.0
+## The Drill hangs on a chain, over your bars.
+const DRILL := Vector2(-8.0, -92.0)
 ## Where you stand with nothing to do.
 const IDLE := 26.0
 const FLAMES: Array[Color] = [Color("e43b44"), Color("f77622"), Color("fee761")]
@@ -93,6 +95,21 @@ func draw_things(on: CanvasItem, time: float) -> void:
 	var anvil := Art.picture("anvil")
 	on.draw_texture(stump, Vector2(middle + ANVIL - floorf(stump.get_width() / 2.0), floor_y - stump.get_height() + 1.0))
 	on.draw_texture(anvil, Vector2(middle + ANVIL - floorf(anvil.get_width() / 2.0), anvil_top().y - 2.0))
+
+
+func drill_box() -> Rect2:
+	return Rect2(Vector2(middle, floor_y) + DRILL - Vector2(12.0, 0.0), Vector2(24.0, 34.0))
+
+
+## With how much coal is in it.
+func draw_drill(on: CanvasItem, drill: MineDrill, time: float) -> void:
+	var picture: Texture2D = DrillPicture.frames(_rules.gear.metal_of("bit"))[0]
+	var at := (Vector2(middle, floor_y) + DRILL + Vector2(roundf(sin(time * 0.9)), 0.0)).round()
+	var top := floor_y - HIGH * BLOCK + 9.0
+	for link: int in ceili((at.y - top) / 4.0):
+		on.draw_rect(Rect2(at.x - 1.0, top + link * 4.0, 2.0, 3.0), Color.BLACK if link % 2 == 0 else COLD)
+	on.draw_texture(picture, at - Vector2(7.0, 0.0))
+	DrillGauge.draw_on(on, Rect2(at + Vector2(-12.0, 27.0), Vector2(24.0, 5.0)), drill, 1.0)
 
 
 func _draw_beams(on: CanvasItem) -> void:

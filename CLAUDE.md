@@ -3,7 +3,7 @@
 An idle mining game for Android phones, upright and played with one thumb. Rebuilt from zero in
 Godot 4.8 with GDScript. The full plan is `docs/plan.md`: read it before starting any work.
 
-**Now:** Milestone 2 (Workers and Workshop): step 1, the first Worker, is approved. So is step 2, levels and talents. So is step 3, time away. Step 4, the Furnace and Anvil, comes in two parts: part 1 (the Workshop, bars, pickaxes of metal and the bronze gear) is approved. Part 2 (your armour, gear for Workers, dynamite, the ore magnet and the bright lantern) is built and waits for his verdict. After that comes step 5, the first Drill: ask him detailed questions first. Milestone 0 is done (gate met on 23 December 2026) and Milestone 1, the mine, too (gate met on 24 December 2026). Update this line whenever a step is finished.
+**Now:** Milestone 2 (Workers and Workshop): step 1, the first Worker, is approved. So is step 2, levels and talents. So is step 3, time away. So is step 4, the Furnace and Anvil. Step 5, the first Drill, is built (0.2.8-alpha) and waits for his verdict. After that comes step 6, the ores and looks of The Caverns: ask him detailed questions first. Milestone 0 is done (gate met on 23 December 2026) and Milestone 1, the mine, too (gate met on 24 December 2026). Update this line whenever a step is finished.
 
 ## Working with Dennis
 

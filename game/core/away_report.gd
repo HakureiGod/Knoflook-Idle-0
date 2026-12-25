@@ -40,6 +40,8 @@ static func _merge_stories(old: Dictionary, new: Dictionary) -> Dictionary:
 	var both := new.duplicate(true)
 	both.from = old.from
 	both.find = old.find if new.find.is_empty() else new.find
+	if old.has("drill") and not both.has("drill"):
+		both.drill = old.drill
 	for worker: Dictionary in both.workers:
 		for before: Dictionary in old.workers:
 			if int(before.number) == int(worker.number):

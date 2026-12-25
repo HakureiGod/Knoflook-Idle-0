@@ -1,6 +1,6 @@
 class_name MineNight
 extends RefCounted
-## Digging while the game is closed: your Workers, and your own Steady arm a little. First they go some rooms
+## Digging while the game is closed: your Workers, your Drill until its coal is gone, and your own Steady arm a little. First they go some rooms
 ## deeper, and then they dig ore from the walls. Caves, doors and events are only there when you play.
 
 const LIMIT_IN := 3600.0  # seconds in an hour
@@ -14,7 +14,7 @@ var _content: Dictionary = AreaList.content("mine").night
 var _rules: MineRules
 var _luck := RandomNumberGenerator.new()
 ## Everyone who digs: {who: a Worker, or null for your arm, cell: their block, or NOWHERE in the walls, ore, left:
-## seconds until it breaks}.
+## seconds until it breaks, drill: if they ride it, burned: the coal this block takes}.
 var _diggers: Array[Dictionary] = []
 ## The blocks of this room nobody works on yet.
 var _blocks: Array[Vector2i] = []
@@ -23,6 +23,8 @@ var _goes_down := false
 var _is_moved := false
 ## What to tell when you come back. See stop().
 var _story: Dictionary = {}
+## Seconds since you left.
+var _for := 0.0
 
 
 func _init(rules: MineRules) -> void:
@@ -47,12 +49,14 @@ func start(seconds: float) -> void:
 	_diggers.clear()
 	_blocks.clear()
 	_is_moved = false
+	_for = 0.0
 	_story = {"from": _rules.depth(), "gate": false, "workers": [], "find": {}}
 	if _rules.crew:
 		for number: int in _rules.crew.workers.size():
 			var who := _rules.crew.workers[number]
-			if who.job == MineHelper.AREA:
-				_diggers.append({"who": who})
+			var rides := who == _rules.drill.rider()
+			if who.job == MineHelper.AREA or (rides and _rules.drill.has_coal()):
+				_diggers.append({"who": who, "drill": rides})
 				_story.workers.append({"number": number, "was": who.level()})
 	if _rules.arm.level > 0:
 		_diggers.append({"who": null})
@@ -88,9 +92,14 @@ func seconds_to_next() -> float:
 
 
 func run(seconds: float) -> void:
+	_for += seconds
 	for digger: Dictionary in _diggers:
 		digger.left -= seconds
 		if digger.left <= Clock.SAME_MOMENT:
+			if digger.get("is_out", false):
+				digger.left = INF
+				_story.drill = {"stopped": _for}
+				continue
 			_break(digger)
 			_take_block(digger)
 
@@ -126,6 +135,23 @@ func _take_block(digger: Dictionary) -> void:
 	digger.left = _seconds_for(digger, hits)
 	if digger.cell == MineRules.NOWHERE:
 		digger.left *= float(_content.wall_tougher)
+	if digger.get("drill", false):
+		_burn(digger)
+
+
+## The coal for this block. Without enough of it the Drill stops halfway, and leaves the block to the others.
+func _burn(digger: Dictionary) -> void:
+	var drill := _rules.drill
+	var most := drill.lasts() / float(_content.pace)
+	if digger.left <= most:
+		drill.coal = maxf(0.0, drill.coal - digger.left * float(_content.pace) * drill.burns())
+		return
+	drill.coal = 0.0
+	digger.left = most
+	digger.is_out = true
+	if digger.cell != MineRules.NOWHERE:
+		_blocks.push_front(digger.cell)
+		digger.cell = MineRules.NOWHERE
 
 
 func _go_deeper() -> void:
@@ -140,6 +166,8 @@ func _seconds_for(digger: Dictionary, hits: int) -> float:
 	var who: Worker = digger.who
 	var damage := float(_rules.power())
 	var each := _rules.arm.hit_seconds()
+	if digger.get("drill", false):
+		return hits / _rules.drill.power(who, digger.ore != "") / who.gear_times("night") / _rules.events.slowness() / float(_content.pace)
 	if who:
 		damage *= who.damage() * (who.strength("ore_damage") if digger.ore != "" else 1.0)
 		var chosen := who.talents.filter(func(talent: String) -> bool: return talent != "").size()
@@ -156,7 +184,7 @@ func _break(digger: Dictionary) -> void:
 		tough = ground.whole_hits(ground.origin(digger.cell))
 		ground.take_hits(digger.cell, ground.hits_left(digger.cell))
 	if who:
-		count *= 2 if _luck.randf() < who.strength("extra_ore", 0.0) else 1
+		count *= _rules.drill.pieces(who) if digger.get("drill", false) else 2 if _luck.randf() < who.strength("extra_ore", 0.0) else 1
 		who.blocks += 1
 		who.experience += _rules.experience_for(tough)
 		who.ores += count if digger.ore != "" else 0

@@ -28,7 +28,7 @@ In the game: **Your art** on the start screen.
 | --- | --- |
 | Bars, in every metal | Copper and bronze: a placeholder |
 | Anvil, and its button | A placeholder, and your small furnace on the Workshop button |
-| Drill upgrades: Engine, Tank, Cart | Nothing; the bits exist in four metals |
+| Drill upgrades: Engine, Tank, Cart, in copper and bronze | A placeholder of 15 x 13; the bits are yours, bronze is a recolour |
 | Talents and traits | Only a placeholder |
 | Helmet and chestplate as items: only the chestplate | A placeholder, see The Workshop |
 | Buttons for Mine, Workers, Workshop, Surface and More | Only the Upgrades, Inventory and Shop buttons |

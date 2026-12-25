@@ -14,6 +14,7 @@ const ROOM := 14.0
 
 var _room: WorkshopRoom
 var _smith := WorkshopSmith.new()
+var _drill: MineDrill
 var _sparks := WorkshopSparks.new()
 var _back := Node2D.new()
 var _front := Node2D.new()
@@ -28,6 +29,7 @@ var _was_placed := false
 func set_rules(area_rules: AreaRules) -> void:
 	super(area_rules)
 	_room = WorkshopRoom.new(rules)
+	_drill = Session.game.area("mine").drill
 	_smith.dress(rules.gear)
 	rules.gear.changed.connect(func() -> void: _smith.dress(rules.gear))
 	_back.material = ShaderMaterial.new()
@@ -51,7 +53,9 @@ func _fit_world(world_size: Vector2i) -> void:
 
 
 func _tap(at: Vector2i) -> void:
-	if _box_of_anvil().grow(ROOM).has_point(at):
+	if _drill.is_yours() and _room.drill_box().grow(6.0).has_point(at):
+		window_wanted.emit(DrillWindow.new(Session.game.area("mine"), pixel))
+	elif _box_of_anvil().grow(ROOM).has_point(at):
 		if rules.is_ready():
 			_take()
 		else:
@@ -116,6 +120,8 @@ func _take() -> void:
 	match rules.gear_data(taken).kind:
 		"workers":
 			noted.emit("Give it to a Worker!")
+		"drill":
+			noted.emit("Now it needs a rider!" if taken == MineDrill.GEAR else "The Drill has it now!")
 		"mine":
 			noted.emit("Use it in the mine!" if rules.gear_data(taken).has("is_item") else "%s: yours!" % rules.gear_data(taken).name)
 		_:
@@ -137,6 +143,8 @@ func _on_bar_made(bar: String) -> void:
 
 func _draw_front() -> void:
 	_room.draw_things(_front, _time)
+	if _drill.is_yours():
+		_room.draw_drill(_front, _drill, _time)
 	_draw_on_anvil()
 	_smith.draw(_front, _room.floor_y)
 	_sparks.draw(_front)

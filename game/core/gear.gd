@@ -37,6 +37,22 @@ func best(of: String) -> int:
 	return found
 
 
+## The same for the parts of your Drill, with a number for when you have none.
+func most(of: String, otherwise: float) -> float:
+	for id: String in _owned:
+		otherwise = maxf(otherwise, float(data(id).get(of, 0.0)))
+	return otherwise
+
+
+## The best metal you have of this part of your Drill, or "".
+func metal_of(piece: String) -> String:
+	var found := ""
+	for id: String in AreaList.content("workshop").gear:
+		if has(id) and data(id).kind == "drill" and data(id).get("piece", "") == piece:
+			found = data(id).metal
+	return found
+
+
 ## The armour you wear: {piece: metal}.
 func wears() -> Dictionary:
 	var worn := {}

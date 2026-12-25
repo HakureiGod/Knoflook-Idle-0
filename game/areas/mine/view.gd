@@ -26,6 +26,7 @@ var _falls: MineFalls
 var _loot: MineLoot
 var _buttons: MineButtons
 var _things: ThingButtons
+var _drill: DrillButton
 var _blast: MineBlastShow
 var _fight: FightButton
 var _waiting: WaitingButton
@@ -33,7 +34,7 @@ var _skip: SkipButton
 var _arm: MineArmShow
 var _effects: MineEffects
 var _hits: MineHitShow
-var _helper: MineHelperShow
+var _helper: MineCrewShow
 var _strikes: MineStrikes
 var _cave: MineCaveShow
 var _event: MineEventShow
@@ -59,7 +60,7 @@ func set_rules(area_rules: AreaRules) -> void:
 	_effects = MineEffects.new(_bits)
 	_strikes = MineStrikes.new(rules, _digger, _bits, _loot, _effects)
 	_hits = MineHitShow.new(rules, _bits, _loot, _effects)
-	_helper = MineHelperShow.new(rules, _bits, _wall, _falls, _loot, _effects)
+	_helper = MineCrewShow.new(rules, _bits, _wall, _falls, _loot, _effects)
 	_strikes.struck.connect(func(result: Dictionary) -> void:
 		_wall.redraw()
 		_helper.dodge(result))
@@ -112,6 +113,9 @@ func set_rules(area_rules: AreaRules) -> void:
 		_camera.look_back())
 	_things = ThingButtons.new(rules, _buttons, _blast, _digger, _bits)
 	add_child(_things)
+	_drill = DrillButton.new(rules, _buttons)
+	_drill.pressed.connect(func() -> void: window_wanted.emit(DrillWindow.new(rules, pixel)))
+	add_child(_drill)
 	_fight = FightButton.new(rules)
 	add_child(_fight)
 	top_part = GateIcon.new(rules.gate, self)
@@ -159,7 +163,7 @@ func set_rules(area_rules: AreaRules) -> void:
 
 func _fit_world(world_size: Vector2i) -> void:
 	_wall.fit(world_size)
-	for part: Variant in [_buttons, _things, _fight, _waiting, _skip, _boss, top_part]:
+	for part: Variant in [_buttons, _things, _drill, _fight, _waiting, _skip, _boss, top_part]:
 		part.fit(pixel)
 	_camera.top = _camera_goal()
 
@@ -258,6 +262,7 @@ func _process(delta: float) -> void:
 	rules.is_paused = _night.is_active() or _blast.is_active()
 	_helper.pass_time(delta, _boss.is_active())
 	_buttons.are_off = _boss.is_active()
+	_drill.are_off = _things.are_off
 	_things.are_off = _boss.is_active() or _cave.is_active() or _door.is_active() or _gate.is_opening() or _night.is_active()
 	var was_on: bool = rules.arm.is_on
 	_arm.pass_time(delta, _finger.state, _strikes.is_busy() or _blast.is_active() or _cave.is_active() or _door.is_active() or _boss.is_active() or _gate.is_opening() or _night.is_active())

@@ -10,7 +10,7 @@
   },
   "kinds": [
     {"id": "you", "name": "You"}, {"id": "workers", "name": "Workers"}, {"id": "mine", "name": "Mine"},
-    {"id": "gate", "name": "Gate"}
+    {"id": "drill", "name": "Drill", "with": "old_drill"}, {"id": "gate", "name": "Gate"}
   ],
   "gear": {
     "copper_pickaxe": {"name": "Copper pickaxe", "kind": "you", "piece": "pickaxe", "metal": "copper",
@@ -39,6 +39,24 @@
       "needs": {"copper_bar": 4, "stone": 10}, "seconds": 60, "text": "For one room, every ore gives twice as much"},
     "bright_lantern": {"name": "Bright lantern", "kind": "mine", "picture": "bright_lantern",
       "needs": {"copper_bar": 8, "coal": 15}, "seconds": 240, "text": "Your light reaches further, and hidden ore glints in it"},
+    "drill": {"name": "Drill", "kind": "drill", "icon": "drill_1", "after": "old_drill", "once": true,
+      "needs": {"bronze_bar": 10, "copper_bar": 10}, "seconds": 600, "text": "Repair it, and it digs with a rider and coal"},
+    "drill_copper_bit": {"name": "Copper bit", "kind": "drill", "piece": "bit", "metal": "copper", "after": "drill", "drill_power": 1.3,
+      "needs": {"copper_bar": 12}, "seconds": 180, "text": "The Drill digs 30% harder"},
+    "drill_bronze_bit": {"name": "Bronze bit", "kind": "drill", "piece": "bit", "metal": "bronze", "after": "drill_copper_bit", "drill_power": 1.7,
+      "needs": {"bronze_bar": 14}, "seconds": 720, "text": "The Drill digs 70% harder"},
+    "drill_copper_engine": {"name": "Copper engine", "kind": "drill", "piece": "engine", "metal": "copper", "after": "drill", "drill_speed": 1.25, "burns": 1.3,
+      "needs": {"copper_bar": 12}, "seconds": 180, "text": "25% faster, but burns 30% more coal"},
+    "drill_bronze_engine": {"name": "Bronze engine", "kind": "drill", "piece": "engine", "metal": "bronze", "after": "drill_copper_engine", "drill_speed": 1.6, "burns": 1.7,
+      "needs": {"bronze_bar": 14}, "seconds": 720, "text": "60% faster, but burns 70% more coal"},
+    "drill_copper_tank": {"name": "Copper tank", "kind": "drill", "piece": "tank", "metal": "copper", "after": "drill", "tank": 90,
+      "needs": {"copper_bar": 12}, "seconds": 180, "text": "Holds 90 coal"},
+    "drill_bronze_tank": {"name": "Bronze tank", "kind": "drill", "piece": "tank", "metal": "bronze", "after": "drill_copper_tank", "tank": 200,
+      "needs": {"bronze_bar": 14}, "seconds": 720, "text": "Holds 200 coal, for a long night"},
+    "drill_copper_cart": {"name": "Copper cart", "kind": "drill", "piece": "cart", "metal": "copper", "after": "drill", "cart": 0.15,
+      "needs": {"copper_bar": 12}, "seconds": 180, "text": "15% chance of one more ore from the Drill"},
+    "drill_bronze_cart": {"name": "Bronze cart", "kind": "drill", "piece": "cart", "metal": "bronze", "after": "drill_copper_cart", "cart": 0.3,
+      "needs": {"bronze_bar": 14}, "seconds": 720, "text": "30% chance of one more ore from the Drill"},
     "bronze_gear": {"name": "Bronze gear", "kind": "gate", "picture": "bronze_gear",
       "needs": {"bronze_bar": 15, "copper_bar": 10}, "seconds": 900, "text": "The gate at 250 m needs it"}
   },

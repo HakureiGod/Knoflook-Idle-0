@@ -75,6 +75,8 @@ func room_note(is_through: bool) -> String:
 		_name.show(_gate.content().name, COLOR)
 		Sounds.play("event_rush")
 		return "Tougher dirt, twice the ore"
+	if _rules.drill.is_near() and _rules.caves.is_in_room(_rules.ground.room):
+		return "You smell oil. A machine?"
 	if _gate.is_beaten():
 		return ""
 	if _gate.is_here():

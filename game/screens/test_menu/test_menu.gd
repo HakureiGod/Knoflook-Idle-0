@@ -53,6 +53,17 @@ func _ready() -> void:
 			game.bag.add(item, 40)
 		(game.area("workshop") as WorkshopRules).finish_now()
 		_message.text = "Bars, and forging is done")
+	%Drill.pressed.connect(func() -> void:
+		var game := Session.game
+		for id: String in [MineForge.ANVIL, MineDrill.NEEDS, MineDrill.GEAR]:
+			game.gear.add(id)
+		if game.crew.workers.is_empty():
+			var three := Crew.make(3, 4)
+			three[0].job = MineHelper.AREA
+			game.crew.add(three[0])
+			game.crew.at_home.assign(three.slice(1))
+		game.bag.add("coal", 100)
+		_message.text = "Drill repaired, and 100 coal")
 	%Power.pressed.connect(func() -> void:
 		Session.game.area("mine").charges.fill_all()
 		_message.text = "All power moves ready")

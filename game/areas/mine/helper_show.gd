@@ -66,6 +66,7 @@ func _init(rules: MineRules, bits: MineBits, wall: MineWall, falls: MineFalls, l
 ## They come along with you out of the side cave.
 func join(figure: MineCrewDigger) -> void:
 	_figure = figure
+	figure.worker = _rules.helper.worker()
 	figure.leave_cave()
 	figure.leap_to(_rules.digger, _rules.helper.cell())
 
@@ -80,6 +81,8 @@ func show_now(shown: bool) -> void:
 ## is_fight: they step aside for the boss.
 func pass_time(delta: float, is_fight: bool) -> void:
 	_rules.helper.is_on = on_pile == 0
+	if _figure and _figure.worker != _rules.helper.worker():
+		_figure = null  # somebody else digs now
 	if _figure == null:
 		if not _rules.helper.is_here() or _rules.caves.is_inside():
 			return

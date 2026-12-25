@@ -48,9 +48,9 @@ func gear_data(id: String) -> Dictionary:
 	return _content.gear[id]
 
 
-## [{id, name}]: the tabs of the Anvil.
+## [{id, name}]: the tabs of the Anvil. Some only come with something you found.
 func kinds() -> Array:
-	return _content.kinds
+	return _content.kinds.filter(func(kind: Dictionary) -> bool: return not kind.has("with") or gear.has(kind.with))
 
 
 ## What to show of this kind: everything that has no piece, and of each piece the next metal you can make.
@@ -59,7 +59,9 @@ func shown(kind: String) -> Array[String]:
 	var pieces: Dictionary[String, String] = {}
 	for id: String in gears():
 		var data := gear_data(id)
-		if data.kind != kind:
+		if data.kind != kind or (data.has("once") and is_done(id)):
+			continue
+		if data.has("piece") and kind == "drill" and not gear.has("drill"):
 			continue
 		if not data.has("piece"):
 			found.append(id)

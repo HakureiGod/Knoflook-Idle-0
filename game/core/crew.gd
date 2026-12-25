@@ -6,6 +6,8 @@ signal joined(worker: Worker)
 signal leveled(worker: Worker)
 ## They wear something else now.
 signal dressed(worker: Worker)
+## Someone has another job now.
+signal moved
 
 ## How many faces there are to choose from.
 const FACES := 48
@@ -35,6 +37,23 @@ func has_new() -> bool:
 ## Someone reached a level where you choose a talent.
 func has_choice() -> bool:
 	return workers.any(func(worker: Worker) -> bool: return worker.has_choice())
+
+
+## Someone who went home comes back to work with you.
+func call_back(number: int, job: String) -> Worker:
+	var worker: Worker = at_home.pop_at(number)
+	worker.job = job
+	add(worker)
+	moved.emit()
+	return worker
+
+
+## This one takes the job, and who had it gets theirs.
+func swap(worker: Worker, job: String) -> void:
+	for other: Worker in working_in(job):
+		other.job = worker.job
+	worker.job = job
+	moved.emit()
 
 
 ## How many of these nobody wears.

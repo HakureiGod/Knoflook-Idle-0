@@ -193,16 +193,37 @@ That gives 81 combinations from only 15 parts. A good test of a new part is whet
 
 ### Drills
 
-Drills dig by themselves, each with a Worker riding it. The first one is built at the Anvil once you reach The Caverns, and the rider’s level decides how strong a Drill you can give them.
+Drills dig by themselves, each with a Worker riding it.
 
-Each Drill has its own upgrades:
+**The first Drill**, step 5 of Milestone 2, with Dennis' answers of 25 December 2026. Numbers are in
+`game/areas/mine/content.json` (drill) and `game/areas/workshop/content.json`:
+
+- **Getting it:** an old broken Drill lies in a side cave below 100 m. Repair it on the Anvil with 10 bronze and 10
+  copper bars.
+- **Rider:** someone you sent home comes back, and you choose which of your two Workers rides. Swapping is free. Their
+  level and trait make the Drill better, and they gain experience. Their talents and pickaxe don't work on it; their
+  helmet does while you are away.
+- **Digging:** down a whole column of its own from the top, then it flies to the next. The last block of a room where
+  something waits stays yours. Without parts it digs at 40% of holding.
+- **Coal:** you fill the tank. 1 coal is a minute of digging. When it is empty the Drill stands still and asks for more.
+- **Away:** at half speed until the tank is empty, and the window tells when it stopped.
+- **Window:** tap the Drill in the Workshop, or its button with the gauge in the mine.
+
+| Part | Copper | Bronze |
+| --- | --- | --- |
+| Bit | 30% harder | 70% harder |
+| Engine | 25% faster, burns 30% more | 60% faster, burns 70% more |
+| Tank (30 without) | 90 coal | 200 coal |
+| Cart: chance of one more ore | 15% | 30% |
+
+Each Drill has its own upgrades, in more metals later:
 
 | Upgrade | What it does |
 | --- | --- |
 | Bit | Breaks harder rock; made from bars |
 | Engine | Digs faster, burns more coal |
 | Tank | Runs longer while you are away |
-| Cart | Carries more ore before it has to go up |
+| Cart | Brings more ore |
 
 Other upgrades need Drills before you can get them:
 

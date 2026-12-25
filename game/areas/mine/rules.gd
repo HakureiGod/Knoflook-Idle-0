@@ -34,6 +34,7 @@ var helper: MineHelper
 var night: MineNight
 var forge: MineForge
 var things: MineThings
+var drill: MineDrill
 ## The column you dug in last.
 var last_column := START.x
 
@@ -67,6 +68,7 @@ func _init() -> void:
 	night = MineNight.new(self)
 	forge = MineForge.new(self)
 	things = MineThings.new(self)
+	drill = MineDrill.new(self)
 	_loose = MineLoose.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
 
@@ -120,7 +122,7 @@ func go_on(block: Vector2i) -> Vector2i:
 	var following := next_after(block)
 	if following != NOWHERE:
 		return following
-	return _ways.go_on(block, digger, pickaxe.digs_from_top(), helper.own_column(), next_after)
+	return _ways.go_on(block, digger, pickaxe.digs_from_top(), [helper.own_column(), drill.own_column()], next_after)
 
 
 func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
@@ -269,7 +271,7 @@ func status() -> String:
 func seconds_to_next() -> float:
 	if night.is_on:
 		return night.seconds_to_next()
-	return INF if is_waiting() or is_paused else maxf(0.0, minf(minf(events.seconds_to_next(), helper.seconds_to_next()), minf(_opens_in, _loose.seconds_to_next())))
+	return INF if is_waiting() or is_paused else maxf(0.0, minf(minf(events.seconds_to_next(), minf(helper.seconds_to_next(), drill.seconds_to_next())), minf(_opens_in, _loose.seconds_to_next())))
 
 
 ## In the air without digging, you drop to the ground after a moment. See also is_waiting.
@@ -287,6 +289,7 @@ func run(seconds: float) -> void:
 		if _loose.falls_after(column, seconds):
 			_drop_column(column)
 	helper.run(seconds)
+	drill.run(seconds)
 	_opens_in -= seconds
 	if _opens_in <= Clock.SAME_MOMENT:
 		_open_floor()
@@ -320,6 +323,7 @@ func is_loose(column: int) -> bool:
 func start_counting(seconds := 0.0) -> void:
 	super()
 	helper.is_on = false
+	drill.is_on = false
 	night.start(seconds)
 
 
