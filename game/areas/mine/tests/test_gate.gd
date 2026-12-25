@@ -133,7 +133,7 @@ func test_saving_around_the_boss() -> void:
 	_get_ready(mine)
 	mine.gate.fight()
 	var loaded := _load(mine)
-	check(loaded.boss.is_here() and loaded.boss.hearts == 5, "it waits for you")
+	check(loaded.boss.is_here() and loaded.boss.hearts == loaded.boss.most_hearts(), "it waits for you")
 	_lose(mine)
 	_break(mine, Vector2i(2, mine.ground.top()))
 	loaded = _load(mine)
@@ -171,7 +171,7 @@ func _win(mine: MineRules) -> void:
 		_get_ready(mine)
 		mine.gate.fight()
 	while not mine.boss.is_over():
-		mine.boss.hearts = 5
+		mine.boss.hearts = mine.boss.most_hearts()
 		mine.charges.fill_all()
 		mine.boss.strike()
 		mine.boss.run(STEP)

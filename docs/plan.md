@@ -229,7 +229,7 @@ One memorable boss at each gate replaces a boss every 100 m. Holding a finger to
 
 **The first boss, the Gatekeeper,** guards the gate at 100 m. Built in three parts:
 
-1. **The fight on the floor.** The stone floor opens its eyes. You have 5 hearts. A punch comes up where you stand (1
+1. **The fight on the floor.** The stone floor opens its eyes. You have 6 hearts. A punch comes up where you stand (1
    heart, none behind your shield, and you can dash away). A slam hits the whole floor (2 hearts, 1 behind your shield).
    A parry costs nothing and stuns it for 2 seconds, in which every hit counts double. For now only from the test menu.
 2. **Wave, falling rocks and the second phase.** In a wave, fists come up one after another from one side to the other
@@ -246,8 +246,9 @@ One memorable boss at each gate replaces a boss every 100 m. Holding a finger to
    - **Fighting again:** with the button beside the trophy. You come back to where you were, win or lose. A win gives
      a small chest: 80 gold, 3 of each ore, and a gem 1 in 4 times.
 
-With a pickaxe you normally have at 100 m, the whole fight takes about 1.5 minutes, and most people win the second or
-third time.
+With a pickaxe you normally have at 100 m, the whole fight takes a bit over a minute, and most people win the first or
+second time. Made easier on 25 December 2026, because Dennis found it a bit too hard: one more heart, a longer moment to
+parry (0.4 seconds), 2,400 health instead of 2,800, and it speeds up less.
 
 ## From digging yourself to leading a crew
 

@@ -2,6 +2,7 @@ extends MineCase
 ## The boss of the first gate.
 
 const STEP := 0.02
+const HEARTS := 6
 
 
 func test_the_shaft_waits() -> void:
@@ -9,7 +10,7 @@ func test_the_shaft_waits() -> void:
 	check(mine.boss.is_here(), "it is here")
 	check_equal(mine.seconds_to_next(), INF, "nothing else happens")
 	mine.run(60.0)
-	check_equal(mine.boss.hearts, 5, "time away doesn't hurt you")
+	check_equal(mine.boss.hearts, HEARTS, "time away doesn't hurt you")
 	check_equal(mine.floor_cracks(), 0.0, "the floor stays")
 
 
@@ -20,7 +21,7 @@ func test_a_punch() -> void:
 		check_equal(mine.boss.hits[0].columns, [mine.digger.x], "where you stand")
 		_answer(mine, how)
 		check_equal(seen[-1].outcome, how, how)
-		check_equal(mine.boss.hearts, 4 if how == "hurt" else 5, how)
+		check_equal(mine.boss.hearts, HEARTS - 1 if how == "hurt" else HEARTS, how)
 		check_equal(mine.boss.is_stunned(), how == "parried", "only a parry stuns")
 
 
@@ -30,7 +31,7 @@ func test_a_slam() -> void:
 		var seen := _until_warned(mine, "slam")
 		_answer(mine, how)
 		check_equal(seen[-1].outcome, how, how)
-		check_equal(mine.boss.hearts, {"hurt": 3, "blocked": 4, "parried": 5}[how], how)
+		check_equal(mine.boss.hearts, {"hurt": HEARTS - 2, "blocked": HEARTS - 1, "parried": HEARTS}[how], how)
 	var other := _at_the_boss()
 	var landed := _until_warned(other, "slam")
 	_answer(other, "missed")
@@ -87,7 +88,7 @@ func test_losing_tells_you_why() -> void:
 	check_equal(mine.boss.state, MineBoss.State.LOST, "standing still doesn't work")
 	check(mine.boss.worst() in ["punch", "slam", "wave"], "it knows what hit you")
 	mine.boss.start()
-	check_equal(mine.boss.hearts, 5, "again with all hearts")
+	check_equal(mine.boss.hearts, HEARTS, "again with all hearts")
 	check_equal(mine.boss.health, mine.boss.most_health(), "and it, too")
 
 
@@ -110,7 +111,7 @@ func test_a_good_player_wins() -> void:
 			mine.boss.ask_hit()
 		mine.boss.run(STEP)
 	check_equal(mine.boss.state, MineBoss.State.WON, "with parries")
-	check_equal(mine.boss.hearts, 5, "without a scratch")
+	check_equal(mine.boss.hearts, HEARTS, "without a scratch")
 
 
 func _at_the_boss() -> MineRules:
@@ -124,7 +125,7 @@ func _at_the_boss() -> MineRules:
 func _until_warned(mine: MineRules, kind: String) -> Array[Dictionary]:
 	while mine.boss.attack != kind:
 		mine.boss.run(STEP)
-		mine.boss.hearts = 5
+		mine.boss.hearts = HEARTS
 	var seen: Array[Dictionary] = []
 	mine.boss.landed.connect(seen.append)
 	return seen
@@ -157,7 +158,7 @@ func test_a_wave() -> void:
 	check(times[0] != times[5] and absf(absf(times[1] - times[0]) - absf(times[5] - times[4])) < 0.001, "one after another")
 	_answer(mine, "hurt")
 	check_equal(seen.size(), 6, "every column")
-	check_equal(mine.boss.hearts, 4, "hurts once")
+	check_equal(mine.boss.hearts, HEARTS - 1, "hurts once")
 	mine = _at_the_boss()
 	seen = _until_warned(mine, "wave")
 	_answer(mine, "parried")
@@ -196,4 +197,4 @@ func test_falling_rocks() -> void:
 	_answer(mine, "hurt")
 	check_equal(seen.size(), 4, "all came down")
 	check_equal(_ore_count(mine), before + ores, "ore from the ones that missed you")
-	check_equal(mine.boss.hearts, 4, "one heart")
+	check_equal(mine.boss.hearts, HEARTS - 1, "one heart")

@@ -289,7 +289,7 @@ func _land(hit: Dictionary) -> void:
 	if _rules.digger.x in hit.columns:
 		outcome = HURT
 		if is_shielded():
-			outcome = PARRIED if _shield_for <= float(_content.parry_seconds) else BLOCKED
+			outcome = PARRIED if _shield_for <= float(_content.parry_seconds) + Clock.SAME_MOMENT else BLOCKED
 		cost = int(_content.attacks[kind].get(outcome, 0))
 	if outcome == PARRIED:
 		_stunned = float(_content.stun_seconds)
