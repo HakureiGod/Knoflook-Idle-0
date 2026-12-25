@@ -35,6 +35,7 @@ var night: MineNight
 var forge: MineForge
 var things: MineThings
 var drill: MineDrill
+var slimes: MineSlimes
 ## The column you dug in last.
 var last_column := START.x
 
@@ -69,6 +70,7 @@ func _init() -> void:
 	forge = MineForge.new(self)
 	things = MineThings.new(self)
 	drill = MineDrill.new(self)
+	slimes = MineSlimes.new(self)
 	_loose = MineLoose.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
 
@@ -139,7 +141,7 @@ func dig(block: Vector2i) -> Dictionary:
 	if not arm.is_on:
 		charges.fill(book.more(Book.POWER, 1))
 	var extra := pickaxe.extra_hits(ground, block, _luck)
-	var result := hit(block, power())
+	var result := hit(block, power_on(block))
 	result.extra = [] as Array[Dictionary]
 	var dug: Array[int] = [block.x]  # the columns you broke something in
 	var any_broke: bool = result.broke
@@ -212,6 +214,8 @@ func hit(cell: Vector2i, damage: int, ore_count := 1, is_yours := true) -> Dicti
 	var gold := book.more(Book.GOLD, events.gold_per_block()) if broke else 0
 	if gold > 0:
 		earn(Bag.GOLD, gold)
+	if broke:
+		slimes.may_come(cell.x)
 	if pickaxe.shows_veins() and not ore.is_empty():
 		sight.light_vein(origin)
 	return {"cell": cell, "origin": origin, "damage": damage, "broke": broke, "ore": ore, "ore_count": ore_count,
@@ -247,6 +251,11 @@ func power() -> int:
 	return pickaxe.power()
 
 
+## Damage of one hit with a pickaxe on this block. Iron is too hard for the first metals.
+func power_on(cell: Vector2i) -> int:
+	return maxi(mini(1, power()), roundi(power() / pickaxe.hardness(ground.ore_at(cell))))
+
+
 ## Metres under the surface.
 func depth() -> int:
 	return digger.y + 1
@@ -271,7 +280,7 @@ func status() -> String:
 func seconds_to_next() -> float:
 	if night.is_on:
 		return night.seconds_to_next()
-	return INF if is_waiting() or is_paused else maxf(0.0, minf(minf(events.seconds_to_next(), minf(helper.seconds_to_next(), drill.seconds_to_next())), minf(_opens_in, _loose.seconds_to_next())))
+	return INF if is_waiting() or is_paused else maxf(0.0, minf(minf(minf(events.seconds_to_next(), slimes.seconds_to_next()), minf(helper.seconds_to_next(), drill.seconds_to_next())), minf(_opens_in, _loose.seconds_to_next())))
 
 
 ## In the air without digging, you drop to the ground after a moment. See also is_waiting.
@@ -290,6 +299,7 @@ func run(seconds: float) -> void:
 			_drop_column(column)
 	helper.run(seconds)
 	drill.run(seconds)
+	slimes.run(seconds)
 	_opens_in -= seconds
 	if _opens_in <= Clock.SAME_MOMENT:
 		_open_floor()
@@ -344,6 +354,7 @@ func arrive(cell: Vector2i) -> void:
 	digger = cell
 	_opens_in = INF
 	sight.forget()
+	slimes.clear()
 	_loose.clear()
 	_fall()
 	_find_loose()

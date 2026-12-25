@@ -88,7 +88,7 @@ func _tremble(column: int, delta: float, moving: Dictionary[Vector2i, Dictionary
 			break
 		moving[cell] = {"offset": Vector2(randi_range(-1, 1), 0.0), "squash": 0.0}
 	if randf() < TRICKLE_CHANCE * delta:
-		_bits.trickle(Vector2i(column, bottom), Art.picture("blocks_under_1"))
+		_bits.trickle(Vector2i(column, bottom), MineLook.at("blocks_under_1", bottom))
 
 
 func _move(fall: Dictionary, moving: Dictionary[Vector2i, Dictionary]) -> void:

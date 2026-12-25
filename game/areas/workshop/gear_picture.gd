@@ -3,7 +3,7 @@ extends RefCounted
 ## What something you forge looks like.
 
 ## In the order of MinePickaxePicture.METALS.
-const METALS: Array[String] = ["iron", "copper", "bronze"]
+const METALS: Array[String] = ["old", "copper", "bronze", "iron"]
 
 static var _made: Dictionary[String, Texture2D] = {}
 

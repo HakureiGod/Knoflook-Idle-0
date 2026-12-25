@@ -124,17 +124,34 @@ Every gate needs all four of its requirements before the boss appears. The depth
 - **Mining 10** comes at about 60 to 65 m by just digging. The first time it only shows that gates look at your level.
 - **Opening:** after the chest the handle turns, the gate slides open with light from below, and you fall 4 rooms, to
   120 m, past "The Caverns" in big letters.
-- **Behind it, for now:** your deep blocks, 3 hits tougher dirt, and 2 of every ore. Milestone 2 fills it in.
+- **Behind it:** The Caverns, with 3 hits tougher dirt, and 2 of every ore.
 
 ### The Caverns
 
-Step 6 of Milestone 2, with Dennis' answers of 25 December 2026. Not built yet:
+Step 6 of Milestone 2, with Dennis' answers of 25 December 2026. Numbers are in `game/areas/mine/content.json`.
 
-- **Look:** he chooses from three examples: blue-grey and wet, mossy with glowing mushrooms, or darker brown.
-- **New ores:** iron from about 140 m, and amber as the gem of this layer. Silver waits for the Crystal Caves.
-- **Iron** is tough but always possible. A bronze pickaxe or the Drill makes it quick.
-- **Iron bars and gear:** smelted with coal, for a pickaxe, armour, gear for Workers and parts of the Drill.
-- **Special rule:** sometimes a slime jumps out of a block you break. Tap it a few times for extra ore and gold.
+**Part 1, built:**
+
+- **Look:** his blocks in cold blue-grey, with falling drops and puddles. Chosen from three examples. The lantern looks
+  warmer there.
+- **New ores:** iron from 140 m, and amber as the gem of this layer. Silver waits for the Crystal Caves.
+- **Iron** is tough but always possible. Your pickaxe and your Workers do a third of their damage on it until you have
+  the bronze pickaxe. The Drill and power moves always do all of theirs. Iron always shines a little, so nobody takes
+  it for coal.
+- **Iron bars:** 2 iron ore and 3 coal, one minute each.
+- **Slimes:** about one in 33 broken blocks lets a green slime out. It hops around for 14 seconds and never hurts you.
+  4 taps, and you get gold, 3 ore and sometimes a gem. Your Workers leave it alone.
+
+| Iron | What it does |
+| --- | --- |
+| Your pickaxe | 3.4 times damage, sharpen up to 17 times |
+| Your helmet, chestplate | Stops the first three hits; 3 extra hearts |
+| Pickaxe, helmet for one Worker | Hits twice as hard; 80% faster while you are away |
+| Bit, engine | 130% harder; twice as fast, burns 120% more |
+| Tank, cart | 400 coal; 45% chance of one more ore |
+
+**Part 2, not built yet:**
+
 - **New events:** bats (flick them away, they drop what they carry), a flood (clear the room before it is full), and glow
   worms (the lights go out, and tiny lights show the best ore). The four old ones still come too.
 - **New side caves:** an underground pool, an iron vein, a slime nest with a chest, and new finds for the book.
@@ -528,7 +545,7 @@ Tin ore lies deeper than 100 m. Each metal of your pickaxe has a highest sharpne
 The bronze gear, from 15 bronze and 10 copper bars, is for the gate at 250 m.
 
 What you forge, with Dennis' answers of the same day. The Anvil has a tab for each kind (You, Workers, Mine, Gate), and
-shows only the next metal of each piece. Upgrades are only a new metal: copper, bronze, and later iron. All numbers are
+shows only the next metal of each piece. Upgrades are only a new metal: copper, bronze and iron. All numbers are
 in `game/areas/workshop/content.json`.
 
 | Thing | Copper | Bronze |

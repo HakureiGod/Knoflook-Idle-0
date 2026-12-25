@@ -142,7 +142,7 @@ func _strike(block: Vector2i, times: float, talent: String) -> Dictionary:
 	var who := worker()
 	var stand := cell()
 	var has_ore := not _rules.ground.ore_at(block).is_empty()
-	_spare += _rules.power() * who.damage() * times * (who.strength("ore_damage") if has_ore else 1.0)
+	_spare += _rules.power_on(block) * who.damage() * times * (who.strength("ore_damage") if has_ore else 1.0)
 	var damage := maxi(1, floori(_spare + 0.0001))
 	_spare = maxf(0.0, _spare - damage)
 	var pieces := 2 if _luck.randf() < who.strength("extra_ore", 0.0) else 1

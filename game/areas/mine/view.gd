@@ -42,6 +42,9 @@ var _door: MineDoorShow
 var _boss: MineBossShow
 var _gate: MineGateShow
 var _night: MineNightShow
+var _slimes: MineSlimeShow
+var _water: MineWaterShow
+var _told_iron := false
 var _had := 0  # charges, a moment ago
 var _hand := MineHand.new()
 ## The hand shows this until your first hit.
@@ -90,6 +93,9 @@ func set_rules(area_rules: AreaRules) -> void:
 	_finger.pressed.connect(_boss.press)
 	_night = MineNightShow.new(rules, _bits, _loot)
 	_night.opened.connect(func() -> void: night_opened.emit())
+	_slimes = MineSlimeShow.new(rules, _bits, _loot)
+	_slimes.noted.connect(noted.emit)
+	_water = MineWaterShow.new(rules, _bits, _wall)
 	_arm = MineArmShow.new(rules)
 	_arm.noted.connect(noted.emit)
 	_had = rules.charges.count()
@@ -133,6 +139,7 @@ func set_rules(area_rules: AreaRules) -> void:
 	view.add_world(_front)
 	_front.draw.connect(func() -> void:
 		_event.draw_behind(_front, _corner())
+		_water.draw(_front, _corner(), view.world_size().y, _digger.middle(), _event.dark)
 		_effects.draw_ores(_front, rules, _wall, _corner(), _event.dark > 0.5)
 		_cave.draw(_front, _corner())
 		_door.draw(_front, _corner())
@@ -143,6 +150,7 @@ func set_rules(area_rules: AreaRules) -> void:
 		_helper.draw(_front, _corner())
 		if not _door.hides_worker() and not _boss.hides_worker():
 			_digger.draw(_front, _corner() + Vector2i(0, _boss.lift()))
+		_slimes.draw(_front, _corner())
 		_cave.draw_lifted(_front, _corner())
 		_effects.draw(_front, _corner())
 		_blast.draw(_front, _corner())
@@ -175,7 +183,8 @@ func _notification(what: int) -> void:
 	rules.is_paused = rules.is_paused and what != NOTIFICATION_EXIT_TREE
 	var is_shown := visible and what != NOTIFICATION_EXIT_TREE
 	rules.arm.watch(is_shown)
-	_helper.show_now(is_shown)
+	for part: Variant in [_helper, _slimes, _water]:
+		part.show_now(is_shown)
 	if not is_shown:
 		_blast.forget()
 	if is_shown:
@@ -219,11 +228,17 @@ func _on_tapped() -> void:
 	if _door.is_active():
 		_tap_door()
 		return
-	_want(rules.tap_seconds())
+	if _cave.is_active() or not _slimes.tap(_finger_place()):
+		_want(rules.tap_seconds())
 
 
 func _tap_door() -> void:
-	_door.tap(_finger.at / pixel + Vector2(_corner()))
+	_door.tap(_finger_place())
+
+
+## Your finger, in art pixels of the mine.
+func _finger_place() -> Vector2:
+	return _finger.at / pixel + Vector2(_corner())
 
 
 func _open_vault() -> void:
@@ -270,7 +285,7 @@ func _process(delta: float) -> void:
 		_rest = minf(_rest, rules.tap_seconds())  # you take over at once
 		_next = {}
 	if _next.is_empty() and _rest <= JUMP_EARLY:
-		if _finger.state == MineFinger.State.HOLDING:
+		if _finger.state == MineFinger.State.HOLDING and (rules.is_waiting() or not _slimes.hold(_finger_place())):
 			_want(rules.hold_seconds())
 		elif _arm.wants_hit():
 			_want(rules.arm.hit_seconds())
@@ -279,6 +294,8 @@ func _process(delta: float) -> void:
 	_bits.pass_time(delta)
 	_falls.pass_time(delta)
 	_loot.pass_time(delta, _digger.middle())
+	_slimes.pass_time(delta)
+	_water.pass_time(delta, _corner().y, _corner().y + view.world_size().y)
 	_effects.pass_time(delta)
 	_hand.pass_time(delta)
 	_camera.pass_time(delta, _camera_goal(), _finger.state, rules.ground.floor_row(), size, pixel, _cave.is_active() or _boss.is_active())
@@ -333,12 +350,15 @@ func _dig_when_ready() -> void:
 		return
 	_rest = _next.wait
 	_next = {}
-	var picture := Art.picture(_wall.picture_at(block))
+	var picture := MineLook.at(_wall.picture_at(block), block.y)
 	var result: Dictionary = rules.dig(block)
 	_digger.swing_at(block, stand, MineArmShow.SWING if rules.arm.is_on else MineDigger.SWING)
 	_hits.show(block, picture, stand, result)
 	_wall.redraw()
 	_shows_hand = false
+	if not _told_iron and rules.pickaxe.hardness(result.ore) > 1.0:
+		_told_iron = true
+		noted.emit("Bronze cuts iron faster")
 	if rules.charges.count() > _had:
 		_hits.play("charge")
 	_had = rules.charges.count()
@@ -354,7 +374,7 @@ func _on_fell(fall: Dictionary) -> void:
 		return
 	_digger.ride(_falls.height_left.bind(fall.column))
 	_bits.ring(fall.from)
-	_bits.shatter(rules.digger, Art.picture("blocks_under_1"))
+	_bits.shatter(rules.digger, MineLook.at("blocks_under_1", rules.digger.y))
 	_hits.play("break")
 	_block = MineRules.NOWHERE
 	_next = {}

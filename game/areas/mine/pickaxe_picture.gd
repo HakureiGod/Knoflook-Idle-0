@@ -14,6 +14,7 @@ const METALS: Array[Dictionary] = [
 	{},
 	{"b": Color("d87644"), "c": Color("7a3b17"), "d": Color("be4a2f"), "e": Color("ffc66e")},
 	{"b": Color("bf8848"), "c": Color("5f3f1a"), "d": Color("9a682d"), "e": Color("ead4aa")},
+	{"b": Color("aebccd"), "c": Color("4a586e"), "d": Color("7f90a8"), "e": Color("ffffff")},
 ]
 const WIDTH := 16
 ## The handle starts at this column.

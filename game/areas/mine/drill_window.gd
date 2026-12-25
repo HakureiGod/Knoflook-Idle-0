@@ -114,5 +114,5 @@ func _add_parts() -> void:
 		picture.custom_minimum_size.y = 15 * pixel
 		words.add_child(picture)
 		WorkersList.add_text(words, PARTS[piece], SOFT_COLOR if metal == "" else PixelTheme.TEXT_COLOR).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if PARTS.keys().any(func(piece: String) -> bool: return _rules.gear.metal_of(piece) != "bronze"):
+	if PARTS.keys().any(func(piece: String) -> bool: return _rules.gear.metal_of(piece) != "iron"):
 		add_text("Forge parts on the Anvil").add_theme_color_override("font_color", SOFT_COLOR)

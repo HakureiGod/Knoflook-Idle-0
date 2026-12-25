@@ -6,6 +6,8 @@
 const int MOST_LIGHTS = 16;
 const vec3 NIGHT_TINT = vec3(0.5, 0.5, 0.66);
 const vec3 LANTERN_TINT = vec3(1.22, 1.08, 0.88);
+// On the cold stone of The Caverns the same light looks much warmer.
+const vec3 COLD_LANTERN_TINT = vec3(1.62, 1.14, 0.70);
 // The flicker: how many pixels the light grows and shrinks, and how much brighter it gets, in how many steps.
 const float FLICKER_REACH = 5.0;
 const float FLICKER_LIGHT = 0.12;
@@ -16,6 +18,7 @@ uniform vec2 scroll = vec2(0.0);
 uniform vec2 lights[MOST_LIGHTS];  // the middle of each Worker
 uniform int light_count = 0;
 uniform float dark = 0.0;  // 1 when all light is gone
+uniform float cold_from = 1000000000.0;  // the art pixel where The Caverns start
 const float DARKEST = 0.3;
 
 // How a lantern burns right now, from about -1 (low) to 1 (high). A few slow waves together, so it never
@@ -39,5 +42,5 @@ float lantern_light(vec2 at, float time) {
 }
 
 vec3 lit(vec3 color, vec2 at, float time) {
-	return color * mix(NIGHT_TINT, LANTERN_TINT, lantern_light(at, time)) * mix(1.0, DARKEST, dark);
+	return color * mix(NIGHT_TINT, at.y >= cold_from ? COLD_LANTERN_TINT : LANTERN_TINT, lantern_light(at, time)) * mix(1.0, DARKEST, dark);
 }

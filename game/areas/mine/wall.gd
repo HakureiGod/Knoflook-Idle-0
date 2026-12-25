@@ -15,9 +15,6 @@ const BACKGROUND_SHADE := Color(0.45, 0.45, 0.45)
 const SIDE_SHADE := Color(0.42, 0.42, 0.5)
 const SIDE_EDGE := Color(0.05, 0.04, 0.07)
 const ORE_SHADE := Color(0.86, 0.82, 0.86)
-## Behind the gate everything is of your deep blocks.
-const DEEP: Array[String] = ["blocks_deep", "blocks_deepest"]
-const DEEP_SHADE := Color(0.72, 0.7, 0.98)
 const MOST_LIGHTS := 16
 
 const BACK_SHADER := preload("res://assets/shaders/mine_back.gdshader")
@@ -130,8 +127,6 @@ func _whole_picture(cell: Vector2i) -> String:
 	if _rules.ground.is_rock(cell):
 		return "blocks_deep"
 	var under := _rooms_under(cell.y)
-	if _rules.ground.is_behind_gate(cell.y):
-		return DEEP[mini(under, DEEP.size() - 1)]
 	return "blocks_under" if under == 0 else DARKER[mini(under, DARKER.size()) - 1]
 
 
@@ -149,11 +144,8 @@ func _is_whole(cell: Vector2i) -> bool:
 func _material(shader: Shader) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = shader
+	material.set_shader_parameter("cold_from", float(MineLook.first_cold_row() * BLOCK))
 	return material
-
-
-func _shade(row: int) -> Color:
-	return DEEP_SHADE if _rules.ground.is_behind_gate(row) else Color.WHITE
 
 
 func _rows_in_view() -> Array:
@@ -171,7 +163,7 @@ func _draw_back() -> void:
 
 
 func _draw_background(cell: Vector2i) -> void:
-	_back.draw_texture(Art.picture("background_%d" % kind(cell + Vector2i(9, 0))), cell * BLOCK - _corner, BACKGROUND_SHADE * _shade(cell.y))
+	_back.draw_texture(MineLook.at("background_%d" % kind(cell + Vector2i(9, 0)), cell.y), cell * BLOCK - _corner, BACKGROUND_SHADE)
 
 
 func _draw_blocks() -> void:
@@ -195,18 +187,18 @@ func _draw_side(cell: Vector2i, cave: Array[Vector2i]) -> void:
 	if cell in cave:
 		var block: Dictionary = _rules.caves.ore_at(cell)
 		if not block.is_empty():
-			_blocks.draw_texture(Art.picture("blocks_%s_%d" % ["under" if block.ore != "" else "deep", kind(cell)]), at)
+			_blocks.draw_texture(MineLook.at("blocks_%s_%d" % ["under" if block.ore != "" else "deep", kind(cell)], cell.y), at)
 			if block.ore != "":
 				_draw_inside(Art.picture(Content.item(block.ore).picture), at, 0)
 			var stage := ceili(3.0 * (block.whole - block.left) / block.whole)
 			if stage > 0:
 				_blocks.draw_texture(MineCracks.picture(stage, kind(cell)), at)
 	elif cell + Vector2i.UP in cave:
-		_blocks.draw_texture(Art.picture("blocks_top_%d" % kind(cell)), at)
+		_blocks.draw_texture(MineLook.at("blocks_top_%d" % kind(cell), cell.y), at)
 	elif cave.size() > 1 and cave.any(func(open: Vector2i) -> bool: return (open - cell).length_squared() <= 2):
-		_blocks.draw_texture(Art.picture("blocks_deep_%d" % kind(cell)), at)
+		_blocks.draw_texture(MineLook.at("blocks_deep_%d" % kind(cell), cell.y), at)
 	else:
-		_blocks.draw_texture(Art.picture("blocks_deepest_%d" % kind(cell)), at, SIDE_SHADE)
+		_blocks.draw_texture(MineLook.at("blocks_deepest_%d" % kind(cell), cell.y), at, SIDE_SHADE)
 
 
 func _draw_block(cell: Vector2i) -> void:
@@ -222,7 +214,7 @@ func _draw_block(cell: Vector2i) -> void:
 		var picture := picture_at(cell)
 		if picture.is_empty():
 			return
-		_blocks.draw_texture_rect(Art.picture(picture), Rect2(at, size), false, Color.WHITE if picture.begins_with("blocks_deep") else _shade(cell.y))
+		_blocks.draw_texture_rect(MineLook.at(picture, cell.y), Rect2(at, size), false)
 		_draw_ore(cell, at)
 	var stage := cracks_at(cell)
 	if stage > 0:

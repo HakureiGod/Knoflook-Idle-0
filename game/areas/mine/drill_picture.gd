@@ -8,6 +8,7 @@ const GREY: Array[Color] = [Color8(96, 96, 136), Color8(51, 57, 65), Color8(25, 
 const METALS: Dictionary[String, Array] = {
 	"copper": [Color8(200, 116, 58), Color8(122, 59, 23), Color8(67, 32, 12)],
 	"bronze": [Color8(191, 136, 72), Color8(110, 74, 34), Color8(62, 40, 18)],
+	"iron": [Color8(154, 163, 173), Color8(77, 84, 92), Color8(42, 46, 50)],
 }
 
 static var _made: Dictionary[String, Array] = {}
@@ -24,8 +25,8 @@ static func frames(metal: String) -> Array:
 
 
 static func bit(metal: String) -> Texture2D:
-	if metal == "copper":
-		return Art.picture("bit_copper")
+	if metal in ["copper", "iron"]:
+		return Art.picture("bit_" + metal)
 	var name := "bit_" + metal
 	if not _made.has(name):
 		var whole: Texture2D = frames(metal)[0]

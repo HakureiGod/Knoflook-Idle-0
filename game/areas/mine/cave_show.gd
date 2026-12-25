@@ -227,7 +227,7 @@ func _arrive() -> void:
 	_look_around()
 	var entrance: Vector2i = _rules.caves.cells()[0]
 	for number: int in 2:
-		_bits.shatter(entrance, Art.picture("blocks_under_1"))
+		_bits.shatter(entrance, MineLook.at("blocks_under_1", entrance.y))
 	Sounds.play("collapse", 0.7)
 	shaken.emit(4.0, 0.25)
 	_wall.redraw()
@@ -287,7 +287,7 @@ func _go_on() -> void:
 
 func _show_hit(result: Dictionary, stand: Vector2i) -> void:
 	_digger.swing_at(result.at, stand)
-	_bits.hit(result.at, Art.picture("blocks_%s_1" % ("deep" if result.ore == "" else "under")), (stand - result.at).sign(),
+	_bits.hit(result.at, MineLook.at("blocks_%s_1" % ("deep" if result.ore == "" else "under"), result.at.y), (stand - result.at).sign(),
 		{"broke": result.done, "damage": _rules.power()})
 	Sounds.play("break" if result.done else "hit")
 	if result.ore != "":

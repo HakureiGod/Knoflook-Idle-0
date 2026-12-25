@@ -549,7 +549,12 @@
         "cart_copper": {"at": [14, 89, 15, 13], "from": "placeholder"},
         "engine_bronze": {"at": [30, 89, 15, 13], "from": "placeholder"},
         "tank_bronze": {"at": [46, 89, 13, 13], "from": "placeholder"},
-        "cart_bronze": {"at": [60, 89, 15, 13], "from": "placeholder"}
+        "cart_bronze": {"at": [60, 89, 15, 13], "from": "placeholder"},
+        "bar_iron": {"at": [76, 89, 13, 8], "from": "placeholder"},
+        "chest_iron_item": {"at": [90, 89, 15, 13], "from": "placeholder"},
+        "engine_iron": {"at": [0, 103, 15, 13], "from": "placeholder"},
+        "tank_iron": {"at": [16, 103, 13, 13], "from": "placeholder"},
+        "cart_iron": {"at": [30, 103, 15, 13], "from": "placeholder"}
       }
     }
   ]

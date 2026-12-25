@@ -51,7 +51,7 @@ func pass_time(delta: float) -> void:
 		cloud.at += cloud.speed * delta
 	_clouds = _clouds.filter(func(cloud: Dictionary) -> bool: return cloud.age < 0.9)
 	if (events.is_on(MineEvents.CAVE_IN) or events.is_warning()) and randf() < 12.0 * delta:
-		_bits.trickle(Vector2i(randi_range(0, MineRules.COLUMNS - 1), _rules.ground.top() - randi_range(3, 7)), Art.picture("blocks_under_1"))
+		_bits.trickle(Vector2i(randi_range(0, MineRules.COLUMNS - 1), _rules.ground.top() - randi_range(3, 7)), MineLook.at("blocks_under_1", _rules.ground.top()))
 
 
 ## In the lights, before a lantern goes out it flickers.

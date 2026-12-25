@@ -49,7 +49,7 @@ func _ready() -> void:
 		game.bag.add("copper_ore", 40)
 		game.bag.add("tin_ore", 10)
 		game.bag.add("coal", 40)
-		for item: String in ["copper_bar", "bronze_bar", "stone"]:
+		for item: String in ["copper_bar", "bronze_bar", "iron_bar", "stone"]:
 			game.bag.add(item, 40)
 		(game.area("workshop") as WorkshopRules).finish_now()
 		_message.text = "Bars, and forging is done")
@@ -64,6 +64,14 @@ func _ready() -> void:
 			game.crew.at_home.assign(three.slice(1))
 		game.bag.add("coal", 100)
 		_message.text = "Drill repaired, and 100 coal")
+	%Caverns.pressed.connect(func() -> void:
+		var mine: MineRules = Session.game.area("mine")
+		mine.skip_rooms(maxi(1, 24 - mine.ground.room))
+		_message.text = "You are at %d m" % mine.depth())
+	%Slime.pressed.connect(func() -> void:
+		var mine: MineRules = Session.game.area("mine")
+		mine.slimes.come(randi_range(0, MineRules.COLUMNS - 1))
+		_message.text = "Go back now, it hops away soon")
 	%Power.pressed.connect(func() -> void:
 		Session.game.area("mine").charges.fill_all()
 		_message.text = "All power moves ready")

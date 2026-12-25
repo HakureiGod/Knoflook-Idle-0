@@ -7,7 +7,7 @@ static func to_data(rules: MineRules) -> Dictionary:
 	var data := {"broken": rules.broken, "seed": rules.seed_number, "pickaxe": rules.pickaxe.to_data(),
 		"charges": rules.charges.to_data(), "caves": rules.caves.to_data(), "events": rules.events.to_data(),
 		"door": rules.door.to_data(), "gate": rules.gate.to_data(), "arm": rules.arm.to_data(),
-		"things": rules.things.to_data(), "drill": rules.drill.to_data()}
+		"things": rules.things.to_data(), "drill": rules.drill.to_data(), "slimes": rules.slimes.beaten}
 	data.merge(rules.gate.place_to_data())
 	return data
 
@@ -25,6 +25,7 @@ static func from_data(rules: MineRules, data: Dictionary) -> void:
 	rules.arm.from_data(data.get("arm", {}))
 	rules.things.from_data(data.get("things", {}))
 	rules.drill.from_data(data.get("drill", {}))
+	rules.slimes.beaten = int(data.get("slimes", 0))
 	if data.has("seed"):
 		rules.set_seed(int(data.seed))
 	# A save from before there were rooms: a fresh room, about as deep as you were.

@@ -150,9 +150,9 @@ func _on_struck(hit: Dictionary) -> void:
 	Sounds.play("drill", HUM)
 	_wall.redraw()
 	if not hit.broke:
-		_bits.trickle(hit.cell + Vector2i.UP, Art.picture("blocks_under_1"))
+		_bits.trickle(hit.cell + Vector2i.UP, MineLook.at("blocks_under_1", hit.cell.y))
 		return
-	_bits.hit(hit.cell, Art.picture("blocks_under_1"), Vector2i.UP, hit, Color("b8bfd1"))
+	_bits.hit(hit.cell, MineLook.at("blocks_under_1", hit.cell.y), Vector2i.UP, hit, Color("b8bfd1"))
 	Sounds.play("break", LOUD)
 	_loot.pop_gold(hit)
 	if hit.ore != "":

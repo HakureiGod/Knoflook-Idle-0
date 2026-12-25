@@ -136,7 +136,7 @@ func _on_struck(hit: Dictionary) -> void:
 		_figure.swing_at(hit.cell, hit.stand, MineArmShow.SWING)
 	else:
 		_show_talent(hit)
-	_bits.hit(hit.cell, Art.picture("blocks_under_1"), Vector2i.UP, hit, Color.WHITE if hit.talent == "" else TALENT_COLOR)
+	_bits.hit(hit.cell, MineLook.at("blocks_under_1", hit.cell.y), Vector2i.UP, hit, Color.WHITE if hit.talent == "" else TALENT_COLOR)
 	_wall.redraw()
 	Sounds.play("break" if hit.broke else "hit", LOUD)
 	if hit.ore != "":

@@ -133,7 +133,7 @@ func _show_hit(hit: Dictionary) -> void:
 	_loot.pop_gold(hit)
 	if hit.find != "" and hit.broke:
 		found.emit(hit)
-	_bits.hit(hit.cell, Art.picture("blocks_under_1"), Vector2i.ZERO, hit, COLOR)
+	_bits.hit(hit.cell, MineLook.at("blocks_under_1", hit.cell.y), Vector2i.ZERO, hit, COLOR)
 	Sounds.play("break" if hit.broke else "hit", 0.6)
 	if hit.broke and not hit.ore.is_empty():
 		for number: int in hit.ore_count:

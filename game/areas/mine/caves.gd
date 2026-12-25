@@ -190,7 +190,7 @@ func open(tough: int, find: String, has_handle := false, trapped: Array[Worker] 
 		var has_gem := luck.randf() < float(_content.vein_gem)
 		for number: int in VEIN_STEPS.size():
 			var is_gem := has_gem and number == VEIN_STEPS.size() - 1
-			var inside := MineOres.pick(luck, MineOres.GEMS) if is_gem else ore
+			var inside := MineOres.pick(luck, MineOres.GEMS, _ground.top()) if is_gem else ore
 			var hits := tough + int(AreaList.content("mine").ores[inside].extra_hits)
 			_inside.spots.append({"kind": VEIN, "at": _cell(VEIN_STEPS[number]), "ore": inside,
 				"count": 1 if is_gem else int(_content.vein_ore), "whole": hits, "left": hits})
@@ -301,7 +301,7 @@ func _chest(luck: RandomNumberGenerator) -> Dictionary:
 		var ore := MineOres.pick(luck, MineOres.PLAIN, _ground.top())
 		gives[ore] = gives.get(ore, 0) + 1
 	if luck.randf() < float(_content.chest_gem):
-		gives[MineOres.pick(luck, MineOres.GEMS)] = 1
+		gives[MineOres.pick(luck, MineOres.GEMS, _ground.top())] = 1
 	return gives
 
 

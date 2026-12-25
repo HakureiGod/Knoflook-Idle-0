@@ -34,6 +34,12 @@ func next_power() -> int:
 	return _power_at(sharpened + 1) - power()
 
 
+## How many times as tough this ore is for your metal.
+func hardness(ore: String) -> float:
+	var data: Dictionary = AreaList.content("mine").ores.get(ore, {})
+	return float(data.get("hard", 1.0)) if metal() < int(data.get("soft_from", 0)) else 1.0
+
+
 func _power_at(sharpness: int) -> int:
 	return roundi((1 + sharpness) * float(metal_data().times))
 

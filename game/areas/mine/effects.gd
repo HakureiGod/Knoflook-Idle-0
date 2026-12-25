@@ -7,6 +7,10 @@ const BLOCK := PixelSize.BLOCK
 const COLORS: Dictionary[String, Color] = {
 	MinePickaxe.AROUND: Color("ff9d4d"), MinePickaxe.BELOW: Color("9fd8ff"), MinePickaxe.LIGHTNING: Color("ffe34d"),
 }
+const IRON := "iron_ore"
+## Always on iron, so nobody takes it for coal: {from the middle of the block: its colour}.
+const SHINE: Dictionary[Vector2, Color] = {Vector2(-3, 2): Color("e8f0fa"), Vector2(-2, 2): Color("aebccd"),
+	Vector2(1, 5): Color("e8f0fa"), Vector2(2, 4): Color("aebccd"), Vector2(3, 0): Color("aebccd")}
 const VEIN_COLOR := Color("c98aff")
 const VEIN_BEAT := 1.1  # seconds
 const CORNER := 7.0  # length of the glowing corners
@@ -37,7 +41,7 @@ func show_hits(block: Vector2i, hits: Array) -> void:
 	for hit: Dictionary in hits:
 		var at := _middle(hit.cell)
 		if hit.broke:
-			_bits.hit(hit.cell, Art.picture("blocks_under_1"), Vector2i.ZERO, hit, COLORS[hit.from])
+			_bits.hit(hit.cell, MineLook.at("blocks_under_1", hit.cell.y), Vector2i.ZERO, hit, COLORS[hit.from])
 		else:
 			_bits.say(at + Vector2(randf_range(-6, 4), 0), NumberText.short(hit.damage), COLORS[hit.from])
 		if hit.from == MinePickaxe.LIGHTNING:
@@ -134,5 +138,14 @@ func draw_ores(on: CanvasItem, rules: MineRules, wall: MineWall, corner: Vector2
 	seen.merge(rules.things.glinting())
 	for cell: Vector2i in seen:
 		draw_glint(on, place.call(cell), cell, is_dark)
+		if seen[cell] == IRON:
+			_draw_shine(on, place.call(cell), rules.ground.stage(cell))
 	for cell: Vector2i in rules.sight.finds(rules.book, rules.finds):
 		draw_glint(on, place.call(cell), cell)
+
+
+func _draw_shine(on: CanvasItem, at: Vector2, stage: int) -> void:
+	for spot: Vector2 in SHINE:
+		var place := Vector2(PixelSize.BLOCK, PixelSize.BLOCK) / 2.0 + spot
+		if place.y > MineDigger.SINKS[stage]:
+			on.draw_rect(Rect2((at + place).round(), Vector2.ONE), SHINE[spot])

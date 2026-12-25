@@ -13,6 +13,7 @@ const GRAVITY := 420.0
 const BOUNCE := 0.45
 const DUST_LIFE := 0.38
 const DUST_COLOR := Color("8a6a5c")
+const COLD_DUST := Color("7c8a9e")
 const NUMBER_LIFE := 0.55
 const SHOUT_LIFE := 1.2
 const NUMBER_RISE := 18.0
@@ -138,8 +139,9 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 		var share: float = maxf(0.0, puff.age / DUST_LIFE)
 		var at: Vector2 = (puff.at + puff.away * share - Vector2(corner)).round()
 		var size := roundf(lerpf(4.0, 1.0, share))
-		on.draw_rect(Rect2(at - Vector2(size, size - 1.0), Vector2(size * 2.0, size * 2.0 - 2.0)), DUST_COLOR)
-		on.draw_rect(Rect2(at - Vector2(size - 1.0, size), Vector2(size * 2.0 - 2.0, size * 2.0)), DUST_COLOR)
+		var color := COLD_DUST if MineLook.is_cold(floori(puff.at.y / BLOCK)) else DUST_COLOR
+		on.draw_rect(Rect2(at - Vector2(size, size - 1.0), Vector2(size * 2.0, size * 2.0 - 2.0)), color)
+		on.draw_rect(Rect2(at - Vector2(size - 1.0, size), Vector2(size * 2.0 - 2.0, size * 2.0)), color)
 	for number: Dictionary in _numbers:
 		var share: float = maxf(0.0, number.age / NUMBER_LIFE)
 		var rise := NUMBER_RISE * (1.0 - pow(1.0 - share, 2.0))

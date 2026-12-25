@@ -115,7 +115,7 @@ func test_ores_lie_in_veins() -> void:
 			count[ore] = count.get(ore, 0) + 1
 			check(row % 6 != 5, "no ore in a stone floor")
 			var has_friend := MineOres.SIDES.any(func(side: Vector2i) -> bool: return ores.ore_at(cell + side) == ore)
-			check(has_friend or ore in ["amethyst", "topaz"], "%s at %s is alone" % [ore, cell])
+			check(has_friend or AreaList.content("mine").ores[ore].sound == "gem", "%s at %s is alone" % [ore, cell])
 	var all := 0
 	for ore: String in count:
 		all += count[ore]

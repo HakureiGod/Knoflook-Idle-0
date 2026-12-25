@@ -164,7 +164,7 @@ func _go_deeper() -> void:
 
 func _seconds_for(digger: Dictionary, hits: int) -> float:
 	var who: Worker = digger.who
-	var damage := float(_rules.power())
+	var damage := _rules.power() / _rules.pickaxe.hardness(digger.ore)
 	var each := _rules.arm.hit_seconds()
 	if digger.get("drill", false):
 		return hits / _rules.drill.power(who, digger.ore != "") / who.gear_times("night") / _rules.events.slowness() / float(_content.pace)
@@ -201,7 +201,7 @@ func _find() -> void:
 	var count := 1
 	match [GEM, NUGGET, LUMP][_luck.randi_range(0, 2)]:
 		GEM:
-			item = MineOres.pick(_luck, MineOres.GEMS)
+			item = MineOres.pick(_luck, MineOres.GEMS, _rules.ground.top())
 		NUGGET:
 			count = _luck.randi_range(int(_content.nugget[0]), int(_content.nugget[1]))
 		LUMP:

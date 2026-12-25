@@ -7,6 +7,8 @@ uniform sampler2D blocks : filter_nearest, repeat_disable;
 
 const vec3 EDGE_LIGHT = vec3(0.941, 0.741, 0.525);
 const vec3 EDGE_WARM = vec3(0.878, 0.627, 0.439);
+const vec3 COLD_EDGE_LIGHT = vec3(0.62, 0.80, 0.93);
+const vec3 COLD_EDGE_WARM = vec3(0.42, 0.58, 0.76);
 const int SHADOW_LENGTH = 6;
 const float SHADOW = 0.45;
 const vec2 FEET = vec2(0.0, 11.0);  // from the middle of a Worker
@@ -28,12 +30,14 @@ void fragment() {
 		COLOR = vec4(vec3(0.0), shaded ? SHADOW : 0.0);
 	} else {
 		vec3 color = block.rgb;
+		vec3 edge = at.y >= cold_from ? COLD_EDGE_LIGHT : EDGE_LIGHT;
+		vec3 edge_warm = at.y >= cold_from ? COLD_EDGE_WARM : EDGE_WARM;
 		if (!is_solid(pixel - ivec2(0, 1))) {
-			color = EDGE_LIGHT;
+			color = edge;
 		} else if (!is_solid(pixel - ivec2(0, 2))) {
-			color = mix(color, EDGE_WARM, 0.45);
+			color = mix(color, edge_warm, 0.45);
 		} else if (!is_solid(pixel - ivec2(1, 0))) {
-			color = mix(color, EDGE_WARM, 0.4);
+			color = mix(color, edge_warm, 0.4);
 		}
 		for (int i = 0; i < light_count; i++) {
 			if (length((at - lights[i] - FEET) / FOOT_SHADOW) < 1.0) {

@@ -93,7 +93,7 @@ func pass_time(delta: float) -> void:
 				_rise()
 		State.RISING:
 			if randf() < 20.0 * delta:
-				_bits.trickle(Vector2i(_column, _rules.ground.floor_row() - 2), Art.picture("blocks_deep_1"))
+				_bits.trickle(Vector2i(_column, _rules.ground.floor_row() - 2), MineLook.at("blocks_deep_1", _rules.ground.top()))
 			if _for >= RISES_FOR:
 				_bits.landing(Vector2i(_column, _rules.ground.floor_row() - 1), 0.7)
 				Sounds.play("thud", 0.6)

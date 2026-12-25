@@ -26,13 +26,14 @@ In the game: **Your art** on the start screen.
 
 | What | Now |
 | --- | --- |
-| Bars, in every metal | Copper and bronze: a placeholder |
+| Bars, in every metal | Copper, bronze and iron: a placeholder |
 | Anvil, and its button | A placeholder, and your small furnace on the Workshop button |
-| Drill upgrades: Engine, Tank, Cart, in copper and bronze | A placeholder of 15 x 13; the bits are yours, bronze is a recolour |
+| Drill upgrades: Engine, Tank, Cart, in copper, bronze and iron | A placeholder of 15 x 13; the bits are yours, bronze is a recolour |
 | Talents and traits | Only a placeholder |
 | Helmet and chestplate as items: only the chestplate | A placeholder, see The Workshop |
 | Buttons for Mine, Workers, Workshop, Surface and More | Only the Upgrades, Inventory and Shop buttons |
-| The Caverns: its own blocks | The mine's blocks, recoloured |
+| The Caverns: its own blocks, drops and puddles | Your blocks in blue-grey; the water is drawn in code |
+| Slimes of The Caverns | Your blue slime, in green |
 
 ## Milestone 3: Forest
 
