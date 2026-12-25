@@ -163,3 +163,4 @@ Their bodies and faces are yours. Made in code or borrowed for now:
 | --- | --- |
 | A waving hand (`game/areas/mine/crew_digger.gd`) | 5 x 5 |
 | A pile of fallen rocks, now your darkest blocks with cracks | 32 x 32 each, 4 of them |
+| A thrown rock (`game/areas/mine/helper_show.gd`), now a piece of a block with an outline | 9 x 9 |

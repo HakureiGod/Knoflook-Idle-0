@@ -3,6 +3,7 @@ extends SceneTree
 ##
 ## From the game folder:
 ##     godot --headless --path . -s res://tests/run_tests.gd
+## To run them in parts at the same time, add the part and how many there are, such as: -- 1 3
 ## Exits with code 1 if any test fails, so GitHub stops the build.
 
 
@@ -41,4 +42,10 @@ func _test_files() -> PackedStringArray:
 			if file.begins_with("test_") and file.ends_with(".gd"):
 				found.append(folder.path_join(file))
 	found.sort()
-	return found
+	var part := OS.get_cmdline_user_args()
+	if part.size() < 2:
+		return found
+	var mine: PackedStringArray = []
+	for number: int in range(int(part[0]) - 1, found.size(), int(part[1])):
+		mine.append(found[number])
+	return mine

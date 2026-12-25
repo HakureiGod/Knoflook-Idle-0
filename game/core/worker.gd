@@ -12,6 +12,11 @@ var experience := 0
 var job := ""
 var blocks := 0
 var ores := 0
+## The talent you chose at each step, or "".
+var talents: Array[String] = ["", "", "", ""]
+
+## _totals[level]: all the experience a level takes, counted from level 1.
+static var _totals: PackedInt64Array = []
 
 
 static func from_data(data: Dictionary) -> Worker:
@@ -25,24 +30,107 @@ static func from_data(data: Dictionary) -> Worker:
 	worker.job = data.get("job", "")
 	worker.blocks = int(data.get("blocks", 0))
 	worker.ores = int(data.get("ores", 0))
+	var chosen: Array = data.get("talents", [])
+	for step: int in mini(chosen.size(), worker.talents.size()):
+		worker.talents[step] = chosen[step]
 	return worker
 
 
 func to_data() -> Dictionary:
 	return {"name": name, "color": color, "face": face, "rarity": rarity, "trait": trait_id, "experience": experience,
-		"job": job, "blocks": blocks, "ores": ores}
+		"job": job, "blocks": blocks, "ores": ores, "talents": talents.duplicate()}
 
 
 func level() -> int:
-	return mini(Skills.level_for(experience), int(Content.file("workers").highest_level))
+	var found := 1
+	while found < highest_level() and experience >= total_for(found + 1):
+		found += 1
+	return found
 
 
-## How far they are in this level, from 0 to 1.
-func level_share() -> float:
-	if level() >= int(Content.file("workers").highest_level):
-		return 1.0
-	var from := Skills.total_for(level())
-	return float(experience - from) / (Skills.total_for(level() + 1) - from)
+## How far they are in this level: {have, needs}. At the highest level both are 0.
+func progress() -> Dictionary:
+	var now := level()
+	if now >= highest_level():
+		return {"have": 0, "needs": 0}
+	return {"have": experience - total_for(now), "needs": total_for(now + 1) - total_for(now)}
+
+
+static func highest_level() -> int:
+	return int(Content.file("workers").highest_level)
+
+
+static func total_for(level_number: int) -> int:
+	if _totals.is_empty():
+		_totals = [0, 0]
+		var cost: float = Content.file("workers").first_level_experience
+		for next: int in range(2, highest_level() + 1):
+			_totals.append(_totals[next - 1] + roundi(cost))
+			cost *= float(Content.file("workers")["growth" if next < int(Content.file("workers").later_from) else "later_growth"])
+	return _totals[level_number]
+
+
+## Levels make them faster and stronger in turns. This tells if this one made them faster.
+static func is_speed_level(level_number: int) -> bool:
+	return level_number % 2 == 0
+
+
+## How fast they work, with their level and their trait. 1 is a new Worker without one.
+func speed() -> float:
+	return strength("speed") * (1.0 + (level() / 2) * float(Content.file("workers").level_speed))
+
+
+## How hard they hit, with their level.
+func damage() -> float:
+	return 1.0 + ((level() - 1) / 2) * float(Content.file("workers").level_damage)
+
+
+## The two talents of this step: the one of their trait, and the one for everybody.
+func choices(step: int) -> Array[String]:
+	var two: Array[String] = [trait_data().talents[step], Content.file("workers").general_talents[step]]
+	return two
+
+
+static func talent_level(step: int) -> int:
+	return int(Content.file("workers").talent_levels[step])
+
+
+## {name, text, and its numbers}.
+static func talent_data(id: String) -> Dictionary:
+	return Content.file("workers").talents[id]
+
+
+## What it does, with its numbers filled in.
+static func talent_text(id: String) -> String:
+	var numbers := {}
+	for key: String in talent_data(id):
+		var value: Variant = talent_data(id)[key]
+		numbers[key] = int(value) if value is float and value == floorf(value) else value
+	return talent_data(id).text.format(numbers)
+
+
+func is_reached(step: int) -> bool:
+	return level() >= talent_level(step)
+
+
+## If there is a talent to choose that you haven't chosen yet.
+func has_choice() -> bool:
+	return range(talents.size()).any(func(step: int) -> bool: return talents[step] == "" and is_reached(step))
+
+
+## Gold for this talent: nothing for the first one of a step, and something to change it.
+func talent_cost(step: int) -> int:
+	return 0 if talents[step] == "" else int(Content.file("workers").talent_costs[step])
+
+
+func choose_talent(step: int, id: String, bag: Bag) -> bool:
+	if not is_reached(step) or id not in choices(step) or talents[step] == id:
+		return false
+	var cost := talent_cost(step)
+	if cost > 0 and not bag.take({Bag.GOLD: cost}):
+		return false
+	talents[step] = id
+	return true
 
 
 ## {name, text, and what it does}.

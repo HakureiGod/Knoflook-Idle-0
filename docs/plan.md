@@ -382,6 +382,25 @@ taps and uses power moves.
 - **Behind another tab** only your Worker digs on. While the game is closed they rest, until step 3.
 - **In a boss fight** they step aside.
 
+### Levels and talents (chosen by Dennis, 25 December 2026)
+
+- **Levels** go from 1 to 50 and give 3% speed and 3% strength in turns. At level 50 a Worker digs at about 75% of your
+  speed, before talents. A small cheer in the mine shows every level.
+- **Pace:** about 20 minutes of playing to level 10, about two hours to level 20, and level 50 is for the long run.
+- **Talents** at level 10, 20, 30 and 40 change what a Worker does. Each time you pick one of two: the first fits their
+  trait, the second is for everybody. The numbers are in `game/content/workers.json`.
+
+| Level | Quick hands | Strong arms | Golden touch | Everybody |
+| --- | --- | --- | --- | --- |
+| 10 | Double tap | Crushing blow | Nose for ore | Whole row |
+| 20 | Quick feet | Shatter | Gold dust | Rock throw |
+| 30 | Rhythm | Follow through | Lucky vein | Second wind |
+| 40 | Whirlwind | Quake | Treasure | Team spirit |
+
+- **Choosing** is when you want: a red dot on the Workers tab, and Choose a talent on their card. The first pick is free,
+  changing costs 50, 150, 400 or 1,000 gold.
+- **Their page** shows a big picture, speed, strength and the whole path, also the talents that come later.
+
 Workers are people you raise, not numbers you buy. A handful of strong ones you know by name should matter more than a crowd.
 
 - **Own level:** every Worker gains experience from the job they do, from level 1 to 50.

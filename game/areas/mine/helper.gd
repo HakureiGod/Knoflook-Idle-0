@@ -5,8 +5,12 @@ extends RefCounted
 
 ## They go to another column.
 signal moved(from: Vector2i, to: Vector2i)
-## They hit a block. The same as what you get from a hit of your own, with stand: where they are.
+## They hit a block. The same as what you get from a hit of your own, with stand: where they are, and talent: the one
+## that did this, or "".
 signal struck(hit: Dictionary)
+signal leveled(level: int)
+## They found this gem.
+signal found_gem(gem: String, at: Vector2i)
 
 const AREA := "mine"
 const NONE := -1
@@ -14,6 +18,7 @@ const NONE := -1
 ## The screen turns this on. Digging while the game is closed comes later.
 var is_on := false
 var column := MineRules.COLUMNS - 1
+var talents: MineTalents
 
 var _content: Dictionary = AreaList.content("mine").helper
 var _rules: MineRules
@@ -21,10 +26,13 @@ var _luck := RandomNumberGenerator.new()
 var _next_in := 0.0
 ## Half a point of experience that you still get.
 var _half := 0
+## What is left of a hit that was not a whole number.
+var _spare := 0.0
 
 
 func _init(rules: MineRules) -> void:
 	_rules = rules
+	talents = MineTalents.new(rules)
 
 
 ## Who digs with you, or null.
@@ -57,7 +65,7 @@ func trapped() -> Array[Worker]:
 
 ## Seconds between two hits.
 func hit_seconds() -> float:
-	return _rules.hold_seconds() * 100.0 / float(_content.percent) / worker().strength("speed")
+	return _rules.hold_seconds() * 100.0 / float(_content.percent) / worker().speed()
 
 
 ## The column you should leave to them while there is another one, or NONE.
@@ -76,18 +84,20 @@ func run(seconds: float) -> void:
 	if not is_on or not is_here() or rests():
 		return
 	var next := _best_column()
+	talents.run(seconds)
 	if next == NONE:
 		return
 	if next != column:
 		var from := cell()
 		column = next
-		_next_in = float(_content.moves_seconds)
+		talents.start_column()
+		_next_in = float(_content.lands_seconds if talents.lands() else _content.moves_seconds)
 		moved.emit(from, cell())
 		return
 	_next_in -= seconds
 	if _next_in <= Clock.SAME_MOMENT:
-		_next_in = hit_seconds()
 		_hit()
+		_next_in = talents.wait(hit_seconds())
 
 
 ## The last block is for you, because something waits in this room.
@@ -104,19 +114,52 @@ func half(experience: int) -> int:
 
 
 func _hit() -> void:
-	var who := worker()
 	var block := cell() + Vector2i.DOWN
-	var has_ore := not _rules.ground.ore_at(block).is_empty()
-	var damage := roundi(_rules.power() * (who.strength("ore_damage") if has_ore else 1.0))
-	var pieces := 2 if _luck.randf() < who.strength("extra_ore", 0.0) else 1
+	var had := _rules.ground.hits_left(block)
+	var hit := _strike(block, maxf(1.0, talents.whole(block)), "quick_feet") if talents.lands() else _strike(block, 1.0, "")
+	for more: Dictionary in talents.after(hit, had, own_dirt()):
+		if rests():
+			return
+		if _rules.ground.is_dirt(more.cell):
+			_strike(more.cell, more.times, more.talent)
+
+
+## The tops of all columns that they may dig in, and not the one you work on.
+func own_dirt() -> Array[Vector2i]:
+	var tops: Array[Vector2i] = []
+	for other: int in MineRules.COLUMNS:
+		if other != _your_column() and _has_dirt(other):
+			tops.append(_rules.top_of(other) + Vector2i.DOWN)
+	return tops
+
+
+## One hit on this block, this many times as hard as normal.
+func _strike(block: Vector2i, times: float, talent: String) -> Dictionary:
+	var who := worker()
 	var stand := cell()
+	var has_ore := not _rules.ground.ore_at(block).is_empty()
+	_spare += _rules.power() * who.damage() * times * (who.strength("ore_damage") if has_ore else 1.0)
+	var damage := maxi(1, floori(_spare + 0.0001))
+	_spare = maxf(0.0, _spare - damage)
+	var pieces := 2 if _luck.randf() < who.strength("extra_ore", 0.0) else 1
 	var hit := _rules.help(block, damage, pieces)
 	hit.stand = stand
+	hit.talent = talent
+	var level := who.level()
 	if hit.broke:
 		who.blocks += 1
 		who.experience += hit.experience
 		who.ores += hit.ore_count if has_ore else 0
+		hit.gold += talents.gold_for(hit)
 	struck.emit(hit)
+	if hit.broke and talents.finds_gem():
+		var gem := MineOres.pick(_luck, MineOres.GEMS)
+		_rules.earn(gem, 1)
+		found_gem.emit(gem, block)
+	if who.level() > level:
+		leveled.emit(who.level())
+		_rules.crew.leveled.emit(who)
+	return hit
 
 
 ## Their own column while there is something left in it, else the one furthest away from you.
@@ -128,7 +171,7 @@ func _best_column() -> int:
 	for other: int in MineRules.COLUMNS:
 		if other == yours or not _has_dirt(other):
 			continue
-		if best == NONE or _far(other) > _far(best):
+		if best == NONE or talents.prefers(other, best) or (not talents.prefers(best, other) and _far(other) > _far(best)):
 			best = other
 	# The last column you share, but its last block is yours.
 	if best == NONE and yours != NONE and _blocks_in(yours) > 1:

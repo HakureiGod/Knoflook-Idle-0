@@ -56,7 +56,7 @@ func set_rules(area_rules: AreaRules) -> void:
 	_effects = MineEffects.new(_bits)
 	_strikes = MineStrikes.new(rules, _digger, _bits, _loot, _effects)
 	_hits = MineHitShow.new(rules, _bits, _loot, _effects)
-	_helper = MineHelperShow.new(rules, _bits, _wall, _falls, _loot)
+	_helper = MineHelperShow.new(rules, _bits, _wall, _falls, _loot, _effects)
 	_strikes.struck.connect(func(result: Dictionary) -> void:
 		_wall.redraw()
 		_helper.dodge(result))

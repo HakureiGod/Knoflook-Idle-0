@@ -3,6 +3,7 @@ extends RefCounted
 ## All your Workers, for every area.
 
 signal joined(worker: Worker)
+signal leveled(worker: Worker)
 
 ## How many faces there are to choose from.
 const FACES := 48
@@ -27,6 +28,11 @@ func working_in(area: String) -> Array[Worker]:
 
 func has_new() -> bool:
 	return workers.size() > _seen
+
+
+## Someone reached a level where you choose a talent.
+func has_choice() -> bool:
+	return workers.any(func(worker: Worker) -> bool: return worker.has_choice())
 
 
 func mark_seen() -> void:

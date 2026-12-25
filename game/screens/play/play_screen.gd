@@ -45,6 +45,7 @@ func _ready() -> void:
 	_mine_tab.pressed.connect(_show_mine)
 	_workers_tab.pressed.connect(_show_workers)
 	_surface_tab.pressed.connect(_show_surface)
+	_workers.changed.connect(_show_news)
 	_surface.area_chosen.connect(show_area)
 	%Leave.pressed.connect(_show_surface)
 	%About.pressed.connect(_show_area_window)
@@ -52,6 +53,7 @@ func _ready() -> void:
 	Session.game.crew.joined.connect(func(worker: Worker) -> void:
 		_show_news()
 		_show_note("%s joins you!" % worker.name))
+	Session.game.crew.leveled.connect(_show_choice)
 	Session.game.skills.level_reached.connect(func(skill: String, level: int) -> void:
 		_show_note("%s level %d!" % [Content.file("skills").skills[skill].name, level]))
 	super()
@@ -95,6 +97,8 @@ func go_back() -> void:
 		_area_window.close()
 	elif _area:
 		_show_surface()
+	elif _workers.visible and _workers.close_page():
+		_workers.refresh()
 	else:
 		super()
 
@@ -156,6 +160,12 @@ func _show_bag() -> void:
 	Session.game.bag.mark_seen()
 
 
+func _show_choice(worker: Worker) -> void:
+	_show_crew_dot()
+	if worker.has_choice():
+		_show_note("%s can choose a talent!" % worker.name)
+
+
 func _show_window(window: GameWindow) -> void:
 	_area_window = window
 	add_child(window)
@@ -201,11 +211,15 @@ func _show_news() -> void:
 	var has_crew := not Session.game.crew.workers.is_empty()
 	_surface_tab.visible = any_open
 	_workers_tab.visible = has_crew
-	_workers_tab.show_dot(Session.game.crew.has_new())
+	_show_crew_dot()
 	%TabBox.visible = any_open or has_crew  # with only the mine there is nothing to choose
 	_surface_tab.show_dot(not new_titles.is_empty())
 	if not new_titles.is_empty():
 		_show_note("New: %s" % ", ".join(new_titles))
+
+
+func _show_crew_dot() -> void:
+	_workers_tab.show_dot(Session.game.crew.has_new() or Session.game.crew.has_choice())
 
 
 func _show_note(text: String) -> void:

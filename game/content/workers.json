@@ -1,5 +1,11 @@
 {
   "highest_level": 50,
+  "first_level_experience": 90,
+  "growth": 1.21,
+  "later_from": 20,
+  "later_growth": 1.1,
+  "level_speed": 0.03,
+  "level_damage": 0.03,
   "names": ["Bram", "Floor", "Joep", "Sanne", "Kees", "Lotte", "Pim", "Noor", "Teun", "Fenna", "Gijs", "Roos", "Bas", "Mies",
     "Thijs", "Anouk", "Wout", "Ilse", "Daan", "Femke", "Stijn", "Lieke", "Ruud", "Jet", "Koen", "Saar", "Hidde", "Tess",
     "Niels", "Fleur", "Job", "Isa", "Luuk", "Merel", "Sem", "Evi", "Mats", "Zoe", "Otto", "Puck"],
@@ -8,8 +14,32 @@
     "common": {"name": "Common", "color": "c0cbdc"}
   },
   "traits": {
-    "quick_hands": {"name": "Quick hands", "text": "Digs a quarter faster", "speed": 1.25},
-    "strong_arms": {"name": "Strong arms", "text": "Hits ore twice as hard", "ore_damage": 2},
-    "golden_touch": {"name": "Golden touch", "text": "1 in 4 ores gives one more", "extra_ore": 0.25}
+    "quick_hands": {"name": "Quick hands", "text": "Digs a quarter faster", "speed": 1.25,
+      "talents": ["double_tap", "quick_feet", "rhythm", "whirlwind"]},
+    "strong_arms": {"name": "Strong arms", "text": "Hits ore twice as hard", "ore_damage": 2,
+      "talents": ["crushing_blow", "shatter", "follow_through", "quake"]},
+    "golden_touch": {"name": "Golden touch", "text": "1 in 4 ores gives one more", "extra_ore": 0.25,
+      "talents": ["nose_for_ore", "gold_dust", "lucky_vein", "treasure"]}
+  },
+  "talent_levels": [10, 20, 30, 40],
+  "talent_costs": [50, 150, 400, 1000],
+  "general_talents": ["whole_row", "rock_throw", "second_wind", "team_spirit"],
+  "talents": {
+    "whole_row": {"name": "Whole row", "text": "Every {every}th hit goes through a whole row", "every": 10},
+    "rock_throw": {"name": "Rock throw", "text": "Every {every}th hit also throws a rock at a high column", "every": 5},
+    "second_wind": {"name": "Second wind", "text": "{seconds} seconds twice as fast after each column", "seconds": 3},
+    "team_spirit": {"name": "Team spirit", "text": "{seconds} seconds twice as fast after your power move", "seconds": 10},
+    "double_tap": {"name": "Double tap", "text": "1 in 4 hits is a double hit", "chance": 0.25},
+    "quick_feet": {"name": "Quick feet", "text": "Lands on a new column with a smash"},
+    "rhythm": {"name": "Rhythm", "text": "Faster with every hit on one column", "each": 0.04, "most": 0.6},
+    "whirlwind": {"name": "Whirlwind", "text": "After {every} hits, {count} very fast ones", "every": 20, "count": 10, "times": 4},
+    "crushing_blow": {"name": "Crushing blow", "text": "Every {every}th hit also smashes the next block", "every": 4, "times": 2},
+    "shatter": {"name": "Shatter", "text": "Breaking ore breaks the next block too"},
+    "follow_through": {"name": "Follow through", "text": "The rest of a hit goes into the next block"},
+    "quake": {"name": "Quake", "text": "A finished column hits all the others", "times": 1},
+    "nose_for_ore": {"name": "Nose for ore", "text": "Goes to ore first, and digs faster there", "times": 1.5},
+    "gold_dust": {"name": "Gold dust", "text": "Every ore also gives {gold} gold", "gold": 2},
+    "lucky_vein": {"name": "Lucky vein", "text": "1 in 4 ores makes more ore beside it", "chance": 0.25},
+    "treasure": {"name": "Treasure", "text": "A gem in every {every} blocks", "every": 50}
   }
 }

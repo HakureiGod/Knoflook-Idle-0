@@ -35,5 +35,6 @@ static func strike(rules: MineRules, way: Vector2i, cell: Vector2i) -> Dictionar
 		if rules.helper.is_near_trapped():
 			trapped = rules.helper.trapped()
 		caves.open(rules.ground.toughness(cell.y), rules.finds.pick(rules.book), rules.gate.is_near_handle(), trapped)
+	rules.helper.talents.cheer()
 	rules.check_cleared()
 	return {"hits": hits, "count": count, "bonus": bonus, "stop": stop}

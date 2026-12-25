@@ -23,6 +23,13 @@ func _ready() -> void:
 	%Learn.pressed.connect(func() -> void:
 		Session.game.skills.add(MineRules.SKILL, 50)
 		_message.text = "Mining level %d" % Session.game.skills.level(MineRules.SKILL))
+	%Grow.pressed.connect(func() -> void:
+		if Session.game.crew.workers.is_empty():
+			_message.text = "Free a Worker first"
+			return
+		var worker := Session.game.crew.workers[0]
+		worker.experience = maxi(worker.experience, Worker.total_for(mini(worker.level() + 3, Worker.highest_level())))
+		_message.text = "%s is level %d" % [worker.name, worker.level()])
 	%Rich.pressed.connect(func() -> void:
 		Session.game.bag.add(Bag.GOLD, 100)
 		for ore: String in AreaList.content("mine").ores:
