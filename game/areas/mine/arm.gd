@@ -104,8 +104,12 @@ func enter_room() -> void:
 		_rules.ground.is_by_itself = true
 		_owed_caves += 1 if has_cave else 0
 		_owed_doors += 1 if has_door else 0
-	elif room % 2 == 0 and not has_cave and not has_door and not _rules.events.is_in_room(room) and not _rules.ground.is_quiet(room):
-		if _owed_caves > 0:
+	elif not has_cave and not has_door and not _rules.events.is_in_room(room) and not _rules.ground.is_quiet(room):
+		if _rules.forge.is_near():
+			_rules.caves.ask_here()
+		elif room % 2 == 1:
+			return
+		elif _owed_caves > 0:
 			_owed_caves -= 1
 			_rules.caves.ask_here()
 		elif _owed_doors > 0:

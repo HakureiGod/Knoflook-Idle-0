@@ -15,6 +15,12 @@ var skills: Skills
 var book: Book
 var unlocks: Unlocks
 var crew: Crew
+var gear: Gear
+
+
+## Called once, when the bag and everything else above is there.
+func set_up() -> void:
+	pass
 
 
 ## An area without an unlock of its own is always open. A closed area stands still.
@@ -41,6 +47,11 @@ func seconds_to_next() -> float:
 ## Lets this much time pass. Never more than seconds_to_next(), so at most one thing happens.
 func run(_seconds: float) -> void:
 	pass
+
+
+## If something waits here for you, for the dot on its tab.
+func has_news() -> bool:
+	return false
 
 
 ## The area's own part of the save.

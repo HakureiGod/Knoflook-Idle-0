@@ -79,6 +79,8 @@ func room_note(is_through: bool) -> String:
 		return ""
 	if _gate.is_here():
 		return "The gate! Clear this room"
+	if _rules.forge.is_near() and _rules.caves.is_in_room(_rules.ground.room):
+		return "You smell old smoke. A forge?"
 	return "Find the handle in a cave here" if _gate.is_first_with_handle() else ""
 
 

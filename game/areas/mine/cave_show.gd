@@ -15,6 +15,8 @@ enum State { OUT, ARRIVING, INSIDE, LEAVING }
 const BLOCK := PixelSize.BLOCK
 ## What your Worker holds up.
 const LIFTED: Array[String] = [MineCaves.FIND, MineCaves.HANDLE]
+## What stays in its place in the back.
+const STANDS: Array[String] = [MineCaves.CHEST, MineCaves.CAMP, MineCaves.FORGE]
 const SLIDES := 6.0  # higher slides faster
 const REST := 0.75  # seconds after you took something
 const LOOKS_FOR := 0.5  # seconds before you start on the first thing
@@ -152,7 +154,7 @@ func _hold_up(picture: Texture2D, name: String) -> void:
 
 ## Lanterns that burn in the cave.
 func lights() -> PackedVector2Array:
-	if _stands.get("kind", "") != MineCaves.CAMP or not is_active():
+	if _stands.get("kind", "") not in [MineCaves.CAMP, MineCaves.FORGE] or not is_active():
 		return []
 	return [Vector2(_middle_of(6), _floor() - 18.0)]
 
@@ -216,7 +218,7 @@ func _look_around() -> void:
 	_trapped.enter()
 	_has_asked = false
 	var last: Dictionary = _rules.caves.spots()[-1] if not _rules.caves.spots().is_empty() else {}
-	_stands = {"kind": last.kind, "at": last.at} if last.get("kind", "") in [MineCaves.CHEST, MineCaves.CAMP] else {}
+	_stands = {"kind": last.kind, "at": last.at} if last.get("kind", "") in STANDS else {}
 
 
 func _arrive() -> void:
@@ -262,6 +264,13 @@ func _go_on() -> void:
 			_bits.shout(_digger.middle() + Vector2(0.0, -20.0), "Crystals full!", MineStrikes.COLOR)
 		MineCaves.FIND:
 			lift(result.find, result.full)
+		MineCaves.FORGE:
+			_stands = {}
+			_hold_up(Art.picture("anvil"), "Old anvil")
+			Sounds.play("bonus")
+			Input.vibrate_handheld(150)
+			_bits.ring(result.at)
+			noted.emit("Your Workshop is open!")
 		MineCaves.HANDLE:
 			_hold_up(MineGatePicture.handle(), "Old gate handle")
 			Sounds.play("bonus")
@@ -330,6 +339,11 @@ func _draw_stands(on: CanvasItem, corner: Vector2i) -> void:
 		_draw_standing(on, Art.picture("chest_closed" if is_closed else "chest_open"), x, corner.y, 0.0)
 		if is_closed:
 			_sparkle(on, Vector2(x, _floor() - corner.y - 9.0), 11.0)
+		return
+	if _stands.kind == MineCaves.FORGE:
+		_draw_standing(on, Art.picture("anvil"), x, corner.y, 0.0)
+		_draw_standing(on, Art.picture("old_lantern"), _middle_of(6) - corner.x, corner.y, 0.0)
+		_sparkle(on, Vector2(x, _floor() - corner.y - 9.0), 14.0)
 		return
 	_draw_standing(on, Art.picture("camp_tent"), x, corner.y, 0.0)
 	_draw_standing(on, Art.picture("camp_crate"), _middle_of(6) - corner.x, corner.y, 0.0)

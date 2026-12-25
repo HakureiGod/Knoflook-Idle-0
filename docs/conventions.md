@@ -33,7 +33,7 @@ A folder in `areas/` and its name on a line in `areas/areas.json`. No other file
 | `window.gd` | Extends `GameWindow`: opened with Info |
 | `tests/` | `test_*.gd`, run with all the others |
 
-The mine has `"own_tab": true`: it gets its own tab instead of a card, and needs no window.
+The mine and the Workshop have `"own_tab": true`: each gets its own tab (in `play_screen.gd`) instead of a card, and needs no window.
 
 The card on the Surface, the red dot, saving and time away then work by themselves.
 

@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func sharpen(rules: MineRules) -> bool:
-	if not rules.spend({Bag.GOLD: rules.pickaxe.sharpen_cost()}):
+	if not rules.pickaxe.can_sharpen() or not rules.spend({Bag.GOLD: rules.pickaxe.sharpen_cost()}):
 		return false
 	rules.pickaxe.sharpen()
 	return true

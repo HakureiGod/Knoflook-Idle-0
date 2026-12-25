@@ -41,7 +41,7 @@ func _init(rules: MineRules) -> void:
 ## The button shows the pickaxe you really have.
 func _show_pickaxe() -> void:
 	var worn := MinePickaxe.SLOTS.map(_rules.pickaxe.worn)
-	_pickaxe.set_picture(MinePickaxePicture.make(worn[0], worn[1], worn[2]))
+	_pickaxe.set_picture(MinePickaxePicture.make(worn[0], worn[1], worn[2], _rules.pickaxe.metal()))
 	_pickaxe.outline_picture()
 	if _pixel > 0:
 		_pickaxe.fit(_pixel)
@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 ## If you can pay for something better.
 func _can_improve() -> bool:
 	var pickaxe := _rules.pickaxe
-	return (_rules.arm.can_improve() or _rules.bag.amount(Bag.GOLD) >= pickaxe.sharpen_cost()
+	return (_rules.arm.can_improve() or (pickaxe.can_sharpen() and _rules.bag.amount(Bag.GOLD) >= pickaxe.sharpen_cost())
 		or pickaxe.all_parts().any(func(part: String) -> bool: return MineBench.can_make(_rules, part)))
 
 

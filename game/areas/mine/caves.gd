@@ -12,6 +12,7 @@ const CHEST := "chest"
 const FIND := "find"
 const CAMP := "camp"
 const HANDLE := "handle"
+const FORGE := "forge"
 const ROCK := "rock"
 const TRAPPED := "trapped"
 ## The shape of a cave from its entrance: the steps away from the shaft, and the rows up.
@@ -158,7 +159,8 @@ func is_open(cell: Vector2i) -> bool:
 
 ## Opens the cave behind the crack. find: something for your book that you don't have, or "".
 ## has_handle: the handle of the gate lies in front. trapped: who waits in here to be freed.
-func open(tough: int, find: String, has_handle := false, trapped: Array[Worker] = []) -> void:
+## has_forge: the old forge stands in the back.
+func open(tough: int, find: String, has_handle := false, trapped: Array[Worker] = [], has_forge := false) -> void:
 	var there := crack()
 	if not trapped.is_empty():
 		_inside = {"side": there.side, "row": there.row, "spots": []}
@@ -169,7 +171,9 @@ func open(tough: int, find: String, has_handle := false, trapped: Array[Worker] 
 	var kind := MineTurns.pick(_content.kinds, opened, _seed)
 	if has_handle:
 		find = ""
-	if kind == FIND and find.is_empty():
+	if has_forge:
+		kind = FORGE
+	elif kind == FIND and find.is_empty():
 		kind = CHEST
 	_inside = {"side": there.side, "row": there.row, "spots": []}
 	if has_handle:
@@ -178,10 +182,10 @@ func open(tough: int, find: String, has_handle := false, trapped: Array[Worker] 
 		_inside.spots.append({"kind": FIND, "at": _cell(Vector2i(4 if kind == FIND else 3, 0)), "find": find})
 	if kind == CHEST:
 		_inside.spots.append({"kind": CHEST, "at": _cell(Vector2i(5, 0)), "gives": _chest(luck)})
-	elif kind == CAMP:
-		_inside.spots.append({"kind": CAMP, "at": _cell(Vector2i(5, 0))})
+	elif kind in [CAMP, FORGE]:
+		_inside.spots.append({"kind": kind, "at": _cell(Vector2i(5, 0))})
 	elif kind == VEIN:
-		var ore := MineOres.pick(luck)
+		var ore := MineOres.pick(luck, MineOres.PLAIN, _ground.top())
 		var has_gem := luck.randf() < float(_content.vein_gem)
 		for number: int in VEIN_STEPS.size():
 			var is_gem := has_gem and number == VEIN_STEPS.size() - 1
@@ -244,6 +248,8 @@ func do_next(rules: MineRules, choice := 0) -> Dictionary:
 					rules.crew.at_home.append(worker)
 		HANDLE:
 			rules.gate.has_handle = true
+		FORGE:
+			rules.forge.find()
 		FIND:
 			result.full = rules.book.add(spot.find)
 	return result
@@ -289,7 +295,7 @@ func _cell(step: Vector2i) -> Vector2i:
 func _chest(luck: RandomNumberGenerator) -> Dictionary:
 	var gives := {Bag.GOLD: int(_content.chest_gold) + _ground.top() / int(_content.chest_gold_rows)}
 	for number: int in int(_content.chest_ores):
-		var ore := MineOres.pick(luck)
+		var ore := MineOres.pick(luck, MineOres.PLAIN, _ground.top())
 		gives[ore] = gives.get(ore, 0) + 1
 	if luck.randf() < float(_content.chest_gem):
 		gives[MineOres.pick(luck, MineOres.GEMS)] = 1

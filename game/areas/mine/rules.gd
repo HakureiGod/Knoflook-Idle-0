@@ -32,6 +32,7 @@ var gate: MineGate
 var arm: MineArm
 var helper: MineHelper
 var night: MineNight
+var forge: MineForge
 ## The column you dug in last.
 var last_column := START.x
 
@@ -63,8 +64,14 @@ func _init() -> void:
 	arm = MineArm.new(self)
 	helper = MineHelper.new(self)
 	night = MineNight.new(self)
+	forge = MineForge.new(self)
 	_loose = MineLoose.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
+
+
+func set_up() -> void:
+	pickaxe.gear = gear
+	gear.changed.connect(pickaxe.changed.emit)
 
 
 func set_seed(number: int) -> void:

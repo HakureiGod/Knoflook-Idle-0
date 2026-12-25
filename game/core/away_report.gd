@@ -23,18 +23,20 @@ static func merge(old: Dictionary, new: Dictionary) -> Dictionary:
 	return both
 
 
-## Everything that came in, without the gold.
+## Everything that was dug up, without the gold.
 static func ores_in(report: Dictionary) -> int:
 	var count := 0
 	for area: Dictionary in report.areas:
 		for item: String in area.items:
-			count += int(area.items[item]) if item != Bag.GOLD else 0
+			count += int(area.items[item]) if area.id == "mine" and item != Bag.GOLD else 0
 	return count
 
 
 static func _merge_stories(old: Dictionary, new: Dictionary) -> Dictionary:
 	if old.is_empty() or new.is_empty():
 		return old if new.is_empty() else new
+	if not old.has("from"):  # only the mine tells how deep you went
+		return new
 	var both := new.duplicate(true)
 	both.from = old.from
 	both.find = old.find if new.find.is_empty() else new.find

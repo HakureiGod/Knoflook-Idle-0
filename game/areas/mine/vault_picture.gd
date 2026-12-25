@@ -41,7 +41,7 @@ func _init(pickaxe: MinePickaxe, pixel: int) -> void:
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_pickaxe = MinePickaxePicture.make(pickaxe.worn(MinePickaxe.HEAD), pickaxe.worn(MinePickaxe.HANDLE),
-		pickaxe.worn(MinePickaxe.GEM))
+		pickaxe.worn(MinePickaxe.GEM), pickaxe.metal())
 
 
 func dig() -> void:

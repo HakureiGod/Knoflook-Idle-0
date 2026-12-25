@@ -9,6 +9,12 @@ const COLORS: Dictionary[String, Color] = {
 	"k": Color("4d5063"), "r": Color("ff5a3c"),
 }
 const GEM_COLORS: Dictionary[String, Color] = {"amethyst": Color("b55cf0"), "topaz": Color("ffd83d")}
+## Your metals after the first one, in the place of these letters of COLORS.
+const METALS: Array[Dictionary] = [
+	{},
+	{"b": Color("d87644"), "c": Color("7a3b17"), "d": Color("be4a2f"), "e": Color("ffc66e")},
+	{"b": Color("bf8848"), "c": Color("5f3f1a"), "d": Color("9a682d"), "e": Color("ead4aa")},
+]
 const WIDTH := 16
 ## The handle starts at this column.
 const HANDLE_AT := 6
@@ -57,12 +63,12 @@ const HANDLES: Dictionary[String, Array] = {
 }
 
 
-static func make(head: String, handle: String, gem: String) -> ImageTexture:
+static func make(head: String, handle: String, gem: String, metal := 0) -> ImageTexture:
 	var neck: int = NECKS.get(head, NECKS[""])
 	var handle_rows: Array = HANDLES.get(handle, HANDLES[""])
 	var image := Image.create_empty(WIDTH, neck + 1 + handle_rows.size(), false, Image.FORMAT_RGBA8)
 	_draw(image, handle_rows, Vector2i(HANDLE_AT - (handle_rows[0].length() - 4) / 2, neck + 1), Color.TRANSPARENT)
-	_draw(image, HEADS.get(head, HEADS[""]), Vector2i.ZERO, gem_color(gem))
+	_draw(image, HEADS.get(head, HEADS[""]), Vector2i.ZERO, gem_color(gem), metal)
 	if gem != "":
 		for y: int in 4:
 			for x: int in 4:
@@ -75,12 +81,12 @@ static func make(head: String, handle: String, gem: String) -> ImageTexture:
 
 
 ## The picture of one part, for the window.
-static func of_part(slot: String, id: String) -> Texture2D:
+static func of_part(slot: String, id: String, metal := 0) -> Texture2D:
 	if slot == MinePickaxe.GEM:
 		return Art.picture(id) if id != "" else _nothing()
 	var rows: Array = HEADS[id] if slot == MinePickaxe.HEAD else HANDLES[id]
 	var image := Image.create_empty(rows[0].length(), rows.size(), false, Image.FORMAT_RGBA8)
-	_draw(image, rows, Vector2i.ZERO, Color.TRANSPARENT)
+	_draw(image, rows, Vector2i.ZERO, Color.TRANSPARENT, metal if slot == MinePickaxe.HEAD else 0)
 	return ImageTexture.create_from_image(image)
 
 
@@ -94,13 +100,13 @@ static func _nothing() -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
-static func _draw(image: Image, rows: Array, at: Vector2i, glow: Color) -> void:
+static func _draw(image: Image, rows: Array, at: Vector2i, glow: Color, metal := 0) -> void:
 	for y: int in rows.size():
 		var row: String = rows[y]
 		for x: int in row.length():
 			if not COLORS.has(row[x]):
 				continue
-			var color := COLORS[row[x]]
+			var color: Color = METALS[metal].get(row[x], COLORS[row[x]])
 			if glow.a > 0.0 and row[x] in METAL:
 				color = color.lerp(glow, GLOW)
 			image.set_pixel(at.x + x, at.y + y, color)

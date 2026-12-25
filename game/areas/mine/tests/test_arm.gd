@@ -53,6 +53,7 @@ func test_the_last_block_is_for_you() -> void:
 func test_caves_and_doors_come_later() -> void:
 	for number: int in [3, 88, 4021]:
 		var mine := _mine(number)
+		mine.gear.add(MineForge.ANVIL)
 		mine.pickaxe.sharpened = 30
 		var caves := range(13).filter(mine.caves.is_in_room).size()
 		var doors := range(13).filter(mine.door.is_in_room).size()
@@ -63,6 +64,7 @@ func test_caves_and_doors_come_later() -> void:
 			_dig_for(mine, 0.5)
 			check(not mine.door.is_here(), "no door")
 		mine = _load(mine)
+		mine.gear.add(MineForge.ANVIL)
 		mine.arm.is_on = false
 		mine.gate.win(60.0)
 		var seen_caves := 0

@@ -32,11 +32,21 @@ func ore_at(cell: Vector2i) -> String:
 
 
 ## Any ore of this kind, the common ones more often.
-static func pick(luck: RandomNumberGenerator, which := PLAIN) -> String:
+## row: how deep you are, because some ores only lie deeper.
+static func pick(luck: RandomNumberGenerator, which := PLAIN, row := 0) -> String:
 	var ores: Dictionary = AreaList.content("mine").ores
-	var names := ores.keys().filter(func(ore: String) -> bool: return (ores[ore].sound == "gem") == (which == GEMS))
-	var chances := PackedFloat32Array(names.map(func(ore: String) -> float: return ores[ore].chance))
-	return names[luck.rand_weighted(chances)]
+	return _pick_from(names_at(row).filter(func(ore: String) -> bool: return (ores[ore].sound == "gem") == (which == GEMS)), luck)
+
+
+## Every ore that lies this deep.
+static func names_at(row: int) -> Array:
+	var ores: Dictionary = AreaList.content("mine").ores
+	return ores.keys().filter(func(ore: String) -> bool: return row >= int(ores[ore].get("from", 0)))
+
+
+static func _pick_from(names: Array, luck: RandomNumberGenerator) -> String:
+	var ores: Dictionary = AreaList.content("mine").ores
+	return names[luck.rand_weighted(PackedFloat32Array(names.map(func(ore: String) -> float: return ores[ore].chance)))]
 
 
 func _fill(room: int) -> Dictionary:
@@ -53,15 +63,8 @@ func _fill(room: int) -> Dictionary:
 		var first: Dictionary = _content.first_vein
 		_add_vein(first.ore, Vector2i(int(first.at[0]), int(first.at[1])), free, found, luck)
 	for number: int in luck.randi_range(int(_content.veins[0]), int(_content.veins[1])):
-		_add_vein(_pick_any(luck), free[luck.randi_range(0, free.size() - 1)], free, found, luck)
+		_add_vein(_pick_from(names_at(top), luck), free[luck.randi_range(0, free.size() - 1)], free, found, luck)
 	return found
-
-
-func _pick_any(luck: RandomNumberGenerator) -> String:
-	var ores: Dictionary = _content.ores
-	var names: Array = ores.keys()
-	var chances := PackedFloat32Array(names.map(func(ore: String) -> float: return ores[ore].chance))
-	return names[luck.rand_weighted(chances)]
 
 
 ## Grows from the start to blocks beside it. A vein with too little room is left out.

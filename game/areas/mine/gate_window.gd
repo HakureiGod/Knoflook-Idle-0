@@ -16,7 +16,10 @@ func _init(rules: MineRules, pixel_size: int) -> void:
 		add_text("The gate to %s is open." % content.name)
 		add_head("Next: %s" % content.next.name)
 		_add_depth(rules.depth(), int(content.next.depth))
-		add_text("This gate is not built yet.\nYou can dig on for now.")
+		var thing: Dictionary = AreaList.content("workshop").gear[content.next.gear]
+		var has_it := rules.gear.has(content.next.gear)
+		_add_need(GearPicture.of(content.next.gear), thing.name, "You have it" if has_it else "Forge it in the Workshop", has_it)
+		add_text("The gate itself is not built yet.\nYou can dig on for now.")
 		return
 	add_head("To %s" % content.name)
 	_add_depth(rules.depth(), gate.depth())

@@ -190,7 +190,7 @@ func add_dark_ores() -> void:
 		return _ground.ore_at(cell).is_empty() and _ground.origin(cell) != _finds.cell_in(_ground.room))
 	for number: int in mini(int(_content.dark_ores), plain.size()):
 		var cell: Vector2i = plain.pop_at(_luck.randi_range(0, plain.size() - 1))
-		_ground.put_ore(cell, MineOres.pick(_luck))
+		_ground.put_ore(cell, MineOres.pick(_luck, MineOres.PLAIN, _ground.top()))
 
 
 ## A loose rock with ore in it falls on a column that is not full, but never on you. False when there is
@@ -203,7 +203,7 @@ func _drop_rock(rules: MineRules) -> bool:
 	if free.is_empty() or _ground.blocks_left() == 0:
 		return false
 	var cell := rules.top_of(free[_luck.randi_range(0, free.size() - 1)])
-	_ground.put_rock(cell, MineOres.pick(_luck))
+	_ground.put_rock(cell, MineOres.pick(_luck, MineOres.PLAIN, _ground.top()))
 	var by := cell.y - _ground.top() + int(_content.rock_height)
 	rules.fell.emit({"column": cell.x, "by": by, "rows": [cell.y] as Array[int], "carried": false, "from": rules.digger})
 	return true

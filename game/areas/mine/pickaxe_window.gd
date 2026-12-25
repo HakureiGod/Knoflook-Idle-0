@@ -16,6 +16,7 @@ var _picture := TextureRect.new()
 var _sharpen := Button.new()
 var _arm := Button.new()
 var _arm_line: Label
+var _metal_line: Label
 var _slots := HBoxContainer.new()
 var _parts := HBoxContainer.new()
 var _name: Label
@@ -25,7 +26,7 @@ var _use := Button.new()
 
 
 func _init(rules: MineRules, pixel_size: int) -> void:
-	super("Pickaxe", pixel_size, "Close")
+	super(rules.pickaxe.metal_data().name if rules.pickaxe.metal() > 0 else "Pickaxe", pixel_size, "Close")
 	_rules = rules
 	_chosen = _rules.pickaxe.worn(_slot)
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -41,6 +42,8 @@ func _init(rules: MineRules, pixel_size: int) -> void:
 	for button: Button in [_sharpen, _arm]:
 		button.custom_minimum_size.x = 100 * pixel
 		buttons.add_child(button)
+	_metal_line = add_text("")
+	_metal_line.add_theme_color_override("font_color", HEAD_COLOR)
 	_arm_line = add_text("")
 	_arm.visible = _rules.arm.is_known()
 	_arm_line.visible = _arm.visible
@@ -97,10 +100,14 @@ func _on_use() -> void:
 func _refresh() -> void:
 	var pickaxe := _rules.pickaxe
 	_picture.texture = PixelTheme.enlarged(MinePickaxePicture.make(pickaxe.worn(MinePickaxe.HEAD),
-		pickaxe.worn(MinePickaxe.HANDLE), pickaxe.worn(MinePickaxe.GEM)), LARGE * pixel)
-	_sharpen.text = "%s damage\n+1 for %s gold" % [
-		NumberText.short(pickaxe.power()), NumberText.short(pickaxe.sharpen_cost())]
-	_switch(_sharpen, _rules.bag.amount(Bag.GOLD) >= pickaxe.sharpen_cost())
+		pickaxe.worn(MinePickaxe.HANDLE), pickaxe.worn(MinePickaxe.GEM), pickaxe.metal()), LARGE * pixel)
+	var next := "+%d for %s gold" % [pickaxe.next_power(), NumberText.short(pickaxe.sharpen_cost())]
+	if not pickaxe.can_sharpen():
+		next = "Fully sharp"
+	_sharpen.text = "%s damage\n%s" % [NumberText.short(pickaxe.power()), next]
+	_metal_line.visible = not pickaxe.can_sharpen() and pickaxe.next_metal() != ""
+	_metal_line.text = "Next: forge the %s" % pickaxe.next_metal().to_lower() if _rules.forge.is_found() else "You need a forge to go on. Look for one deeper down"
+	_switch(_sharpen, pickaxe.can_sharpen() and _rules.bag.amount(Bag.GOLD) >= pickaxe.sharpen_cost())
 	_show_arm()
 	_empty(_slots)
 	for slot: String in MinePickaxe.SLOTS:
@@ -162,7 +169,7 @@ func _choose(slot: String, id: String) -> void:
 
 func _make_cell(slot: String, id: String, word: String, chosen: bool) -> TabButton:
 	var cell := TabButton.new(word, "")
-	cell.set_picture(MinePickaxePicture.of_part(slot, id))
+	cell.set_picture(MinePickaxePicture.of_part(slot, id, _rules.pickaxe.metal()))
 	cell.fit(pixel)
 	cell.show_chosen(chosen)
 	cell.size_flags_vertical = Control.SIZE_FILL

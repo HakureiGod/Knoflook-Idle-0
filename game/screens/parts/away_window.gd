@@ -20,12 +20,16 @@ func _init(report: Dictionary, crew: Crew, pixel_size: int) -> void:
 	lines.theme_type_variation = "TightBox"
 	add_text("Away for %s" % NumberText.time(report.seconds)).add_theme_color_override("font_color", SOFT_COLOR)
 	for area: Dictionary in report.areas:
-		if area.story.is_empty():
+		if not area.story.has("from"):
 			add_head(area.title)
 			_add_items(lines, area.items)
+			if area.story.has("ready"):
+				add_text("%s is ready!" % AreaList.content(area.id).gear[area.story.ready].name).add_theme_color_override("font_color", GOOD_COLOR)
 		else:
 			_tell(area, crew)
-	if report.seconds > report.counted + 60.0:
+	if report.seconds > report.counted + 60.0 and _strips.is_empty():
+		_add_soft("Work stopped after %s" % NumberText.time(report.counted))
+	elif report.seconds > report.counted + 60.0:
 		_add_soft("%s got tired after %s" % [_who, NumberText.time(report.counted)])
 
 

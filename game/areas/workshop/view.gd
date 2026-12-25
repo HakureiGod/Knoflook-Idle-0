@@ -1,0 +1,202 @@
+class_name WorkshopView
+extends AreaView
+## The Workshop on the screen. Tap the Furnace or the Anvil to use it.
+
+const BACK_SHADER := preload("res://assets/shaders/mine_back.gdshader")
+const MOST_LIGHTS := 16
+const GOLD_COLOR := Color(1.0, 0.85, 0.35)
+const BAR_SIZE := Vector2(34, 5)
+const BAR_COLOR := Color("fee761")
+const LIFT_FOR := 2.4
+const HOT := Color("f77622")
+## So your finger doesn't have to be exact, in art pixels.
+const ROOM := 14.0
+
+var _room: WorkshopRoom
+var _smith := WorkshopSmith.new()
+var _sparks := WorkshopSparks.new()
+var _back := Node2D.new()
+var _front := Node2D.new()
+var _hand := MineHand.new()
+var _time := 0.0
+## What you hold over your head, and for how long already.
+var _lifted: Texture2D
+var _lifted_for := LIFT_FOR
+var _was_placed := false
+
+
+func set_rules(area_rules: AreaRules) -> void:
+	super(area_rules)
+	_room = WorkshopRoom.new(rules)
+	_back.material = ShaderMaterial.new()
+	_back.material.shader = BACK_SHADER
+	view.add_world(_back)
+	view.add_world(_front)
+	_back.draw.connect(func() -> void: _room.draw_back(_back))
+	_front.draw.connect(_draw_front)
+	_smith.struck.connect(_on_struck)
+	rules.bar_made.connect(_on_bar_made)
+	rules.finished.connect(func(id: String) -> void: noted.emit("%s is ready!" % rules.gear_data(id).name))
+
+
+func _fit_world(world_size: Vector2i) -> void:
+	_room.fit(world_size)
+	_smith.feet.y = _room.floor_y
+	if not _was_placed or not is_visible_in_tree():
+		_smith.put(Vector2(_room.middle + WorkshopRoom.IDLE, _room.floor_y))
+		_was_placed = true
+	_back.queue_redraw()
+
+
+func _tap(at: Vector2i) -> void:
+	if _box_of_anvil().grow(ROOM).has_point(at):
+		if rules.is_ready():
+			_take()
+		else:
+			window_wanted.emit(AnvilWindow.new(rules, pixel))
+	elif _room.furnace_box().grow(ROOM).has_point(at):
+		window_wanted.emit(FurnaceWindow.new(rules, pixel))
+
+
+func _box_of_anvil() -> Rect2:
+	var top := _room.anvil_top() - Vector2(16.0, 24.0)
+	return Rect2(top, Vector2(32.0, _room.floor_y - top.y))
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	_time = fmod(_time + delta, 600.0)
+	_lifted_for += delta
+	_room.heat = move_toward(_room.heat, 1.0 if rules.is_burning() else 0.0, delta * 1.5)
+	_smith.hammers = rules.is_forging()
+	if _lifted_for >= LIFT_FOR:
+		_choose_place()
+	_smith.pass_time(delta)
+	_sparks.pass_time(delta)
+	if rules.is_burning() and randf() < delta * 3.0:
+		_sparks.burst(_room.fire() - Vector2(randf_range(-6.0, 6.0), 4.0), 1, 45.0)
+	_hand.pass_time(delta)
+	_light()
+	_front.queue_redraw()
+
+
+## At the Anvil while something is forged, by the fire while it burns, or in between.
+func _choose_place() -> void:
+	if rules.is_forging():
+		_smith.go_to(_room.middle + WorkshopRoom.ANVIL - 23.0, true)
+	elif rules.is_burning():
+		_smith.go_to(_room.middle + WorkshopRoom.FURNACE + 37.0, false)
+	else:
+		_smith.go_to(_room.middle + WorkshopRoom.IDLE, true)
+
+
+func _light() -> void:
+	var lights: PackedVector2Array = [_room.lantern() + Vector2(0.0, 8.0)]
+	if _room.heat > 0.3:
+		lights.append(_room.fire())
+	if rules.is_forging():
+		lights.append(_room.anvil_top())
+	var count := lights.size()
+	lights.resize(MOST_LIGHTS)
+	_back.material.set_shader_parameter("lights", lights)
+	_back.material.set_shader_parameter("light_count", count)
+
+
+func _take() -> void:
+	var taken: String = rules.take()
+	_lifted = GearPicture.of(taken)
+	_lifted_for = 0.0
+	_smith.go_to(_smith.feet.x, true)
+	Sounds.play("bonus")
+	Input.vibrate_handheld(120)
+	_sparks.burst(_room.anvil_top(), 24, 130.0)
+	_sparks.say(_smith.feet - Vector2(0.0, 56.0), rules.gear_data(taken).name, GOLD_COLOR)
+	noted.emit("%s: yours!" % rules.gear_data(taken).name)
+
+
+func _on_struck() -> void:
+	if is_visible_in_tree():
+		Sounds.play("hit_metal", 0.5)
+		_sparks.burst(_room.anvil_top(), 9, 110.0)
+
+
+func _on_bar_made(bar: String) -> void:
+	if is_visible_in_tree():
+		Sounds.play("pick")
+		_sparks.burst(_room.fire(), 6, 80.0)
+		_sparks.say(Vector2(_room.middle + WorkshopRoom.BARS, _room.floor_y - 20.0), "+1", GOLD_COLOR, Art.picture(Content.item(bar).picture))
+
+
+func _draw_front() -> void:
+	_room.draw_things(_front, _time)
+	_draw_on_anvil()
+	_smith.draw(_front, _room.floor_y)
+	_sparks.draw(_front)
+	_draw_signs()
+	_draw_lifted()
+
+
+## Hot metal that slowly gets its shape, or what is ready.
+func _draw_on_anvil() -> void:
+	var at := _room.anvil_top()
+	if rules.is_forging():
+		var long := roundf(lerpf(8.0, 16.0, rules.gear_share()))
+		_front.draw_rect(Rect2(at + Vector2(-long / 2.0 - 1.0, -5.0), Vector2(long + 2.0, 5.0)), Color.BLACK)
+		_front.draw_rect(Rect2(at + Vector2(-long / 2.0, -4.0), Vector2(long, 3.0)), HOT if fmod(_time, 0.5) < 0.3 else HOT.lightened(0.25))
+	elif rules.is_ready():
+		var picture := GearPicture.of(rules.forging())
+		var up := roundf(sin(_time * 3.5) * 2.0) + 4.0
+		_draw_rays(at - Vector2(0.0, up + picture.get_height() / 2.0), 13.0)
+		_front.draw_texture(picture, (at - Vector2(picture.get_width() / 2.0, picture.get_height() + up)).round())
+
+
+func _draw_rays(at: Vector2, away: float) -> void:
+	for number: int in 8:
+		var way := Vector2.from_angle(number * TAU / 8.0 + _time * 1.2)
+		_front.draw_line((at + way * away).round(), (at + way * (away + 5.0 + 2.0 * sin(_time * 9.0 + number))).round(), GOLD_COLOR, 1.0)
+
+
+## What is going on, over the Furnace and the Anvil.
+func _draw_signs() -> void:
+	var over_fire := Vector2(_room.middle + WorkshopRoom.FURNACE, _room.furnace_box().position.y - 10.0)
+	if rules.is_burning():
+		_draw_sign(over_fire, Art.picture(Content.item(rules.burning()).picture), "x%d" % rules.bars_left(), rules.bar_share())
+	else:
+		_draw_word(over_fire, "Furnace")
+	var over_anvil := _room.anvil_top() - Vector2(0.0, 40.0)
+	if rules.is_forging():
+		_draw_sign(over_anvil, null, NumberText.clock(rules.forges_for()), rules.gear_share())
+	elif rules.is_ready():
+		_draw_word(over_anvil, "Take it!")
+	else:
+		_draw_word(over_anvil + Vector2(0.0, 24.0), "Anvil")
+	if rules.is_ready():
+		_hand.draw(_front, _room.anvil_top() + Vector2(4.0, 4.0))
+	elif not rules.was_used() and _lifted_for >= LIFT_FOR:
+		_hand.draw(_front, _room.fire() - Vector2(0.0, 6.0))
+
+
+func _draw_word(at: Vector2, text: String) -> void:
+	WorkshopSparks.write(_front, (at - Vector2(WorkshopSparks.width_of(text) / 2.0, 0.0)).round(), text, PixelTheme.TEXT_COLOR)
+
+
+func _draw_sign(at: Vector2, picture: Texture2D, text: String, share: float) -> void:
+	var wide := WorkshopSparks.width_of(text) + (picture.get_width() + 3.0 if picture else 0.0)
+	var left := roundf(at.x - wide / 2.0)
+	if picture:
+		_front.draw_texture(picture, Vector2(left, at.y - 9.0))
+		left += picture.get_width() + 3.0
+	WorkshopSparks.write(_front, Vector2(left, at.y - 1.0), text, PixelTheme.TEXT_COLOR)
+	var bar := Rect2((at + Vector2(-BAR_SIZE.x / 2.0, 2.0)).round(), BAR_SIZE)
+	_front.draw_rect(bar.grow(1.0), Color.BLACK)
+	_front.draw_rect(bar, Color("333941"))
+	_front.draw_rect(Rect2(bar.position, Vector2(roundf(BAR_SIZE.x * share), BAR_SIZE.y)), BAR_COLOR)
+
+
+func _draw_lifted() -> void:
+	if _lifted_for >= LIFT_FOR:
+		return
+	var rise := 16.0 * (1.0 - pow(1.0 - minf(1.0, _lifted_for / 0.25), 3.0))
+	var at := (_smith.feet - Vector2(0.0, 20.0 + rise)).round()
+	_draw_rays(at, 14.0)
+	_front.draw_texture(_lifted, (at - _lifted.get_size() / 2.0).round())

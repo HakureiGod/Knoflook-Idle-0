@@ -121,7 +121,7 @@ func _take_block(digger: Dictionary) -> void:
 		hits = ground.hits_left(digger.cell)
 	else:
 		digger.cell = MineRules.NOWHERE
-		digger.ore = MineOres.pick(_luck) if _luck.randf() < float(_content.wall_ore) else ""
+		digger.ore = MineOres.pick(_luck, MineOres.PLAIN, _rules.ground.top()) if _luck.randf() < float(_content.wall_ore) else ""
 		hits = _wall_hits(digger.ore)
 	digger.left = _seconds_for(digger, hits)
 	if digger.cell == MineRules.NOWHERE:
@@ -177,7 +177,7 @@ func _find() -> void:
 		NUGGET:
 			count = _luck.randi_range(int(_content.nugget[0]), int(_content.nugget[1]))
 		LUMP:
-			item = MineOres.pick(_luck)
+			item = MineOres.pick(_luck, MineOres.PLAIN, _rules.ground.top())
 			count = _luck.randi_range(int(_content.lump[0]), int(_content.lump[1]))
 	_rules.earn(item, count)
 	_story.find = {"item": item, "count": count}

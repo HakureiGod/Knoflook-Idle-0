@@ -293,7 +293,7 @@ func _draw_glow(on: CanvasItem) -> void:
 func _take_pickaxe() -> void:
 	var gem := _rules.pickaxe.worn(MinePickaxe.GEM)
 	var handle := _rules.pickaxe.worn(MinePickaxe.HANDLE)
-	_pickaxe = MinePickaxePicture.make(_rules.pickaxe.worn(MinePickaxe.HEAD), handle, gem)
+	_pickaxe = MinePickaxePicture.make(_rules.pickaxe.worn(MinePickaxe.HEAD), handle, gem, _rules.pickaxe.metal())
 	_glow = Outline.around(_pickaxe, GLOW_COLOR)
 	_trail = MinePickaxePicture.gem_color(gem)
 	_grip = LONG_GRIP if _rules.pickaxe.reach() > 1 else 0.0

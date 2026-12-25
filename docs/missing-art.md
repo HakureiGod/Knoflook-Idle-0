@@ -26,8 +26,8 @@ In the game: **Your art** on the start screen.
 
 | What | Now |
 | --- | --- |
-| Bars, in every metal | Only a placeholder |
-| Anvil, and its button | Nothing |
+| Bars, in every metal | Copper and bronze: a placeholder |
+| Anvil, and its button | A placeholder, and your small furnace on the Workshop button |
 | Drill upgrades: Engine, Tank, Cart | Nothing; the bits exist in four metals |
 | Talents and traits | Only a placeholder |
 | Helmet and chestplate as items | Only a placeholder; worn on a Worker they do exist |
@@ -154,6 +154,21 @@ The boss, its faces, its fist and its health bar are yours. Made in code (`game/
 | A stunned face for the boss, now the calm face with stars | about 60 x 33 |
 
 Your plain shield is used for blocking.
+
+## The Workshop (Milestone 2)
+
+The small furnace on the button is yours. Made by Claude on `game/assets/art/workshop.png`, in your colours:
+
+| Picture | Size now |
+| --- | --- |
+| Large furnace, like the one on your Furnace button; its flames are made in code | 50 x 52 |
+| A piece of chimney | 18 x 32 |
+| Anvil, and the stump under it | 30 x 15 and 25 x 10 |
+| Hammer | 13 x 14 |
+| Copper bar and bronze bar | 14 x 8 |
+| Bronze gear | 19 x 19 |
+| Shelf | 34 x 9 |
+| Copper and bronze pickaxe: yours, recoloured (`game/areas/mine/pickaxe_picture.gd`) | 16 x 15 |
 
 ## Workers (Milestone 2)
 

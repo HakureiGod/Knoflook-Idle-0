@@ -22,8 +22,9 @@ func _ready() -> void:
 		_message.text = "You are at %d m" % mine.depth())
 	%Away.pressed.connect(func() -> void:
 		var hours := float(Content.file("time").away_hours)
-		if Session.game.crew.workers.is_empty() and Session.game.area("mine").arm.level == 0:
-			_message.text = "Free a Worker first"
+		if Session.game.crew.workers.is_empty() and Session.game.area("mine").arm.level == 0 \
+				and Session.game.area("workshop").seconds_to_next() == INF:
+			_message.text = "Nobody works yet"
 			return
 		Session.game.seen -= hours * 3600.0
 		_message.text = "8 hours later. Go back now")
@@ -42,6 +43,14 @@ func _ready() -> void:
 		for ore: String in AreaList.content("mine").ores:
 			Session.game.bag.add(ore, 10)
 		_message.text = "Look in your bag")
+	%Forge.pressed.connect(func() -> void:
+		var game := Session.game
+		game.gear.add(MineForge.ANVIL)
+		game.bag.add("copper_ore", 40)
+		game.bag.add("tin_ore", 10)
+		game.bag.add("coal", 40)
+		game.bag.add("copper_bar", 8)
+		_message.text = "Workshop open, ore and bars")
 	%Power.pressed.connect(func() -> void:
 		Session.game.area("mine").charges.fill_all()
 		_message.text = "All power moves ready")

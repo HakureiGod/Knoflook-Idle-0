@@ -10,6 +10,7 @@ var bag := Bag.new()
 var skills := Skills.new()
 var book := Book.new()
 var crew := Crew.new()
+var gear := Gear.new()
 var unlocks := Unlocks.new(bag, skills)
 var areas: Array[AreaRules] = []
 
@@ -25,6 +26,7 @@ var _unknown_areas: Dictionary = {}
 
 func _init() -> void:
 	bag.book = book
+	unlocks.gear = gear
 
 
 func add_area(area: AreaRules) -> void:
@@ -33,6 +35,8 @@ func add_area(area: AreaRules) -> void:
 	area.book = book
 	area.crew = crew
 	area.unlocks = unlocks
+	area.gear = gear
+	area.set_up()
 	areas.append(area)
 
 
@@ -72,6 +76,7 @@ func to_data() -> Dictionary:
 		"skills": skills.to_data(),
 		"book": book.to_data(),
 		"crew": crew.to_data(),
+		"gear": gear.to_data(),
 		"unlocks": unlocks.to_data(),
 		"new": unlocks.new_to_data(),
 		"report": report,
@@ -87,6 +92,7 @@ func from_data(data: Dictionary) -> void:
 	skills.from_data(data.get("skills", {}))
 	book.from_data(data.get("book", {}))
 	crew.from_data(data.get("crew", {}))
+	gear.from_data(data.get("gear", []))
 	report = data.get("report", {})
 	unlocks.from_data(data.get("unlocks", []), data.get("new", []))
 	_unknown_areas = data.get("areas", {}).duplicate(true)
@@ -105,6 +111,6 @@ func _catch_up(gap: float) -> Dictionary:
 	var told := {"seconds": gap, "counted": counted, "areas": []}
 	for area: AreaRules in areas:
 		var story := area.stop_counting()
-		if not area.earned.is_empty():
+		if not area.earned.is_empty() or not story.is_empty():
 			told.areas.append({"id": area.id, "title": area.title, "items": area.earned.duplicate(), "story": story})
 	return told

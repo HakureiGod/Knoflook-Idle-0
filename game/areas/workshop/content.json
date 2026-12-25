@@ -1,0 +1,24 @@
+{
+  "title": "Workshop",
+  "picture": "prof_smelting",
+  "own_tab": true,
+  "most_bars": 20,
+  "bars": {
+    "copper_bar": {"needs": {"copper_ore": 2, "coal": 1}, "seconds": 20},
+    "bronze_bar": {"needs": {"copper_ore": 2, "tin_ore": 1, "coal": 2}, "seconds": 40,
+      "tip": "Tin lies deeper than 100 m, behind the first gate", "tip_until": "tin_ore"}
+  },
+  "gear": {
+    "copper_pickaxe": {"name": "Copper pickaxe", "needs": {"copper_bar": 8}, "seconds": 90,
+      "text": "Half more damage, and you can sharpen it further"},
+    "bronze_pickaxe": {"name": "Bronze pickaxe", "needs": {"bronze_bar": 12}, "seconds": 600, "after": "copper_pickaxe",
+      "text": "Half more damage again, and you can sharpen it even further"},
+    "bronze_gear": {"name": "Bronze gear", "needs": {"bronze_bar": 15, "copper_bar": 10}, "seconds": 900,
+      "picture": "bronze_gear", "text": "The gate at 250 m needs it"}
+  },
+  "items": {
+    "copper_bar": {"name": "Copper bar", "picture": "bar_copper", "sells_for": 18, "locked": true},
+    "bronze_bar": {"name": "Bronze bar", "picture": "bar_bronze", "sells_for": 36, "locked": true}
+  },
+  "unlocks": {"workshop": {"needs": {"gear": ["old_anvil"]}}}
+}

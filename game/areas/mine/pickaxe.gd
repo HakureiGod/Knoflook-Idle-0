@@ -16,6 +16,8 @@ const POWER := "power"
 
 ## How many times you made it sharper.
 var sharpened := 0
+## Decides of which metal it is.
+var gear: Gear
 
 var _content: Dictionary = AreaList.content("mine")
 var _made: Array[String] = []
@@ -24,7 +26,39 @@ var _worn: Dictionary[String, String] = {HEAD: "", HANDLE: "", GEM: ""}
 
 
 func power() -> int:
-	return 1 + sharpened
+	return _power_at(sharpened)
+
+
+## How much damage the next time adds.
+func next_power() -> int:
+	return _power_at(sharpened + 1) - power()
+
+
+func _power_at(sharpness: int) -> int:
+	return roundi((1 + sharpness) * float(metal_data().times))
+
+
+## The number of the best metal you forged: 0 is what you started with.
+func metal() -> int:
+	var best := 0
+	for number: int in _content.metals.size():
+		if gear and gear.has(_content.metals[number].gear):
+			best = number
+	return best
+
+
+## {gear, name, highest: how many times you can sharpen it, times: how much harder it hits}
+func metal_data() -> Dictionary:
+	return _content.metals[metal()]
+
+
+## The name of the metal after this one, or "".
+func next_metal() -> String:
+	return _content.metals[metal() + 1].name if metal() + 1 < _content.metals.size() else ""
+
+
+func can_sharpen() -> bool:
+	return sharpened < int(metal_data().highest)
 
 
 ## Gold for the next point of damage.

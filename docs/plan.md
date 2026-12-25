@@ -103,8 +103,8 @@ Every gate needs all four of its requirements before the boss appears. The depth
 
 | Gate to | Depth | Gear from the Workshop | Key item | Skill | Workers |
 | --- | --- | --- | --- | --- | --- |
-| The Caverns | 100 m | Copper pickaxe | Old gate handle, found in a side cave | Mining 10 | 1 at level 5 |
-| Crystal Caves | 250 m | Iron pickaxe | 20 oak beams, from the Forest | Woodcutting 10 | 2 at level 10 |
+| The Caverns | 100 m | Nothing | Old gate handle, found in a side cave | Mining 10 | None |
+| Crystal Caves | 250 m | Bronze gear | 20 oak beams, from the Forest | Woodcutting 10 | 2 at level 10 |
 | The Deep Dark | 450 m | Deep lantern, burning fish oil | The Pale One, caught in the Cave pool | Fishing 20 | 3 at level 15 |
 | Magma Depths | 700 m | Heat suit | 10 cooling meals, from the Farm | Farming 15 | 4 at level 25 |
 | The Abyss | 1,000 m | Climbing gear | Vault key, from the Dungeon | Smithing 35 | 5 at level 35 |
@@ -466,6 +466,32 @@ Stations arrive with the area that needs them, already with the fixes from the W
 | Dungeon | Training hall |
 | Raid | Stone keep |
 
+**The Furnace and Anvil**, part 1 of step 4 in Milestone 2, with Dennis' answers of 25 December 2026:
+
+- **Opens:** from 45 m on, a side cave has an old forge. Take its anvil home, and the Workshop tab appears. When you skip
+  the cave, another one comes in a later room.
+- **The room:** a cave with the Furnace and the Anvil. You stand there yourself and hammer, while your digging goes on.
+- **Furnace:** put in ore for up to 20 bars of one kind, and it burns by itself, also while you are away. You pay the ore
+  at once, and can take out what is left.
+- **Anvil:** one thing at a time. It takes 1.5 minutes for copper and 10 to 15 for bronze, and then lies there until you
+  take it.
+- **Never sold by accident:** bars are locked in your bag. You can unlock them and sell them for more than their ore.
+
+| Bar | From | Time |
+| --- | --- | --- |
+| Copper | 2 copper ore, 1 coal | 20 seconds |
+| Bronze | 2 copper ore, 1 tin ore, 2 coal | 40 seconds |
+
+Tin ore lies deeper than 100 m. Each metal of your pickaxe has a highest sharpness, and the next metal lets you go on:
+
+| Pickaxe | Made from | Damage | Sharpen up to |
+| --- | --- | --- | --- |
+| Your first one | | 1 time | 5 times |
+| Copper | 8 copper bars | 1.5 times | 9 times |
+| Bronze | 12 bronze bars, after copper | 2.25 times | 13 times |
+
+The bronze gear, from 15 bronze and 10 copper bars, is for the gate at 250 m.
+
 ### When an area is finished
 
 An area is only done when every line is true. This list is what stops half-finished areas from coming back.
@@ -629,7 +655,7 @@ Later milestones get their own step list when they start, from your answers at t
 | 6. First idle digging | The Steady arm, and events that wait for you | You put the phone down for a minute, and are glad when you look again |
 | 7. First gate | The gate icon, its requirements and the opening show | You always know what to do next |
 
-In Milestone 1 the first gate only asks for the handle and Mining 10. The copper pickaxe and the Worker join in Milestone 2, when both exist.
+The first gate only asks for the handle and Mining 10. Dennis chose on 25 December 2026 to leave it like that; from the second gate on, each one needs a part you forge.
 
 ### Milestone 2: Workers and Workshop
 
@@ -638,7 +664,7 @@ In Milestone 1 the first gate only asks for the handle and Mining 10. The copper
 | 1. First Worker | Three trapped Workers, you choose one, who digs beside you; the Workers tab | You like who you chose, and digging together feels better than alone |
 | 2. Levels and talents | Workers get faster with their level; one of two talents at level 10, 20, 30 and 40 | You are proud of a Worker you raised |
 | 3. Time away | The crew digs on while the game is closed; the screen when you come back | After a night away you understand at once what happened |
-| 4. Furnace and Anvil | Bars from ore, and the first bronze and copper gear | You know why you want each ore |
+| 4. Furnace and Anvil | Part 1: the Workshop, copper and bronze bars, pickaxes of metal and the bronze gear. Part 2: armour for you, gear for Workers and things for the mine | You know why you want each ore |
 | 5. First Drill | A Drill with a rider, its coal and its upgrades | A Drill feels like a machine, not like a second Worker |
 | 6. The Caverns | Its own ores and looks, down to 250 m | You want to see what is deeper |
 | 7. Its gate and boss | The second gate, with what it needs | You always know what to do next |

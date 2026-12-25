@@ -44,6 +44,7 @@ func test_deeper_is_tougher_and_gives_more() -> void:
 
 func test_the_floor_opens_when_all_is_cleared() -> void:
 	var mine := _mine()
+	mine.gear.add(MineForge.ANVIL)
 	var opened: Array[int] = []
 	mine.floor_opened.connect(func(row: int) -> void: opened.append(row))
 	_shaft(mine, 5)

@@ -15,6 +15,11 @@
   "tremble_you_dig": 0.02,
   "sharpen_cost": 20,
   "sharpen_growth": 2.2,
+  "metals": [
+    {"gear": "", "name": "Your pickaxe", "highest": 5, "times": 1},
+    {"gear": "copper_pickaxe", "name": "Copper pickaxe", "highest": 9, "times": 1.5},
+    {"gear": "bronze_pickaxe", "name": "Bronze pickaxe", "highest": 13, "times": 2.25}
+  ],
   "power": {
     "hits_per_charge": 20,
     "charges": 3,
@@ -33,6 +38,7 @@
       {"gold": 1000, "percent": 60}, {"gold": 2500, "percent": 75}
     ]
   },
+  "forge_from": 45,
   "helper": {"from_depth": 30, "trapped": 3, "rocks_tougher": 2, "percent": 25, "moves_seconds": 0.5, "lands_seconds": 0.3},
   "night": {
     "pace": 0.5,
@@ -86,7 +92,7 @@
     "rooms_down": 4,
     "tougher": 3,
     "ore": 2,
-    "next": {"name": "Crystal Caves", "depth": 250}
+    "next": {"name": "Crystal Caves", "depth": 250, "gear": "bronze_gear"}
   },
   "boss": {
     "name": "The Gatekeeper",
@@ -142,11 +148,13 @@
     "copper_ore": {"chance": 8, "vein": [2, 5], "extra_hits": 2, "sound": "metal"},
     "stone": {"chance": 6, "vein": [2, 5], "extra_hits": 3, "sound": "stone"},
     "amethyst": {"chance": 1, "vein": [1, 2], "extra_hits": 4, "sound": "gem"},
-    "topaz": {"chance": 1, "vein": [1, 2], "extra_hits": 4, "sound": "gem"}
+    "topaz": {"chance": 1, "vein": [1, 2], "extra_hits": 4, "sound": "gem"},
+    "tin_ore": {"chance": 8, "vein": [2, 5], "extra_hits": 3, "sound": "metal", "from": 100}
   },
   "items": {
     "coal": {"name": "Coal", "picture": "ore_coal_big", "sells_for": 2},
     "stone": {"name": "Stone", "picture": "stone", "sells_for": 3},
+    "tin_ore": {"name": "Tin ore", "picture": "ore_tin_big", "sells_for": 8},
     "amethyst": {"name": "Amethyst", "picture": "amethyst", "sells_for": 30, "locked": true},
     "topaz": {"name": "Topaz", "picture": "topaz", "sells_for": 30, "locked": true}
   },

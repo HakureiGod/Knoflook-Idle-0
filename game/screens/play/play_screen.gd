@@ -12,6 +12,7 @@ static var shows_speed := false
 var _surface := SurfaceList.new()
 var _workers := WorkersList.new()
 var _mine: AreaView
+var _workshop: AreaView
 var _area: AreaView
 var _area_window: GameWindow
 var _note_left := 0.0
@@ -27,6 +28,7 @@ var _shown_gold := 0.0
 @onready var _tabs: HBoxContainer = %Tabs
 @onready var _mine_tab := TabButton.new("Mine", AreaList.content("mine").picture)
 @onready var _workers_tab := TabButton.new("Workers", "worker_icon")
+@onready var _workshop_tab := TabButton.new("Workshop", AreaList.content("workshop").picture)
 @onready var _surface_tab := TabButton.new("Surface", "bush")
 
 
@@ -35,15 +37,17 @@ func _ready() -> void:
 	_top.move_child(_gold, 0)
 	_gold.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mine = _make_view("mine")
+	_workshop = _make_view("workshop")
 	_top.add_child(_mine.top_part)
-	for part: Control in [_mine, _workers, _surface]:
+	for part: Control in [_mine, _workers, _workshop, _surface]:
 		_put_in_middle(part)
-	for tab: TabButton in [_mine_tab, _workers_tab, _surface_tab]:
+	for tab: TabButton in [_mine_tab, _workers_tab, _workshop_tab, _surface_tab]:
 		_tabs.add_child(tab)
 	add_child(_coins)
 	_shown_gold = Session.game.bag.amount(Bag.GOLD)
 	_mine_tab.pressed.connect(_show_mine)
 	_workers_tab.pressed.connect(_show_workers)
+	_workshop_tab.pressed.connect(_show_workshop)
 	_surface_tab.pressed.connect(_show_surface)
 	_workers.changed.connect(_show_news)
 	_surface.area_chosen.connect(show_area)
@@ -71,9 +75,10 @@ func _fit() -> void:
 	_gold.fit(pixel)
 	_coins.pixel = pixel
 	_mine.fit(pixel)
+	_workshop.fit(pixel)
 	_surface.fit(pixel)
 	_workers.fit(pixel)
-	for tab: TabButton in [_mine_tab, _workers_tab, _surface_tab]:
+	for tab: TabButton in [_mine_tab, _workers_tab, _workshop_tab, _surface_tab]:
 		tab.fit(pixel)
 	if _area:
 		_area.fit(pixel)
@@ -88,7 +93,8 @@ func _process(delta: float) -> void:
 		if absf(_shown_gold - gold) < 0.6:
 			_shown_gold = gold
 	_gold.show_number(NumberText.short(roundi(_shown_gold)))
-	%Status.text = (_area if _area else _mine).rules.status()
+	%Status.text = (_area if _area else _workshop if _workshop.visible else _mine).rules.status()
+	_workshop_tab.show_dot(_workshop.rules.has_news() or Session.game.unlocks.is_new("workshop"))
 	%Speed.visible = shows_speed
 	%Speed.text = "%d fps" % Engine.get_frames_per_second()
 	%NoteBox.position.y = %TopBox.size.y
@@ -130,6 +136,12 @@ func _make_view(id: String) -> AreaView:
 func _show_mine() -> void:
 	_leave_area()
 	_show_part(_mine)
+
+
+func _show_workshop() -> void:
+	_leave_area()
+	Session.game.unlocks.mark_seen("workshop")
+	_show_part(_workshop)
 
 
 func _show_workers() -> void:
@@ -187,15 +199,16 @@ func _leave_area() -> void:
 
 ## Shows one part of the middle. A hidden part isn't drawn, which saves the battery.
 func _show_part(shown: Control) -> void:
-	for part: Control in [_mine, _workers, _surface]:
+	for part: Control in [_mine, _workers, _workshop, _surface]:
 		part.visible = part == shown
-	for part: PixelPane in [_mine]:
+	for part: PixelPane in [_mine, _workshop]:
 		part.view.set_active(part == shown)
 		part.process_mode = Node.PROCESS_MODE_INHERIT if part == shown else Node.PROCESS_MODE_DISABLED
 	_head.visible = _area != null
 	_mine_tab.show_chosen(shown == _mine)
 	_workers_tab.show_chosen(shown == _workers)
-	_surface_tab.show_chosen(shown not in [_mine, _workers])
+	_surface_tab.show_chosen(shown not in [_mine, _workers, _workshop])
+	_workshop_tab.show_chosen(shown == _workshop)
 
 
 func _put_in_middle(part: Control) -> void:
@@ -204,7 +217,7 @@ func _put_in_middle(part: Control) -> void:
 	_middle.add_child(part)
 
 
-## The Workers tab appears with your first Worker, and the Surface tab with the first open area, with a dot and a note until you look.
+## The Workers tab appears with your first Worker, the Workshop with the old anvil, and the Surface tab with the first open area, with a dot and a note until you look.
 func _show_news() -> void:
 	var new_titles: PackedStringArray = []
 	var any_open := false
@@ -218,7 +231,8 @@ func _show_news() -> void:
 	_surface_tab.visible = any_open
 	_workers_tab.visible = has_crew
 	_show_crew_dot()
-	%TabBox.visible = any_open or has_crew  # with only the mine there is nothing to choose
+	_workshop_tab.visible = _workshop.rules.is_open()
+	%TabBox.visible = any_open or has_crew or _workshop_tab.visible  # with only the mine there is nothing to choose
 	_surface_tab.show_dot(not new_titles.is_empty())
 	if not new_titles.is_empty():
 		_show_note("New: %s" % ", ".join(new_titles))
@@ -231,7 +245,7 @@ func _show_away() -> void:
 		return
 	_show_news()
 	for area: Dictionary in report.areas:
-		if not area.story.is_empty():
+		if area.id == "mine" and not area.story.is_empty():
 			if is_instance_valid(_area_window):
 				_area_window.close()
 			_show_mine()
