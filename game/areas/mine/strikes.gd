@@ -90,6 +90,11 @@ func _go_up() -> void:
 	_rules.move_to(place)
 
 
+## Shows a hit that the rules already did, a moment later.
+func show_later(hit: Dictionary, wait: float) -> void:
+	_later.append({"wait": wait, "show": _show_hit.bind(hit)})
+
+
 func _strike() -> void:
 	var way := _way
 	_way = Vector2i.ZERO

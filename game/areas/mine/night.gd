@@ -143,7 +143,7 @@ func _seconds_for(digger: Dictionary, hits: int) -> float:
 	if who:
 		damage *= who.damage() * (who.strength("ore_damage") if digger.ore != "" else 1.0)
 		var chosen := who.talents.filter(func(talent: String) -> bool: return talent != "").size()
-		each = _rules.helper.hit_seconds_of(who) / (1.0 + chosen * float(_content.talent))
+		each = _rules.helper.hit_seconds_of(who) / (1.0 + chosen * float(_content.talent)) / who.gear_times("night")
 	return ceilf(hits / damage) * each / _rules.events.slowness() / float(_content.pace)
 
 

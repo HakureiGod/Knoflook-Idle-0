@@ -4,7 +4,6 @@
 // at: the art pixel on the wall: its place on the screen plus the scroll, so light stays in its place.
 
 const int MOST_LIGHTS = 16;
-const float REACH = 80.0;
 const vec3 NIGHT_TINT = vec3(0.5, 0.5, 0.66);
 const vec3 LANTERN_TINT = vec3(1.22, 1.08, 0.88);
 // The flicker: how many pixels the light grows and shrinks, and how much brighter it gets, in how many steps.
@@ -12,6 +11,7 @@ const float FLICKER_REACH = 5.0;
 const float FLICKER_LIGHT = 0.12;
 const float FLICKER_STEPS = 3.0;
 
+uniform float reach = 80.0;  // art pixels
 uniform vec2 scroll = vec2(0.0);
 uniform vec2 lights[MOST_LIGHTS];  // the middle of each Worker
 uniform int light_count = 0;
@@ -31,7 +31,7 @@ float lantern_light(vec2 at, float time) {
 	float brightest = 0.0;
 	for (int i = 0; i < light_count; i++) {
 		float burns = flame(i, time);
-		float near = (length((at - lights[i]) * vec2(1.0, 1.05)) + ragged) / (REACH + round(burns * FLICKER_REACH));
+		float near = (length((at - lights[i]) * vec2(1.0, 1.05)) + ragged) / (reach + round(burns * FLICKER_REACH));
 		float ring = near < 0.3 ? 1.0 : near < 0.5 ? 0.75 : near < 0.72 ? 0.5 : near < 1.0 ? 0.25 : 0.0;
 		brightest = max(brightest, ring * (1.0 + round(burns * FLICKER_STEPS) / FLICKER_STEPS * FLICKER_LIGHT));
 	}

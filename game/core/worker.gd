@@ -15,6 +15,9 @@ var ores := 0
 ## The talent you chose at each step, or "".
 var talents: Array[String] = ["", "", "", ""]
 
+## What they wear: {piece: the gear, or ""}. See Crew.give.
+var wears: Dictionary[String, String] = {"pickaxe": "", "helmet": ""}
+
 ## _totals[level]: all the experience a level takes, counted from level 1.
 static var _totals: PackedInt64Array = []
 
@@ -33,12 +36,14 @@ static func from_data(data: Dictionary) -> Worker:
 	var chosen: Array = data.get("talents", [])
 	for step: int in mini(chosen.size(), worker.talents.size()):
 		worker.talents[step] = chosen[step]
+	for piece: String in worker.wears:
+		worker.wears[piece] = data.get("wears", {}).get(piece, "")
 	return worker
 
 
 func to_data() -> Dictionary:
 	return {"name": name, "color": color, "face": face, "rarity": rarity, "trait": trait_id, "experience": experience,
-		"job": job, "blocks": blocks, "ores": ores, "talents": talents.duplicate()}
+		"job": job, "blocks": blocks, "ores": ores, "talents": talents.duplicate(), "wears": wears.duplicate()}
 
 
 func level() -> int:
@@ -80,9 +85,32 @@ func speed() -> float:
 	return strength("speed") * (1.0 + (level() / 2) * float(Content.file("workers").level_speed))
 
 
-## How hard they hit, with their level.
+## How hard they hit, with their level and their pickaxe.
 func damage() -> float:
-	return 1.0 + ((level() - 1) / 2) * float(Content.file("workers").level_damage)
+	return (1.0 + ((level() - 1) / 2) * float(Content.file("workers").level_damage)) * gear_times("damage")
+
+
+## How many times better their gear makes them at this.
+func gear_times(of: String) -> float:
+	var times := 1.0
+	for piece: String in wears:
+		times *= float(Gear.data(wears[piece]).get(of, 1.0))
+	return times
+
+
+## How good the metal of a piece they wear is: 1 for copper, and 0 for nothing.
+func rank_of(piece: String) -> int:
+	return int(Gear.data(wears[piece]).get("rank", 0))
+
+
+## The metal of a piece they wear, or "".
+func metal_of(piece: String) -> String:
+	return Gear.data(wears[piece]).get("metal", "")
+
+
+## The armour you see on them: {piece: metal}.
+func armour() -> Dictionary:
+	return {} if wears.helmet == "" else {"helmet": metal_of("helmet")}
 
 
 ## The two talents of this step: the one of their trait, and the one for everybody.

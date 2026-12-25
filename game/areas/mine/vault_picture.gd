@@ -25,9 +25,7 @@ var _pixel := 1
 var _for := 0.0
 var _time := 0.0
 var _swung := 0
-var _worker := {
-	true: Outline.around(WorkerPicture.make("blue", 2, "right"), Color.BLACK),
-	false: Outline.around(WorkerPicture.make("blue", 2, "left"), Color.BLACK)}
+var _worker := {}
 var _pickaxe: Texture2D
 var _gem: Texture2D
 ## Things in the air: {picture, at, speed, floor}.
@@ -35,6 +33,8 @@ var _flying: Array[Dictionary] = []
 
 
 func _init(pickaxe: MinePickaxe, pixel: int) -> void:
+	for right: bool in [false, true]:
+		_worker[right] = Outline.around(WorkerPicture.you("right" if right else "left", pickaxe.gear), Color.BLACK)
 	_pixel = pixel
 	custom_minimum_size = SIZE * pixel
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER

@@ -30,7 +30,7 @@ In the game: **Your art** on the start screen.
 | Anvil, and its button | A placeholder, and your small furnace on the Workshop button |
 | Drill upgrades: Engine, Tank, Cart | Nothing; the bits exist in four metals |
 | Talents and traits | Only a placeholder |
-| Helmet and chestplate as items | Only a placeholder; worn on a Worker they do exist |
+| Helmet and chestplate as items: only the chestplate | A placeholder, see The Workshop |
 | Buttons for Mine, Workers, Workshop, Surface and More | Only the Upgrades, Inventory and Shop buttons |
 | The Caverns: its own blocks | The mine's blocks, recoloured |
 
@@ -168,6 +168,9 @@ The small furnace on the button is yours. Made by Claude on `game/assets/art/wor
 | Copper bar and bronze bar | 14 x 8 |
 | Bronze gear | 19 x 19 |
 | Shelf | 34 x 9 |
+| Copper and bronze chestplate as items; the helmets are your own worn ones | 15 x 13 |
+| Ore magnet | 13 x 12 |
+| Bright lantern | 13 x 15 |
 | Copper and bronze pickaxe: yours, recoloured (`game/areas/mine/pickaxe_picture.gd`) | 16 x 15 |
 
 ## Workers (Milestone 2)

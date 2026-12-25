@@ -466,7 +466,7 @@ Stations arrive with the area that needs them, already with the fixes from the W
 | Dungeon | Training hall |
 | Raid | Stone keep |
 
-**The Furnace and Anvil**, part 1 of step 4 in Milestone 2, with Dennis' answers of 25 December 2026:
+**The Furnace and Anvil**, step 4 in Milestone 2, with Dennis' answers of 25 December 2026:
 
 - **Opens:** from 45 m on, a side cave has an old forge. Take its anvil home, and the Workshop tab appears. When you skip
   the cave, another one comes in a later room.
@@ -491,6 +491,24 @@ Tin ore lies deeper than 100 m. Each metal of your pickaxe has a highest sharpne
 | Bronze | 12 bronze bars, after copper | 2.25 times | 13 times |
 
 The bronze gear, from 15 bronze and 10 copper bars, is for the gate at 250 m.
+
+What you forge, with Dennis' answers of the same day. The Anvil has a tab for each kind (You, Workers, Mine, Gate), and
+shows only the next metal of each piece. Upgrades are only a new metal: copper, bronze, and later iron. All numbers are
+in `game/areas/workshop/content.json`.
+
+| Thing | Copper | Bronze |
+| --- | --- | --- |
+| Your helmet | Stops the first hit in every boss fight | The first two hits |
+| Your chestplate | 1 extra heart | 2 extra hearts |
+| Pickaxe for one Worker | Hits 25% harder | 60% harder |
+| Helmet for one Worker | 25% faster while you are away | 50% faster |
+
+- **Worn:** you see the armour on yourself and on your Workers everywhere.
+- **Giving:** on the page of a Worker. Moving a piece to somebody else is free.
+- **Dynamite:** breaks the whole room at once, and you get all the ore. Costs a lot, and is used up.
+- **Ore magnet:** for one room, every ore gives twice as much, and is used up. Late in a room it waits for the next one.
+- **Bright lantern:** yours for good. Your light reaches further, and hidden ore near you glints.
+- **Buttons:** dynamite and magnets each have a small button over the bag in the mine, once you have one.
 
 ### When an area is finished
 

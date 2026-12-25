@@ -539,7 +539,11 @@
         "bar_copper": {"at": [40, 53, 13, 8], "from": "placeholder"},
         "bar_bronze": {"at": [54, 53, 13, 8], "from": "placeholder"},
         "bronze_gear": {"at": [68, 53, 19, 19], "from": "placeholder"},
-        "shelf": {"at": [0, 73, 34, 9], "from": "placeholder"}
+        "shelf": {"at": [0, 73, 34, 9], "from": "placeholder"},
+        "chest_copper_item": {"at": [35, 73, 15, 13], "from": "placeholder"},
+        "chest_bronze_item": {"at": [51, 73, 15, 13], "from": "placeholder"},
+        "magnet": {"at": [67, 73, 13, 12], "from": "placeholder"},
+        "bright_lantern": {"at": [81, 73, 13, 15], "from": "placeholder"}
       }
     }
   ]

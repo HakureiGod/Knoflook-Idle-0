@@ -15,6 +15,8 @@ var holds_pickaxe := true
 func _init(rules: MineRules, who: Worker) -> void:
 	worker = who
 	super(rules)
+	if rules.crew:
+		rules.crew.dressed.connect(_on_dressed)
 
 
 ## One leap to the top of another column, over everything in between.
@@ -51,11 +53,17 @@ func _ground(cell: Vector2i) -> Vector2:
 
 
 func _picture(look: String) -> Texture2D:
-	return WorkerPicture.make(worker.color, worker.face, look)
+	return WorkerPicture.make(worker.color, worker.face, look, worker.armour())
 
 
 func _take_pickaxe() -> void:
-	_pickaxe = MinePickaxePicture.make("", "", "")
+	_pickaxe = MinePickaxePicture.make("", "", "", worker.rank_of("pickaxe"))
+
+
+func _on_dressed(who: Worker) -> void:
+	if who == worker:
+		_dress()
+		_take_pickaxe()
 
 
 func _draw_tool(on: CanvasItem, at: Vector2) -> void:

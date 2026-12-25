@@ -10,6 +10,8 @@ const BAR_TOP := 22.0
 const PARRY_FOR := 0.35
 ## A place lights up this long before something comes, so in a wave you see it run to you.
 const LIGHTS_UP := 1.0
+const HEART_ROOM := 15
+const HELMET_ROOM := 21
 const ROCK := 18.0  # art pixels
 const ROCK_FALLS := 0.28  # seconds
 const SHADOW := Color(0.0, 0.0, 0.0, 0.55)
@@ -83,7 +85,7 @@ func draw_shield(on: CanvasItem, middle: Vector2) -> void:
 	on.draw_texture(picture, at)
 
 
-## Its health at the top, and your hearts under it.
+## Its health at the top, and your hearts under it, with the hits your helmet still stops.
 func draw_numbers(on: CanvasItem, width: int, is_hurt: bool) -> void:
 	var empty := Art.picture("boss_bar_empty")
 	var at := Vector2(roundf((width - empty.get_width()) / 2.0), BAR_TOP)
@@ -92,10 +94,13 @@ func draw_numbers(on: CanvasItem, width: int, is_hurt: bool) -> void:
 	var part := Vector2(ceilf(fill.get_width() * float(_boss.health) / _boss.most_health()), fill.get_height())
 	on.draw_texture_rect_region(fill, Rect2(at + Vector2(3, 3), part), Rect2(Vector2.ZERO, part))
 	var most := _boss.most_hearts()
+	var left := roundf((width - most * HEART_ROOM - _boss.saves * HELMET_ROOM) / 2.0) + 1.0
 	for number: int in most:
 		var has := number < _boss.hearts
 		var is_new_loss := not has and is_hurt and fmod(_time, 0.14) > 0.07
-		on.draw_texture(_hearts[0 if has or is_new_loss else 1], Vector2(roundf(width / 2.0 - most * 7.5) + number * 15 + 1, BAR_TOP + 17))
+		on.draw_texture(_hearts[0 if has or is_new_loss else 1], Vector2(left + number * HEART_ROOM, BAR_TOP + 17))
+	for number: int in _boss.saves:
+		on.draw_texture(GearPicture.of("%s_helmet" % _rules.gear.wears().helmet), Vector2(left + most * HEART_ROOM + number * HELMET_ROOM, BAR_TOP + 15))
 
 
 ## Cracks where a fist comes, and crumbs that jump up or fall down.

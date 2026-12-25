@@ -38,6 +38,7 @@
       {"gold": 1000, "percent": 60}, {"gold": 2500, "percent": 75}
     ]
   },
+  "light": {"reach": 80, "bright_reach": 116, "glints_within": 100},
   "forge_from": 45,
   "helper": {"from_depth": 30, "trapped": 3, "rocks_tougher": 2, "percent": 25, "moves_seconds": 0.5, "lands_seconds": 0.3},
   "night": {

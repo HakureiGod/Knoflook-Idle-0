@@ -70,9 +70,9 @@ var _grip := 0.0
 
 func _init(rules: MineRules) -> void:
 	_rules = rules
-	for right: bool in [false, true]:
-		_bodies[right] = Outline.around(
-			_picture("right" if right else "left"), Color.BLACK)
+	_dress()
+	if rules.gear:
+		rules.gear.changed.connect(_dress)
 	feet = _ground(_cell())
 	rules.pickaxe.changed.connect(_take_pickaxe)
 	_take_pickaxe()
@@ -278,8 +278,13 @@ func _cell() -> Vector2i:
 	return _rules.digger
 
 
+func _dress() -> void:
+	for right: bool in [false, true]:
+		_bodies[right] = Outline.around(_picture("right" if right else "left"), Color.BLACK)
+
+
 func _picture(look: String) -> Texture2D:
-	return WorkerPicture.make("blue", 2, look)
+	return WorkerPicture.you(look, _rules.gear)
 
 
 ## With a charge ready, your pickaxe has a bright edge. More charges make it stay on longer, all of them always.

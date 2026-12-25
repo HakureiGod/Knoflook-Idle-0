@@ -8,17 +8,45 @@
     "bronze_bar": {"needs": {"copper_ore": 2, "tin_ore": 1, "coal": 2}, "seconds": 40,
       "tip": "Tin lies deeper than 100 m, behind the first gate", "tip_until": "tin_ore"}
   },
+  "kinds": [
+    {"id": "you", "name": "You"}, {"id": "workers", "name": "Workers"}, {"id": "mine", "name": "Mine"},
+    {"id": "gate", "name": "Gate"}
+  ],
   "gear": {
-    "copper_pickaxe": {"name": "Copper pickaxe", "needs": {"copper_bar": 8}, "seconds": 90,
-      "text": "Half more damage, and you can sharpen it further"},
-    "bronze_pickaxe": {"name": "Bronze pickaxe", "needs": {"bronze_bar": 12}, "seconds": 600, "after": "copper_pickaxe",
-      "text": "Half more damage again, and you can sharpen it even further"},
-    "bronze_gear": {"name": "Bronze gear", "needs": {"bronze_bar": 15, "copper_bar": 10}, "seconds": 900,
-      "picture": "bronze_gear", "text": "The gate at 250 m needs it"}
+    "copper_pickaxe": {"name": "Copper pickaxe", "kind": "you", "piece": "pickaxe", "metal": "copper",
+      "needs": {"copper_bar": 8}, "seconds": 90, "text": "Half more damage, and you can sharpen it further"},
+    "bronze_pickaxe": {"name": "Bronze pickaxe", "kind": "you", "piece": "pickaxe", "metal": "bronze", "after": "copper_pickaxe",
+      "needs": {"bronze_bar": 12}, "seconds": 600, "text": "Half more damage again, and you can sharpen it even further"},
+    "copper_helmet": {"name": "Copper helmet", "kind": "you", "piece": "helmet", "metal": "copper", "saves": 1,
+      "needs": {"copper_bar": 6}, "seconds": 60, "text": "Stops the first hit in every boss fight"},
+    "bronze_helmet": {"name": "Bronze helmet", "kind": "you", "piece": "helmet", "metal": "bronze", "after": "copper_helmet", "saves": 2,
+      "needs": {"bronze_bar": 8}, "seconds": 480, "text": "Stops the first two hits in every boss fight"},
+    "copper_chest": {"name": "Copper chestplate", "kind": "you", "piece": "chest", "metal": "copper", "hearts": 1,
+      "needs": {"copper_bar": 10}, "seconds": 120, "text": "1 extra heart in boss fights"},
+    "bronze_chest": {"name": "Bronze chestplate", "kind": "you", "piece": "chest", "metal": "bronze", "after": "copper_chest", "hearts": 2,
+      "needs": {"bronze_bar": 14}, "seconds": 720, "text": "2 extra hearts in boss fights"},
+    "crew_copper_pickaxe": {"name": "Copper crew pickaxe", "kind": "workers", "piece": "pickaxe", "metal": "copper", "rank": 1, "damage": 1.25,
+      "needs": {"copper_bar": 8, "stone": 10}, "seconds": 120, "text": "For one Worker: hits 25% harder"},
+    "crew_bronze_pickaxe": {"name": "Bronze crew pickaxe", "kind": "workers", "piece": "pickaxe", "metal": "bronze", "rank": 2, "damage": 1.6,
+      "needs": {"bronze_bar": 10, "stone": 20}, "seconds": 600, "text": "For one Worker: hits 60% harder"},
+    "crew_copper_helmet": {"name": "Copper crew helmet", "kind": "workers", "piece": "helmet", "metal": "copper", "rank": 1, "night": 1.25,
+      "needs": {"copper_bar": 6}, "seconds": 90, "text": "For one Worker: 25% faster while you are away"},
+    "crew_bronze_helmet": {"name": "Bronze crew helmet", "kind": "workers", "piece": "helmet", "metal": "bronze", "rank": 2, "night": 1.5,
+      "needs": {"bronze_bar": 8}, "seconds": 480, "text": "For one Worker: 50% faster while you are away"},
+    "dynamite": {"name": "Dynamite", "kind": "mine", "is_item": true,
+      "needs": {"copper_bar": 6, "coal": 10, "stone": 10}, "seconds": 120, "text": "Breaks the whole room, and you get all the ore"},
+    "ore_magnet": {"name": "Ore magnet", "kind": "mine", "is_item": true,
+      "needs": {"copper_bar": 4, "stone": 10}, "seconds": 60, "text": "For one room, every ore gives twice as much"},
+    "bright_lantern": {"name": "Bright lantern", "kind": "mine", "picture": "bright_lantern",
+      "needs": {"copper_bar": 8, "coal": 15}, "seconds": 240, "text": "Your light reaches further, and hidden ore glints in it"},
+    "bronze_gear": {"name": "Bronze gear", "kind": "gate", "picture": "bronze_gear",
+      "needs": {"bronze_bar": 15, "copper_bar": 10}, "seconds": 900, "text": "The gate at 250 m needs it"}
   },
   "items": {
     "copper_bar": {"name": "Copper bar", "picture": "bar_copper", "sells_for": 18, "locked": true},
-    "bronze_bar": {"name": "Bronze bar", "picture": "bar_bronze", "sells_for": 36, "locked": true}
+    "bronze_bar": {"name": "Bronze bar", "picture": "bar_bronze", "sells_for": 36, "locked": true},
+    "dynamite": {"name": "Dynamite", "picture": "bomb_1", "sells_for": 60, "locked": true},
+    "ore_magnet": {"name": "Ore magnet", "picture": "magnet", "sells_for": 40, "locked": true}
   },
   "unlocks": {"workshop": {"needs": {"gear": ["old_anvil"]}}}
 }

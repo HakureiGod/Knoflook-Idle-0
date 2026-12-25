@@ -43,9 +43,44 @@ func gears() -> Array:
 	return _content.gear.keys()
 
 
-## {name, needs, seconds, text}, and maybe after: what you need to have before it.
+## See Gear.data.
 func gear_data(id: String) -> Dictionary:
 	return _content.gear[id]
+
+
+## [{id, name}]: the tabs of the Anvil.
+func kinds() -> Array:
+	return _content.kinds
+
+
+## What to show of this kind: everything that has no piece, and of each piece the next metal you can make.
+func shown(kind: String) -> Array[String]:
+	var found: Array[String] = []
+	var pieces: Dictionary[String, String] = {}
+	for id: String in gears():
+		var data := gear_data(id)
+		if data.kind != kind:
+			continue
+		if not data.has("piece"):
+			found.append(id)
+		elif not pieces.has(data.piece) or is_done(pieces[data.piece]):
+			pieces[data.piece] = id
+	return found + pieces.values()
+
+
+## You never need more of this. Things for Workers: one for everybody, of this metal or a better one.
+func is_done(id: String) -> bool:
+	var data := gear_data(id)
+	if data.has("is_item"):
+		return false
+	if data.kind != "workers":
+		return gear.has(id)
+	var count := 0
+	for other: String in gears():
+		var better := gear_data(other)
+		if better.kind == "workers" and better.piece == data.piece and better.rank >= data.rank:
+			count += gear.amount(other)
+	return count >= maxi(1, crew.workers.size())
 
 
 func was_used() -> bool:
@@ -135,7 +170,7 @@ func missing_before(id: String) -> String:
 
 
 func can_forge(id: String) -> bool:
-	return _gear == "" and not gear.has(id) and missing_before(id) == "" and bag.has(gear_data(id).needs)
+	return _gear == "" and not is_done(id) and missing_before(id) == "" and bag.has(gear_data(id).needs)
 
 
 func forge(id: String) -> bool:
@@ -152,13 +187,21 @@ func take() -> String:
 		return ""
 	var taken := _gear
 	_gear = ""
-	gear.add(taken)
+	if gear_data(taken).has("is_item"):
+		earn(taken, 1)
+	else:
+		gear.add(taken)
 	return taken
 
 
-## Something waits for you here: gear to take, or enough bars for new gear.
+## Something waits for you here: gear to take, or enough bars for new gear. Not for things you use up.
 func has_news() -> bool:
-	return is_open() and (is_ready() or gears().any(can_forge))
+	return is_open() and (is_ready() or gears().any(func(id: String) -> bool: return not gear_data(id).has("is_item") and can_forge(id)))
+
+
+## For the test menu.
+func finish_now() -> void:
+	_gear_in = minf(_gear_in, 0.1)
 
 
 func seconds_to_next() -> float:

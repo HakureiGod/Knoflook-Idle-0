@@ -35,7 +35,7 @@ func outline_picture() -> void:
 
 
 func fit(pixel: int) -> void:
-	icon = PixelTheme.enlarged(_art, pixel)
+	icon = PixelTheme.enlarged(_art, pixel) if _art else null
 	_dot.texture = PixelTheme.enlarged(dot_picture(), pixel)
 	_dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_dot.position += Vector2(-6, 6) * pixel

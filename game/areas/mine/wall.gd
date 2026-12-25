@@ -75,6 +75,7 @@ func light(middles: PackedVector2Array, dark: float) -> void:
 		material.set_shader_parameter("lights", lights)
 		material.set_shader_parameter("light_count", mini(middles.size(), MOST_LIGHTS))
 		material.set_shader_parameter("dark", dark)
+		material.set_shader_parameter("reach", _rules.things.light_reach())
 		material.set_shader_parameter("scroll", Vector2(_corner))
 
 

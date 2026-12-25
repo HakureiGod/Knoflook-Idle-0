@@ -25,6 +25,8 @@ var _camera := MineCamera.new()
 var _falls: MineFalls
 var _loot: MineLoot
 var _buttons: MineButtons
+var _things: ThingButtons
+var _blast: MineBlastShow
 var _fight: FightButton
 var _waiting: WaitingButton
 var _skip: SkipButton
@@ -99,6 +101,17 @@ func set_rules(area_rules: AreaRules) -> void:
 	_buttons.bag_pressed.connect(bag_wanted.emit)
 	_buttons.pickaxe_pressed.connect(func() -> void: window_wanted.emit(PickaxeWindow.new(rules, pixel)))
 	add_child(_buttons)
+	_blast = MineBlastShow.new(rules, _digger, _bits, _strikes)
+	_blast.shaken.connect(_shake_by)
+	_blast.struck.connect(func(result: Dictionary) -> void:
+		_wall.redraw()
+		_helper.dodge(result))
+	_blast.thrown.connect(func() -> void:
+		_block = MineRules.NOWHERE
+		_next = {}
+		_camera.look_back())
+	_things = ThingButtons.new(rules, _buttons, _blast, _digger, _bits)
+	add_child(_things)
 	_fight = FightButton.new(rules)
 	add_child(_fight)
 	top_part = GateIcon.new(rules.gate, self)
@@ -128,6 +141,7 @@ func set_rules(area_rules: AreaRules) -> void:
 			_digger.draw(_front, _corner() + Vector2i(0, _boss.lift()))
 		_cave.draw_lifted(_front, _corner())
 		_effects.draw(_front, _corner())
+		_blast.draw(_front, _corner())
 		_loot.draw(_front, _corner())
 		_event.draw_over(_front, _corner(), view.world_size().x)
 		_gate.draw_over(_front, _corner(), view.world_size().x)
@@ -145,7 +159,7 @@ func set_rules(area_rules: AreaRules) -> void:
 
 func _fit_world(world_size: Vector2i) -> void:
 	_wall.fit(world_size)
-	for part: Variant in [_buttons, _fight, _waiting, _skip, _boss, top_part]:
+	for part: Variant in [_buttons, _things, _fight, _waiting, _skip, _boss, top_part]:
 		part.fit(pixel)
 	_camera.top = _camera_goal()
 
@@ -158,6 +172,8 @@ func _notification(what: int) -> void:
 	var is_shown := visible and what != NOTIFICATION_EXIT_TREE
 	rules.arm.watch(is_shown)
 	_helper.show_now(is_shown)
+	if not is_shown:
+		_blast.forget()
 	if is_shown:
 		_settle()
 
@@ -216,7 +232,7 @@ func _on_flicked(way: Vector2i, from: Vector2) -> void:
 	if _boss.is_active():
 		_boss.flick(way)
 		return
-	if _door.is_active() or _night.is_active():
+	if _door.is_active() or _night.is_active() or _blast.is_active():
 		return
 	if _cave.is_active():
 		_cave.flick(way)
@@ -238,11 +254,13 @@ func _process(delta: float) -> void:
 	_gate.pass_time(delta)
 	_night.pass_time(delta, _cave.is_active() or _boss.is_active() or _door.is_active() or _gate.is_opening())
 	_helper.on_pile = _night.height()
-	rules.is_paused = _night.is_active()
+	_blast.pass_time(delta)
+	rules.is_paused = _night.is_active() or _blast.is_active()
 	_helper.pass_time(delta, _boss.is_active())
 	_buttons.are_off = _boss.is_active()
+	_things.are_off = _boss.is_active() or _cave.is_active() or _door.is_active() or _gate.is_opening() or _night.is_active()
 	var was_on: bool = rules.arm.is_on
-	_arm.pass_time(delta, _finger.state, _strikes.is_busy() or _cave.is_active() or _door.is_active() or _boss.is_active() or _gate.is_opening() or _night.is_active())
+	_arm.pass_time(delta, _finger.state, _strikes.is_busy() or _blast.is_active() or _cave.is_active() or _door.is_active() or _boss.is_active() or _gate.is_opening() or _night.is_active())
 	if was_on and not rules.arm.is_on:
 		_rest = minf(_rest, rules.tap_seconds())  # you take over at once
 		_next = {}
@@ -279,7 +297,7 @@ func _want(wait: float) -> void:
 	if _night.is_active():
 		_night.open()
 		return
-	if _strikes.is_busy() or _door.is_active() or _boss.is_active():
+	if _strikes.is_busy() or _door.is_active() or _boss.is_active() or _blast.is_active():
 		return
 	if not rules.can_dig(_block):
 		_block = rules.go_on(_block)

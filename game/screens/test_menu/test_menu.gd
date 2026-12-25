@@ -49,8 +49,10 @@ func _ready() -> void:
 		game.bag.add("copper_ore", 40)
 		game.bag.add("tin_ore", 10)
 		game.bag.add("coal", 40)
-		game.bag.add("copper_bar", 8)
-		_message.text = "Workshop open, ore and bars")
+		for item: String in ["copper_bar", "bronze_bar", "stone"]:
+			game.bag.add(item, 40)
+		(game.area("workshop") as WorkshopRules).finish_now()
+		_message.text = "Bars, and forging is done")
 	%Power.pressed.connect(func() -> void:
 		Session.game.area("mine").charges.fill_all()
 		_message.text = "All power moves ready")

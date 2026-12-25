@@ -5,7 +5,7 @@ extends RefCounted
 
 signal woke
 signal warned(kind: String)
-## A part of an attack: {kind, columns, outcome: PARRIED, BLOCKED, HURT or MISSED, hearts: how many it cost, ore: what
+## A part of an attack: {kind, columns, outcome: PARRIED, BLOCKED, SAVED by your helmet, HURT or MISSED, hearts: how many it cost, ore: what
 ## you got from a rock, or ""}
 signal landed(attack: Dictionary)
 ## {damage, is_strong}
@@ -25,11 +25,14 @@ const PARRIED := "parried"
 const BLOCKED := "blocked"
 const HURT := "hurt"
 const MISSED := "missed"
+const SAVED := "saved"
 const DOWN := -1.0
 
 var state := State.AWAY
 var health := 0
 var hearts := 0
+## How many hits your helmet still stops.
+var saves := 0
 ## The attack that is coming, or "".
 var attack := ""
 ## What it still has to do, in order: {columns, in: seconds, whole: how long it was announced, ore}.
@@ -72,7 +75,7 @@ func most_health() -> int:
 
 
 func most_hearts() -> int:
-	return int(_content.hearts)
+	return int(_content.hearts) + (_rules.gear.best("hearts") if _rules.gear else 0)
 
 
 func is_stunned() -> bool:
@@ -116,6 +119,7 @@ func start(unlocks_for := 0.0) -> void:
 	state = State.WAKING
 	health = most_health()
 	hearts = most_hearts()
+	saves = _rules.gear.best("saves") if _rules.gear else 0
 	is_above = false
 	_forget_attack()
 	_wait = float(_content.wakes_for) + unlocks_for
@@ -290,6 +294,9 @@ func _land(hit: Dictionary) -> void:
 		outcome = HURT
 		if is_shielded():
 			outcome = PARRIED if _shield_for <= float(_content.parry_seconds) + Clock.SAME_MOMENT else BLOCKED
+		if outcome == HURT and saves > 0:
+			saves -= 1
+			outcome = SAVED
 		cost = int(_content.attacks[kind].get(outcome, 0))
 	if outcome == PARRIED:
 		_stunned = float(_content.stun_seconds)

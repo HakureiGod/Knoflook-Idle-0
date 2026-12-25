@@ -130,7 +130,9 @@ func draw_ores(on: CanvasItem, rules: MineRules, wall: MineWall, corner: Vector2
 	var lit := rules.sight.lit()
 	for cell: Vector2i in lit:
 		draw_vein_block(on, place.call(cell), lit[cell])
-	for cell: Vector2i in rules.sight.all() if is_dark else rules.sight.uncovered():
+	var seen := rules.sight.all() if is_dark else rules.sight.uncovered()
+	seen.merge(rules.things.glinting())
+	for cell: Vector2i in seen:
 		draw_glint(on, place.call(cell), cell, is_dark)
 	for cell: Vector2i in rules.sight.finds(rules.book, rules.finds):
 		draw_glint(on, place.call(cell), cell)

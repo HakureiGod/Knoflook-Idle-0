@@ -58,6 +58,7 @@ func _ready() -> void:
 		_show_news()
 		_show_note("%s joins you!" % worker.name))
 	Session.game.crew.leveled.connect(_show_choice)
+	Session.game.gear.changed.connect(_show_crew_dot)
 	Session.game.skills.level_reached.connect(func(skill: String, level: int) -> void:
 		_show_note("%s level %d!" % [Content.file("skills").skills[skill].name, level]))
 	super()
@@ -266,7 +267,8 @@ func _tell_away() -> void:
 
 
 func _show_crew_dot() -> void:
-	_workers_tab.show_dot(Session.game.crew.has_new() or Session.game.crew.has_choice())
+	_workers_tab.show_dot(Session.game.crew.has_new() or Session.game.crew.has_choice() or Session.game.crew.workers.any(
+		func(worker: Worker) -> bool: return Session.game.crew.can_dress(worker, Session.game.gear)))
 
 
 func _show_note(text: String) -> void:

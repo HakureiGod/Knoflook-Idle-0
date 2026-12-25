@@ -2,6 +2,8 @@ class_name GearPicture
 extends RefCounted
 ## What something you forge looks like.
 
+## In the order of MinePickaxePicture.METALS.
+const METALS: Array[String] = ["iron", "copper", "bronze"]
 
 static var _made: Dictionary[String, Texture2D] = {}
 
@@ -16,8 +18,12 @@ static func _make(id: String) -> Texture2D:
 	var data: Dictionary = AreaList.content("workshop").gear[id]
 	if data.has("picture"):
 		return Art.picture(data.picture)
-	var metals: Array = AreaList.content("mine").metals
-	for number: int in metals.size():
-		if metals[number].gear == id:
-			return MinePickaxePicture.make("", "", "", number)
-	return Art.picture("hammer")
+	if data.has("is_item"):
+		return Art.picture(Content.item(id).picture)
+	match data.piece:
+		"pickaxe":
+			return MinePickaxePicture.make("", "", "", METALS.find(data.metal))
+		"helmet":
+			var worn := Art.picture("armour_%s_helmet_stand" % data.metal).get_image()
+			return Outline.around(ImageTexture.create_from_image(worn.get_region(worn.get_used_rect())), Color.BLACK)
+	return Art.picture("chest_%s_item" % data.metal)

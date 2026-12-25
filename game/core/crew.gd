@@ -4,6 +4,8 @@ extends RefCounted
 
 signal joined(worker: Worker)
 signal leveled(worker: Worker)
+## They wear something else now.
+signal dressed(worker: Worker)
 
 ## How many faces there are to choose from.
 const FACES := 48
@@ -33,6 +35,50 @@ func has_new() -> bool:
 ## Someone reached a level where you choose a talent.
 func has_choice() -> bool:
 	return workers.any(func(worker: Worker) -> bool: return worker.has_choice())
+
+
+## How many of these nobody wears.
+func free_gear(id: String, gear: Gear) -> int:
+	return gear.amount(id) - workers.filter(func(worker: Worker) -> bool: return id in worker.wears.values()).size()
+
+
+## Who else wears this, or null.
+func wearer(id: String, not_this: Worker) -> Worker:
+	for worker: Worker in workers:
+		if worker != not_this and id in worker.wears.values():
+			return worker
+	return null
+
+
+## Puts it on them, from somebody else when none is free. "" takes it off.
+func give(worker: Worker, piece: String, id: String, gear: Gear) -> bool:
+	if worker.wears[piece] == id:
+		return false
+	if id != "" and free_gear(id, gear) <= 0:
+		var other := wearer(id, worker)
+		if other == null:
+			return false
+		other.wears[piece] = ""
+		dressed.emit(other)
+	worker.wears[piece] = id
+	dressed.emit(worker)
+	return true
+
+
+## Everything you have for Workers of this piece.
+static func gear_for(piece: String, gear: Gear) -> Array[String]:
+	var found: Array[String] = []
+	for id: String in AreaList.content("workshop").gear:
+		if gear.has(id) and Gear.data(id).kind == "workers" and Gear.data(id).piece == piece:
+			found.append(id)
+	return found
+
+
+## Something lies ready that is better than what this Worker wears.
+func can_dress(worker: Worker, gear: Gear) -> bool:
+	return worker.wears.keys().any(func(piece: String) -> bool:
+		return gear_for(piece, gear).any(func(id: String) -> bool:
+			return free_gear(id, gear) > 0 and Gear.data(id).rank > worker.rank_of(piece)))
 
 
 func mark_seen() -> void:

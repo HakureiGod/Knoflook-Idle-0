@@ -3,7 +3,7 @@ extends ScrollContainer
 ## Everything about one Worker: who they are, how good they are, and the path with their talents.
 
 signal left
-## Something changed, such as a new talent.
+## Something changed, such as a new talent or other gear.
 signal changed
 
 const BIG := 2  # times the normal size of a picture
@@ -50,6 +50,12 @@ func refresh() -> void:
 	back.pressed.connect(left.emit)
 	_lines.add_child(back)
 	_lines.add_child(_about())
+	if WorkerGear.is_needed(Session.game.gear):
+		var gear := WorkerGear.new(_worker, _pixel)
+		gear.changed.connect(func() -> void:
+			changed.emit()
+			refresh.call_deferred())
+		_lines.add_child(gear)
 	for step: int in _worker.talents.size():
 		_add_step(step)
 

@@ -111,7 +111,7 @@ func _card(worker: Worker) -> Control:
 
 static func picture_of(worker: Worker, pixel: int) -> TextureRect:
 	var picture := TextureRect.new()
-	picture.texture = PixelTheme.enlarged(Outline.around(WorkerPicture.make(worker.color, worker.face, "stand"), Color.BLACK), pixel)
+	picture.texture = PixelTheme.enlarged(Outline.around(WorkerPicture.make(worker.color, worker.face, "stand", worker.armour()), Color.BLACK), pixel)
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	picture.custom_minimum_size.x = PLACE * pixel
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE

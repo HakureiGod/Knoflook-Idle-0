@@ -28,6 +28,8 @@ var _was_placed := false
 func set_rules(area_rules: AreaRules) -> void:
 	super(area_rules)
 	_room = WorkshopRoom.new(rules)
+	_smith.dress(rules.gear)
+	rules.gear.changed.connect(func() -> void: _smith.dress(rules.gear))
 	_back.material = ShaderMaterial.new()
 	_back.material.shader = BACK_SHADER
 	view.add_world(_back)
@@ -111,7 +113,13 @@ func _take() -> void:
 	Input.vibrate_handheld(120)
 	_sparks.burst(_room.anvil_top(), 24, 130.0)
 	_sparks.say(_smith.feet - Vector2(0.0, 56.0), rules.gear_data(taken).name, GOLD_COLOR)
-	noted.emit("%s: yours!" % rules.gear_data(taken).name)
+	match rules.gear_data(taken).kind:
+		"workers":
+			noted.emit("Give it to a Worker!")
+		"mine":
+			noted.emit("Use it in the mine!" if rules.gear_data(taken).has("is_item") else "%s: yours!" % rules.gear_data(taken).name)
+		_:
+			noted.emit("%s: yours!" % rules.gear_data(taken).name)
 
 
 func _on_struck() -> void:

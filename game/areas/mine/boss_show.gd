@@ -207,6 +207,12 @@ func _on_landed(attack: Dictionary) -> void:
 			Sounds.play("block")
 			Input.vibrate_handheld(40)
 			_bits.shout(at, "Blocked" if attack.hearts == 0 else "Blocked, -1 heart", BLOCK_COLOR)
+		MineBoss.SAVED:
+			Sounds.play("block")
+			Sounds.play("hit_metal")
+			Input.vibrate_handheld(80)
+			_bits.shout(at, "Your helmet stops it!", BLOCK_COLOR)
+			_bits.ring(_rules.digger)
 		MineBoss.HURT:
 			Sounds.play("hurt")
 			Input.vibrate_handheld(200)

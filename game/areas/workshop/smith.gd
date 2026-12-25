@@ -24,9 +24,10 @@ var _time := 0.0
 var _bodies: Dictionary[bool, ImageTexture] = {}
 
 
-func _init() -> void:
+## Your body, with the armour you have.
+func dress(gear: Gear) -> void:
 	for right: bool in [false, true]:
-		_bodies[right] = Outline.around(WorkerPicture.make("blue", 2, "right" if right else "left"), Color.BLACK)
+		_bodies[right] = Outline.around(WorkerPicture.you("right" if right else "left", gear), Color.BLACK)
 
 
 ## Stands here at once.
