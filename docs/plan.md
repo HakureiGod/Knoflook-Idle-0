@@ -233,7 +233,7 @@ One memorable boss at each gate replaces a boss every 100 m. Holding a finger to
    heart, none behind your shield, and you can dash away). A slam hits the whole floor (2 hearts, 1 behind your shield).
    A parry costs nothing and stuns it for 2 seconds, in which every hit counts double. For now only from the test menu.
 2. **Wave, falling rocks and the second phase.** In a wave, fists come up one after another from one side to the other
-   (1 heart, none behind your shield). At half of its health it tears itself loose and hangs above you: you get 2 hearts
+   (1 heart, none behind your shield). At half of its health it tears itself loose and hangs above you: you get 3 hearts
    back, hit it from below and flick up for a heavy hit. Its fists now come down, and a slam drops all of it on you.
    There it also lets 4 rocks fall where you see shadows (1 heart). About half of them hold ore, which is yours unless
    that rock hits you.
@@ -247,8 +247,9 @@ One memorable boss at each gate replaces a boss every 100 m. Holding a finger to
      a small chest: 80 gold, 3 of each ore, and a gem 1 in 4 times.
 
 With a pickaxe you normally have at 100 m, the whole fight takes a bit over a minute, and most people win the first or
-second time. Made easier on 25 December 2026, because Dennis found it a bit too hard: one more heart, a longer moment to
-parry (0.4 seconds), 2,400 health instead of 2,800, and it speeds up less.
+second time. Made easier twice on 25 December 2026,
+because Dennis found it too hard for a first boss: 6 hearts, 0.4 seconds to parry, 2,000 health instead of 2,800, longer
+warnings and more rest between attacks, and it speeds up less.
 
 ## From digging yourself to leading a crew
 

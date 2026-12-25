@@ -174,7 +174,7 @@ func test_it_breaks_loose() -> void:
 	mine.boss.run(STEP)
 	check_equal(mine.boss.health, mine.boss.most_health() / 2, "never past the half at once")
 	check_equal(mine.boss.state, MineBoss.State.BREAKING_LOOSE, "it breaks loose")
-	check_equal(mine.boss.hearts, 3, "you get your breath back")
+	check_equal(mine.boss.hearts, 4, "you get your breath back")
 	mine.boss.ask_hit()
 	check(not mine.boss.dash(1), "wait")
 	for step: int in 140:
