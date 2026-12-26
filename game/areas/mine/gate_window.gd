@@ -43,7 +43,7 @@ func _show_deep(rules: MineRules) -> void:
 	add_head("After its boss")
 	add_text("%d oak beams and Woodcutting %d. They come with the Forest." % [content.beams, content.woodcutting])
 	if gate.is_ready():
-		add_text("You have it all! The boss itself comes in the next update.")
+		add_text("You have it all! " + ("Press Fight the boss." if gate.has_fought else "Clear the room at the gate."))
 
 
 ## Who gets there next.
