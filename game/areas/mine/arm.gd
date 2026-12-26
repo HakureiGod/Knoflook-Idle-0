@@ -87,7 +87,7 @@ func kept_for() -> String:
 		return "crack"
 	if _rules.door.is_due():
 		return "door"
-	return "boss" if _rules.gate.is_boss_next() else ""
+	return "boss" if _rules.gate_here().is_boss_next() else ""
 
 
 ## Only the last block is left, and that one is for you.

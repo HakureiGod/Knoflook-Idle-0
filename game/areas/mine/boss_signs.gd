@@ -27,9 +27,9 @@ var _parried_for := PARRY_FOR
 var _hearts: Array[ImageTexture] = []
 
 
-func _init(rules: MineRules) -> void:
+func _init(rules: MineRules, boss: MineBoss) -> void:
 	_rules = rules
-	_boss = rules.boss
+	_boss = boss
 	for color: Color in HEART_COLORS:
 		var image := Image.create_empty(HEART[0].length(), HEART.size(), false, Image.FORMAT_RGBA8)
 		for y: int in HEART.size():

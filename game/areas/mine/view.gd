@@ -40,7 +40,11 @@ var _cave: MineCaveShow
 var _event: MineEventShow
 var _deep: MineDeepShow
 var _door: MineDoorShow
-var _boss: MineBossShow
+var _first_boss: MineBossShow
+var _wall_boss: MineWallBossShow
+## The one you fight.
+var _boss: MineBossShow:
+	get: return _wall_boss if rules.wall_boss.is_here() else _first_boss
 var _gate: MineGateShow
 var _deep_gate: MineDeepGateShow
 var _night: MineNightShow
@@ -86,16 +90,18 @@ func set_rules(area_rules: AreaRules) -> void:
 	_door.entered.connect(_open_vault)
 	_gate = MineGateShow.new(rules, _digger, _bits)
 	_deep_gate = MineDeepGateShow.new(rules, _digger, _bits, rules.deep_gate)
-	_boss = MineBossShow.new(rules, _digger, _bits, _loot, _finger, _gate)
-	for part: Variant in [_strikes, _hits, _cave, _event, _door, _boss, _gate, _deep_gate]:
+	_first_boss = MineBossShow.new(rules, _digger, _bits, _loot, _finger, _gate)
+	_wall_boss = MineWallBossShow.new(rules, _digger, _bits, _loot, _finger, _deep_gate)
+	for part: Variant in [_strikes, _hits, _cave, _event, _door, _first_boss, _wall_boss, _gate, _deep_gate]:
 		part.shaken.connect(_shake_by)
 		if part not in [_strikes, _hits]:
 			part.noted.connect(noted.emit)
-	_boss.window_wanted.connect(window_wanted.emit)
-	_boss.moved.connect(func() -> void:
-		_wall.redraw()
-		_camera.top = _camera_goal())
-	_finger.pressed.connect(_boss.press)
+	for boss: MineBossShow in [_first_boss, _wall_boss]:
+		boss.window_wanted.connect(window_wanted.emit)
+		boss.moved.connect(func() -> void:
+			_wall.redraw()
+			_camera.top = _camera_goal())
+		_finger.pressed.connect(boss.press)
 	_night = MineNightShow.new(rules, _bits, _loot)
 	_night.opened.connect(func() -> void: night_opened.emit())
 	_slimes = MineSlimeShow.new(rules, _bits, _loot)
@@ -166,7 +172,8 @@ func set_rules(area_rules: AreaRules) -> void:
 		_event.draw_over(_front, _corner(), view.world_size().x)
 		_gate.draw_over(_front, _corner(), view.world_size().x)
 		_deep_gate.draw_over(_front, _corner(), view.world_size().x)
-		_boss.draw_over(_front, _corner(), view.world_size().x)
+		_first_boss.draw_over(_front, _corner(), view.world_size().x)
+		_wall_boss.draw_over(_front, _corner(), view.world_size().x)
 		if _shows_hand:
 			_hand.draw(_front, _hand_place())
 		elif _door.hand_place() != Vector2.INF:
@@ -180,7 +187,7 @@ func set_rules(area_rules: AreaRules) -> void:
 
 func _fit_world(world_size: Vector2i) -> void:
 	_wall.fit(world_size)
-	for part: Variant in [_buttons, _things, _drill, _fight, _waiting, _skip, _boss, top_part]:
+	for part: Variant in [_buttons, _things, _drill, _fight, _waiting, _skip, _first_boss, _wall_boss, top_part]:
 		part.fit(pixel)
 	_camera.top = _camera_goal()
 
@@ -286,7 +293,8 @@ func _process(delta: float) -> void:
 	_event.pass_time(delta)
 	_deep.pass_time(delta)
 	_door.pass_time(delta)
-	_boss.pass_time(delta)
+	_first_boss.pass_time(delta)
+	_wall_boss.pass_time(delta)
 	_gate.pass_time(delta)
 	_deep_gate.pass_time(delta)
 	_night.pass_time(delta, _cave.is_active() or _boss.is_active() or _door.is_active() or _gate.is_opening())

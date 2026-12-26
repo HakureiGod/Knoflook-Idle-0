@@ -13,7 +13,7 @@ var _open_for := 0.0
 
 func _init(boss: MineBoss, is_beaten: bool, pixel_size: int) -> void:
 	super("Knocked out", pixel_size, "Go back" if is_beaten else "Dig first")
-	var content: Dictionary = AreaList.content("mine").boss
+	var content := boss.content()
 	add_head("%s had %d%% left" % [content.name, ceili(100.0 * boss.health / boss.most_health())])
 	add_text("You lose nothing.")
 	if boss.worst() != "":

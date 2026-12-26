@@ -9,7 +9,7 @@ const BEATS_EVERY := 2.4  # seconds
 const GLOW := Color(0.45, 0.9, 1.0, 0.16)
 const SHAKES_FOR := 0.5
 
-static var _floor: Texture2D
+static var _stone: Texture2D
 
 var _beat := 0.0
 
@@ -34,11 +34,16 @@ func is_awake() -> bool:
 	return _gate.needs().all(func(need: String) -> bool: return _gate.is_filled(need) and need not in _flying)
 
 
+## His floor of the first gate, in cold blue.
+static func stone() -> Texture2D:
+	if _stone == null:
+		_stone = MineLook.recolored(Art.picture("boss_block"), COLD)
+	return _stone
+
+
 func _draw_closed(on: CanvasItem, at: Vector2, bright: float) -> void:
-	if _floor == null:
-		_floor = MineLook.recolored(Art.picture("boss_block"), COLD)
 	var shade := Color(bright, bright, bright)
-	on.draw_texture(_floor, at, shade)
+	on.draw_texture(stone(), at, shade)
 	var is_lit := is_awake()
 	var seal := Art.picture("gate_crystals_lit" if is_lit else "gate_crystals")
 	var place := at + Vector2(roundf((MineGatePicture.WIDTH - seal.get_width()) / 2.0), SEAL_TOP)
@@ -53,7 +58,7 @@ func _draw_closed(on: CanvasItem, at: Vector2, bright: float) -> void:
 
 func _on_knocked(filled: Array) -> void:
 	super(filled)
-	if _gate.is_ready():
+	if _gate.is_boss_next():
 		noted.emit("Something behind it moves")
 
 

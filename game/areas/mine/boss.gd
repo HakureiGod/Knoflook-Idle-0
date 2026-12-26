@@ -70,6 +70,11 @@ func is_here() -> bool:
 	return state != State.AWAY
 
 
+## Its numbers.
+func content() -> Dictionary:
+	return _content
+
+
 func most_health() -> int:
 	return int(_content.health)
 
@@ -144,6 +149,10 @@ func skip_to_second_half() -> void:
 func leave() -> void:
 	var is_won := state == State.WON
 	state = State.AWAY
+	_go_on_after(is_won)
+
+
+func _go_on_after(is_won: bool) -> void:
 	_rules.gate.go_on(is_won)
 
 
@@ -195,7 +204,8 @@ func run(delta: float) -> void:
 	if state == State.FIGHTING and _wants_hit and _hit_in <= 0.0 and not is_shielded():
 		_wants_hit = false
 		_hit_in = _rules.tap_seconds()
-		_rules.charges.fill(_rules.book.more(Book.POWER, 1))
+		if _reaches():
+			_rules.charges.fill(_rules.book.more(Book.POWER, 1))
 		_hurt_it(_rules.pickaxe.boss_power(), false)
 		if state != State.FIGHTING:
 			return
@@ -238,6 +248,12 @@ func _warn() -> void:
 	var warning := float(_content.attacks[attack].warning) * _haste()
 	var every := float(_content.attacks[attack].get("every", 0.0)) * _haste()
 	hits.clear()
+	_plan(warning, every)
+	warned.emit(attack)
+
+
+## Where the attack comes, and when.
+func _plan(warning: float, every: float) -> void:
 	match attack:
 		PUNCH:
 			_add_hit([_rules.digger.x], warning)
@@ -257,14 +273,23 @@ func _warn() -> void:
 			for number: int in places.size():
 				var ore := MineOres.pick(_luck) if _luck.randf() < float(_content.attacks.rocks.ore_chance) else ""
 				_add_hit([places[number]], warning + number * every, ore)
-	warned.emit(attack)
 
 
 ## Not the same one more than a few times in a row.
 func _pick() -> String:
-	var picks: Dictionary = _content.picks_above if is_above else _content.picks
+	var picks := _picks()
 	var kinds := picks.keys().filter(func(kind: String) -> bool: return kind != _last or _same < int(_content.most_same))
 	return kinds[_luck.rand_weighted(PackedFloat32Array(kinds.map(func(kind: String) -> float: return picks[kind])))]
+
+
+## If your hit would hit something.
+func _reaches() -> bool:
+	return true
+
+
+## How often each attack comes, compared to the others.
+func _picks() -> Dictionary:
+	return _content.picks_above if is_above else _content.picks
 
 
 func _add_hit(places: Array, after: float, ore := "") -> void:
@@ -276,9 +301,9 @@ func _forget_attack() -> void:
 	hits.clear()
 
 
-func _go_on_with_attack(seconds: float) -> void:
+func _go_on_with_attack(delta: float) -> void:
 	for hit: Dictionary in hits:
-		hit.in -= seconds
+		hit.in -= delta
 	while state == State.FIGHTING and not hits.is_empty() and hits[0].in <= Clock.SAME_MOMENT:
 		_land(hits.pop_front())
 	if hits.is_empty() and attack != "":
@@ -286,7 +311,8 @@ func _go_on_with_attack(seconds: float) -> void:
 		_wait = _rest()
 
 
-func _land(hit: Dictionary) -> void:
+## Returns how it ended for you.
+func _land(hit: Dictionary) -> String:
 	var kind := attack
 	var outcome := MISSED
 	var cost := 0
@@ -299,8 +325,7 @@ func _land(hit: Dictionary) -> void:
 			outcome = SAVED
 		cost = int(_content.attacks[kind].get(outcome, 0))
 	if outcome == PARRIED:
-		_stunned = float(_content.stun_seconds)
-		_forget_attack()
+		_on_parried(kind)
 	hearts = maxi(0, hearts - cost)
 	_taken[kind] = _taken.get(kind, 0) + cost
 	var ore: String = hit.ore if outcome != HURT else ""
@@ -311,6 +336,12 @@ func _land(hit: Dictionary) -> void:
 		_forget_attack()
 		state = State.LOST
 		ended.emit(false)
+	return outcome
+
+
+func _on_parried(_kind: String) -> void:
+	_stunned = float(_content.stun_seconds)
+	_forget_attack()
 
 
 func _hurt_it(damage: int, is_strong: bool) -> void:

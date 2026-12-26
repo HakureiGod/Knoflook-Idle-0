@@ -31,6 +31,7 @@ var boss: MineBoss
 var gate: MineGate
 ## The second one, at 250 m.
 var deep_gate: MineDeepGate
+var wall_boss: MineWallBoss
 var arm: MineArm
 var helper: MineHelper
 var night: MineNight
@@ -67,6 +68,7 @@ func _init() -> void:
 	boss = MineBoss.new(self)
 	gate = MineGate.new(self)
 	deep_gate = MineDeepGate.new(self)
+	wall_boss = MineWallBoss.new(self)
 	arm = MineArm.new(self)
 	helper = MineHelper.new(self)
 	night = MineNight.new(self)
@@ -278,7 +280,7 @@ func tap_seconds() -> float:
 func status() -> String:
 	if caves.is_inside():
 		return "Side cave · %d m" % (caves.row() + 1)
-	if boss.is_here():
+	if is_fighting():
 		return "Boss · %d m" % depth()
 	return "%d left · %d m" % [ground.blocks_left(), depth()]
 
@@ -318,7 +320,12 @@ func gate_here() -> MineGate:
 
 ## In a side cave, while a door stands there, and in a fight with the boss the shaft waits.
 func is_waiting() -> bool:
-	return caves.is_inside() or door.is_here() or boss.is_here()
+	return caves.is_inside() or door.is_here() or is_fighting()
+
+
+## With one of the bosses.
+func is_fighting() -> bool:
+	return boss.is_here() or wall_boss.is_here()
 
 
 ## How far the floor has cracked: 0 for not, up to 1 when it breaks.

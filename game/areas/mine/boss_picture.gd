@@ -52,10 +52,10 @@ var _look := Vector2.ZERO
 var _is_out := false
 
 
-func _init(rules: MineRules, gate: MineGateShow) -> void:
+func _init(rules: MineRules, boss: MineBoss, gate: MineGateShow = null) -> void:
 	_rules = rules
 	_gate = gate
-	_boss = rules.boss
+	_boss = boss
 
 
 func wake() -> void:

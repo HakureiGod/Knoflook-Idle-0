@@ -192,7 +192,7 @@ func offers_fight() -> bool:
 
 
 func can_fight() -> bool:
-	return not _rules.boss.is_here() and not _rules.caves.is_inside() and not _rules.door.is_here() and _rules.events.kind == ""
+	return not _rules.is_fighting() and not _rules.caves.is_inside() and not _rules.door.is_here() and _rules.events.kind == ""
 
 
 ## Straight to the boss. From deeper down, or once it is beaten, you come back to where you were after it.

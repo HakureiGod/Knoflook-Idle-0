@@ -75,13 +75,18 @@ func _ready() -> void:
 		# The first time as you are, the second time with all it asks for.
 		var is_again := mine.deep_gate.is_here()
 		if is_again:
-			mine.gear.add(mine.deep_gate.content().gear)
-			while mine.crew.workers.size() < 2:
-				mine.crew.add(Crew.make(2, 4)[mine.crew.workers.size()])
-			for worker: Worker in mine.crew.workers:
-				worker.experience = maxi(worker.experience, Worker.total_for(int(mine.deep_gate.content().level)))
+			_give_all(mine)
 		mine.deep_gate.test_here(not is_again)
 		_message.text = "You have all it needs. Go back" if is_again else "2 blocks left. Go back now")
+	%WallBoss.pressed.connect(func() -> void:
+		var mine: MineRules = Session.game.area("mine")
+		_give_all(mine)
+		# About what you have at 250 m.
+		for thing: String in ["bronze_pickaxe", "bronze_helmet"]:
+			mine.gear.add(thing)
+		mine.pickaxe.sharpened = maxi(mine.pickaxe.sharpened, int(mine.pickaxe.metal_data().highest))
+		mine.deep_gate.fight()
+		_message.text = "It wakes up. Go back now")
 	%Slime.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")
 		mine.slimes.come(randi_range(0, MineRules.COLUMNS - 1))
@@ -135,6 +140,17 @@ func _ready() -> void:
 	%Back.pressed.connect(go_back)
 	_start_over.pressed.connect(_ask_start_over)
 	super()
+
+
+## Everything the gate at 250 m asks for.
+func _give_all(mine: MineRules) -> void:
+	if not mine.gate.is_beaten():
+		mine.book.add_trophy(MineGate.TROPHY, 60.0)
+	mine.gear.add(mine.deep_gate.content().gear)
+	while mine.crew.workers.size() < 2:
+		mine.crew.add(Crew.make(2, 4)[mine.crew.workers.size()])
+	for worker: Worker in mine.crew.workers:
+		worker.experience = maxi(worker.experience, Worker.total_for(int(mine.deep_gate.content().level)))
 
 
 func _process(delta: float) -> void:

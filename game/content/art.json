@@ -575,6 +575,39 @@
         "gate_crystals": {"at": [38, 36, 60, 34], "from": "placeholder"},
         "gate_crystals_lit": {"at": [0, 71, 60, 34], "from": "placeholder"}
       }
+    },
+    {
+      "id": "golem",
+      "title": "The boss at 250 m",
+      "pictures": {
+        "golem_cracks": {"at": [0, 0, 144, 113], "from": "placeholder"},
+        "golem_hand_left": {"at": [0, 114, 56, 40], "from": "placeholder"},
+        "golem_fist_left": {"at": [57, 114, 56, 40], "from": "placeholder"},
+        "golem_hand_right": {"at": [0, 155, 56, 40], "from": "placeholder"},
+        "golem_fist_right": {"at": [57, 155, 56, 40], "from": "placeholder"},
+        "golem_copy_left": {"at": [0, 196, 56, 40], "from": "placeholder"},
+        "golem_copy_right": {"at": [57, 196, 56, 40], "from": "placeholder"},
+        "golem_spikes": {"at": [114, 196, 30, 34], "from": "placeholder"},
+        "golem_stone_5": {"at": [0, 237, 22, 27], "from": "placeholder"},
+        "golem_stone_4": {"at": [23, 237, 21, 26], "from": "placeholder"},
+        "golem_stone_6": {"at": [45, 237, 25, 26], "from": "placeholder"},
+        "golem_stone_7": {"at": [71, 237, 24, 25], "from": "placeholder"},
+        "golem_stone_8": {"at": [96, 237, 29, 25], "from": "placeholder"},
+        "golem_stone_2": {"at": [126, 237, 32, 22], "from": "placeholder"},
+        "golem_stone_1": {"at": [0, 265, 30, 21], "from": "placeholder"},
+        "golem_stone_3": {"at": [31, 265, 32, 21], "from": "placeholder"},
+        "golem_eye": {"at": [64, 265, 23, 19], "from": "placeholder"},
+        "golem_eye_shut": {"at": [88, 265, 23, 19], "from": "placeholder"},
+        "golem_part_1": {"at": [112, 265, 18, 18], "from": "placeholder"},
+        "golem_part_2": {"at": [131, 265, 18, 18], "from": "placeholder"},
+        "golem_part_3": {"at": [0, 287, 18, 18], "from": "placeholder"},
+        "golem_brow_left": {"at": [19, 287, 29, 16], "from": "placeholder"},
+        "golem_brow_right": {"at": [49, 287, 29, 16], "from": "placeholder"},
+        "golem_mouth_open": {"at": [79, 287, 45, 15], "from": "placeholder"},
+        "golem_shard": {"at": [125, 287, 9, 13], "from": "placeholder"},
+        "golem_iris": {"at": [135, 287, 9, 9], "from": "placeholder"},
+        "golem_mouth": {"at": [0, 306, 45, 8], "from": "placeholder"}
+      }
     }
   ]
 }

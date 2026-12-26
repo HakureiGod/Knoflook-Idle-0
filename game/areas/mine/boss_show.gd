@@ -40,13 +40,12 @@ var _pixel := 1
 
 func _init(rules: MineRules, digger: MineDigger, bits: MineBits, loot: MineLoot, finger: MineFinger, gate: MineGateShow) -> void:
 	_rules = rules
-	_boss = rules.boss
+	_boss = _find_boss()
 	_digger = digger
 	_bits = bits
 	_loot = loot
 	_finger = finger
-	_picture = MineBossPicture.new(rules, gate)
-	_signs = MineBossSigns.new(rules)
+	_make_parts(gate)
 	_boss.woke.connect(_wake)
 	_boss.warned.connect(_on_warned)
 	_boss.landed.connect(_on_landed)
@@ -54,9 +53,22 @@ func _init(rules: MineRules, digger: MineDigger, bits: MineBits, loot: MineLoot,
 	_boss.recovered.connect(func() -> void: Sounds.play("boss_warn", 0.7))
 	_boss.broke_loose.connect(_on_broke_loose)
 	_boss.ended.connect(_on_ended)
-	rules.gate.moved.connect(_on_moved)
+	_find_gate().moved.connect(_on_moved)
 	if _boss.state == State.WAKING:
 		_wake.call_deferred()
+
+
+func _find_boss() -> MineBoss:
+	return _rules.boss
+
+
+func _find_gate() -> MineGate:
+	return _rules.gate
+
+
+func _make_parts(gate: MineGateShow) -> void:
+	_picture = MineBossPicture.new(_rules, _boss, gate)
+	_signs = MineBossSigns.new(_rules, _boss)
 
 
 func fit(pixel: int) -> void:
@@ -186,7 +198,6 @@ func _on_broke_loose() -> void:
 func _on_landed(attack: Dictionary) -> void:
 	_picture.land(attack)
 	var is_slam: bool = attack.kind == MineBoss.SLAM
-	var at := _digger.middle() + Vector2(0.0, -24.0)
 	Sounds.play("boss_slam" if is_slam else "boss_punch", 0.6 if attack.kind == MineBoss.WAVE else 1.0)
 	shaken.emit(6.0 if is_slam else 2.0 if attack.kind == MineBoss.WAVE else 3.0, 0.3)
 	for column: int in attack.columns:
@@ -196,6 +207,12 @@ func _on_landed(attack: Dictionary) -> void:
 			_bits.shatter(cell, Art.picture("boss_block"))
 			if attack.ore != "":
 				_loot.pop(attack.ore, cell)
+	_tell(attack)
+
+
+## What it did to you.
+func _tell(attack: Dictionary) -> void:
+	var at := _digger.middle() + Vector2(0.0, -24.0)
 	match attack.outcome:
 		MineBoss.PARRIED:
 			Sounds.play("parry")
@@ -258,10 +275,14 @@ func _end() -> void:
 			window_wanted.emit(chest)
 	elif _over_for >= ENDS_FOR and _burst == 0:
 		_burst = 1
-		var window := BossWindow.new(_boss, _rules.gate.is_beaten(), _pixel)
-		window.closed.connect(func() -> void:
-			if window.tries_again:
-				_boss.start()
-			else:
-				_boss.leave())
-		window_wanted.emit(window)
+		_show_lost()
+
+
+func _show_lost() -> void:
+	var window := BossWindow.new(_boss, _find_gate().is_beaten(), _pixel)
+	window.closed.connect(func() -> void:
+		if window.tries_again:
+			_boss.start()
+		else:
+			_boss.leave())
+	window_wanted.emit(window)

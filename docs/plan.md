@@ -135,7 +135,7 @@ Every gate needs all four of its requirements before it opens. At the second gat
    - **Dig on in the last room:** that room fills up with new dirt and other ores every time you clear it.
    - **Already deeper than 250 m:** you start in that room again and keep everything.
    - With both sockets full the seal lights up, and something behind it moves.
-2. **The first half of the fight**, see Bosses.
+2. **The first half of the fight, built.** See Bosses.
 3. **The second half, and the rewards.** After the win the gate shows two empty sockets, for the beams and Woodcutting.
 
 ### The Caverns
@@ -300,7 +300,7 @@ Drills bring in the bulk. Your pickaxe stays the tool for discoveries, rare gems
 One memorable boss at each gate replaces a boss every 100 m. Holding a finger to block and parry stays.
 
 - Each boss has two phases, clear warnings before every attack, and one trick of its own.
-- The trick fits the layer: the Crystal Caves boss hides behind mirrors, and the Deep Dark boss puts out your lantern.
+- The trick fits the layer: the Crystal Caves boss makes mirror copies of its hands, and the Deep Dark boss puts out your lantern.
 - Gear and food make a fight easier, but good timing can win one early.
 - **The controls, chosen by Dennis:** a tap hits, holding is your shield, raising it just before an attack lands is a
   parry. A flick to a side dashes two places, a flick towards the boss spends a crystal on a heavy hit.
@@ -330,20 +330,27 @@ second time. Made easier twice on 25 December 2026,
 because Dennis found it too hard for a first boss: 6 hearts, 0.4 seconds to parry, 2,000 health instead of 2,800, longer
 warnings and more rest between attacks, and it speeds up less.
 
-**The second boss, the Mirror Golem,** guards the gate at 250 m. Chosen by Dennis on 26 December 2026, not built yet:
+**The second boss, the Mirror Golem,** guards the gate at 250 m. Changed by Dennis on 26 December 2026: it is part of
+the back wall, a face of loose stones, with two floating hands on arms of separate stones. Chosen from three examples.
 
-- **Look:** a big golem of rock and crystal, picked from three examples.
-- **A bit harder** than the Gatekeeper: iron or bronze gear helps, and most people win in about three tries.
-- **Its trick, find the real one:** three golems stand there and only one is real. Its eyes follow you, the copies look
-  the wrong way. The real one takes double damage. A copy breaks and throws shards at you.
-- **Light beam:** a line shows where it goes. Dash away or hold your shield; a parry sends it back.
-- **Crystal spikes:** grow out of the floor in some columns, where small sparkles show it first.
-- **Rolling crystal:** rolls from one side to the other. Hit it a few times to break it, or block it.
-- **Heavy fist:** slow and big, and it hits two places at once.
-- **Second half, the lights go out:** its rock breaks off and a glowing crystal body comes out. The room gets dark and
-  you follow its glow. You get 3 hearts back.
-- **First win:** a big chest with gold, iron and amber, a trophy, and the Mirror shield: from then on a parry also gives
-  you a crystal back, in every boss fight.
+1. **The first half, built.**
+   - **Hands, then the face:** a tap hits the hand near you. A hand has its own health. A beaten hand falls apart, the
+     face comes close for 3.5 seconds and takes double damage, and then the hand builds itself up again.
+   - **A parry** against a hand makes it fall apart at once.
+   - **Fist slam:** follows you, stops for a moment, and comes down (2 hearts, 1 behind your shield).
+   - **Sweep:** a hand slides over the floor. 3 hits stop it, and so does your shield (1 heart).
+   - **Eye beam:** dotted lines show where it comes. A parry sends it back into its own eyes (1 heart).
+   - **Crystal spikes:** grow in 4 of the 6 places, where the floor sparkles. A free place is always one flick away.
+   - **Find the real hand:** three hands hang there. Only the real one has a shadow and shines. Hit it and it falls
+     apart. A copy breaks and throws shards at you.
+   - **Waking up:** the seal lights up, stones push out of the wall and form the face, the eyes open, and the hands
+     break out. It does that by itself once, and after that only with the Fight button.
+   - With bronze gear the first half takes about 40 seconds. A bit harder than the Gatekeeper: most people should win the
+     whole fight in about three tries.
+2. **The second half, not built yet.** The room gets dark: you see only its glowing eyes, the crystals on its hands, and
+   the light around you. You get 3 hearts back, and both fists come down at once, on two places.
+3. **First win, not built yet:** a big chest with gold, iron and amber, a trophy, and the Mirror shield: from then on a
+   parry also gives you a crystal back, in every boss fight.
 
 ## From digging yourself to leading a crew
 
