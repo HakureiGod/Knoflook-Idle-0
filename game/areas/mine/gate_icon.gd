@@ -6,7 +6,7 @@ signal pressed
 
 const REACH := Vector2(52, 16)  # art pixels around it where a tap counts too: your depth, and under it
 
-var _gate: MineGate
+var _rules: MineRules
 var _mine: Control
 var _picture := TextureRect.new()
 var _dot := TextureRect.new()
@@ -14,8 +14,8 @@ var _pixel := 1
 
 
 ## mine: the icon is only there while you see this.
-func _init(gate: MineGate, mine: Control) -> void:
-	_gate = gate
+func _init(rules: MineRules, mine: Control) -> void:
+	_rules = rules
 	_mine = mine
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for part: TextureRect in [_picture, _dot]:
@@ -33,8 +33,8 @@ func fit(pixel: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	visible = _mine.visible and _gate.is_known()
-	_dot.visible = _gate.has_news()
+	visible = _mine.visible and _rules.gate.is_known()
+	_dot.visible = _rules.gate.has_news() or _rules.deep_gate.has_news()
 
 
 func _has_point(point: Vector2) -> bool:

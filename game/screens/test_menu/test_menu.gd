@@ -68,6 +68,20 @@ func _ready() -> void:
 		var mine: MineRules = Session.game.area("mine")
 		mine.skip_rooms(maxi(1, 24 - mine.ground.room))
 		_message.text = "You are at %d m" % mine.depth())
+	%DeepGate.pressed.connect(func() -> void:
+		var mine: MineRules = Session.game.area("mine")
+		if not mine.gate.is_beaten():
+			mine.book.add_trophy(MineGate.TROPHY, 60.0)
+		# The first time as you are, the second time with all it asks for.
+		var is_again := mine.deep_gate.is_here()
+		if is_again:
+			mine.gear.add(mine.deep_gate.content().gear)
+			while mine.crew.workers.size() < 2:
+				mine.crew.add(Crew.make(2, 4)[mine.crew.workers.size()])
+			for worker: Worker in mine.crew.workers:
+				worker.experience = maxi(worker.experience, Worker.total_for(int(mine.deep_gate.content().level)))
+		mine.deep_gate.test_here(not is_again)
+		_message.text = "You have all it needs. Go back" if is_again else "2 blocks left. Go back now")
 	%Slime.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")
 		mine.slimes.come(randi_range(0, MineRules.COLUMNS - 1))

@@ -29,6 +29,8 @@ var events: MineEvents
 var door: MineDoor
 var boss: MineBoss
 var gate: MineGate
+## The second one, at 250 m.
+var deep_gate: MineDeepGate
 var arm: MineArm
 var helper: MineHelper
 var night: MineNight
@@ -64,6 +66,7 @@ func _init() -> void:
 	door = MineDoor.new(ground, caves)
 	boss = MineBoss.new(self)
 	gate = MineGate.new(self)
+	deep_gate = MineDeepGate.new(self)
 	arm = MineArm.new(self)
 	helper = MineHelper.new(self)
 	night = MineNight.new(self)
@@ -308,6 +311,11 @@ func run(seconds: float) -> void:
 		_open_floor()
 
 
+## The gate of the layer you are in.
+func gate_here() -> MineGate:
+	return deep_gate if ground.room > gate.room() else gate
+
+
 ## In a side cave, while a door stands there, and in a fight with the boss the shaft waits.
 func is_waiting() -> bool:
 	return caves.is_inside() or door.is_here() or boss.is_here()
@@ -315,7 +323,7 @@ func is_waiting() -> bool:
 
 ## How far the floor has cracked: 0 for not, up to 1 when it breaks.
 func floor_cracks() -> float:
-	return 0.0 if _opens_in == INF or gate.fills_up() else clampf(1.0 - _opens_in / gate.opens_after(), 0.0, 1.0)
+	return 0.0 if _opens_in == INF or gate_here().fills_up() else clampf(1.0 - _opens_in / gate_here().opens_after(), 0.0, 1.0)
 
 
 ## The lowest block of this column with nothing under it, or MineGround.NONE.
@@ -365,7 +373,7 @@ func arrive(cell: Vector2i) -> void:
 
 ## For the test menu: goes some rooms down at once.
 func skip_rooms(count: int) -> void:
-	ground.go_to_room(ground.room + count)
+	ground.go_to_room(mini(ground.room + count, deep_gate.room()))
 	arrive(Vector2i(START.x, ground.top() - 1))
 
 
@@ -377,10 +385,10 @@ func check_cleared() -> void:
 	if caves.holds_floor():
 		caves.hold(charges)
 	elif _opens_in == INF and ground.blocks_left() == 0 and not is_waiting():
-		if gate.knock():
+		if gate_here().knock():
 			return
-		_opens_in = gate.opens_after()
-		if not gate.fills_up():
+		_opens_in = gate_here().opens_after()
+		if not gate_here().fills_up():
 			floor_cracked.emit()
 
 
@@ -389,10 +397,10 @@ func _open_floor() -> void:
 	sight.forget()
 	var block_experience := experience_for(ground.toughness(row))
 	_opens_in = INF
-	if gate.fills_up():
-		gate.refill()
+	if gate_here().fills_up():
+		gate_here().refill()
 		return
-	gate.go_down()
+	gate_here().go_down()
 	arm.enter_room()
 	if events.is_on(MineEvents.DARK):
 		events.add_dark_ores()

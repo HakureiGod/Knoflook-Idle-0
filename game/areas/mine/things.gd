@@ -18,7 +18,8 @@ var _waits_in := NO_ROOM
 func _init(rules: MineRules) -> void:
 	_rules = rules
 	# The same room again would be ore without an end.
-	rules.gate.refilled.connect(_on_refilled)
+	for gate: MineGate in [rules.gate, rules.deep_gate]:
+		gate.refilled.connect(_on_refilled)
 
 
 func count(id: String) -> int:

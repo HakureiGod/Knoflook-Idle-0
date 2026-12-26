@@ -6,7 +6,10 @@ const BLOCK := PixelSize.BLOCK
 const WIDTH := MineRules.COLUMNS * BLOCK
 const SHADE := Color(0.8, 0.76, 0.86)
 ## The middle of each socket in the floor.
-const SOCKETS: Dictionary[String, Vector2] = {MineGate.HANDLE: Vector2(30, 24), MineGate.LEVEL: Vector2(162, 24)}
+const SOCKETS: Dictionary[String, Vector2] = {
+	MineGate.HANDLE: Vector2(30, 24), MineGate.LEVEL: Vector2(162, 24),
+	MineDeepGate.GEAR: Vector2(30, 24), MineDeepGate.WORKERS: Vector2(162, 24),
+}
 const SOCKET := 12.0
 const HOLE := Color("14101c")
 const RIM := Color("3a3648")
@@ -45,7 +48,7 @@ static func draw_face(on: CanvasItem, at: Vector2, open: float) -> void:
 			on.draw_rect(Rect2(lid + Vector2(end, -2.0), Vector2(2, 2)), Color.BLACK)
 
 
-## need: MineGate.HANDLE or LEVEL. turn: which picture of the handle.
+## need: one of the needs of a gate. turn: which picture of the handle.
 static func draw_socket(on: CanvasItem, at: Vector2, need: String, is_filled: bool, is_missing: bool, bright := 1.0, turn := 0) -> void:
 	var middle := at + SOCKETS[need]
 	var rim := RIM_MISSING if is_missing else RIM_FULL if is_filled else RIM
@@ -59,9 +62,18 @@ static func draw_need(on: CanvasItem, middle: Vector2, need: String, color := Co
 		var picture := handle(turn)
 		on.draw_texture(picture, (middle - picture.get_size() / 2.0).round(), color)
 		return
+	if need in MineDeepGate.DEEP_NEEDS:
+		var thing := deep_need(need)
+		on.draw_texture(thing, (middle - thing.get_size() / 2.0).round(), color)
+		return
 	var text := str(MineGate.needed_level())
 	var width := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	on.draw_string(FONT, (middle + Vector2(-width / 2.0, 3.0)).round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color * RIM_FULL)
+
+
+## What the second gate asks for, as a picture.
+static func deep_need(need: String) -> Texture2D:
+	return GearPicture.of(AreaList.content("mine").deep_gate.gear) if need == MineDeepGate.GEAR else Art.picture("worker_icon")
 
 
 static func handle(turn := 0) -> Texture2D:

@@ -41,7 +41,7 @@ func rooms_in(seconds: float) -> int:
 	var content := AreaList.content("mine")
 	var layer := float(content.boss.row)
 	if _rules.ground.room > _rules.gate.room():
-		layer = float(content.gate.next.depth) - layer
+		layer = float(content.deep_gate.row) - layer
 	return floori(ceilf(float(_content.layer_share) * layer / (int(content.room_rows) + 1)) * share_of(seconds) + 0.001)
 
 
@@ -76,9 +76,9 @@ func start(seconds: float) -> void:
 ## Never into the room of a gate that is still closed. Where something waits for you, they leave the room alone.
 func _choose_last_room(seconds: float) -> void:
 	var room := _rules.ground.room
-	var gate := _rules.gate
+	var gate := _rules.gate_here()
 	_last_room = room + rooms_in(seconds)
-	if not gate.is_beaten() and room <= gate.room() and _last_room >= gate.room():
+	if gate.is_closed() and room <= gate.room() and _last_room >= gate.room():
 		_story.gate = true
 		_last_room = gate.room() - 1
 	_goes_down = _last_room > room and not _rules.is_waiting()
@@ -155,7 +155,7 @@ func _burn(digger: Dictionary) -> void:
 
 
 func _go_deeper() -> void:
-	_rules.gate.go_down()
+	_rules.gate_here().go_down()
 	_is_moved = true
 	_goes_down = _rules.ground.room < _last_room
 	if _goes_down:

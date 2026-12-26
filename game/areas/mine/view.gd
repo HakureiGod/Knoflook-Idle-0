@@ -42,6 +42,7 @@ var _deep: MineDeepShow
 var _door: MineDoorShow
 var _boss: MineBossShow
 var _gate: MineGateShow
+var _deep_gate: MineDeepGateShow
 var _night: MineNightShow
 var _slimes: MineSlimeShow
 var _water: MineWaterShow
@@ -84,8 +85,9 @@ func set_rules(area_rules: AreaRules) -> void:
 	_door = MineDoorShow.new(rules, _digger, _bits)
 	_door.entered.connect(_open_vault)
 	_gate = MineGateShow.new(rules, _digger, _bits)
+	_deep_gate = MineDeepGateShow.new(rules, _digger, _bits, rules.deep_gate)
 	_boss = MineBossShow.new(rules, _digger, _bits, _loot, _finger, _gate)
-	for part: Variant in [_strikes, _hits, _cave, _event, _door, _boss, _gate]:
+	for part: Variant in [_strikes, _hits, _cave, _event, _door, _boss, _gate, _deep_gate]:
 		part.shaken.connect(_shake_by)
 		if part not in [_strikes, _hits]:
 			part.noted.connect(noted.emit)
@@ -127,7 +129,7 @@ func set_rules(area_rules: AreaRules) -> void:
 	add_child(_drill)
 	_fight = FightButton.new(rules)
 	add_child(_fight)
-	top_part = GateIcon.new(rules.gate, self)
+	top_part = GateIcon.new(rules, self)
 	top_part.pressed.connect(func() -> void: window_wanted.emit(GateWindow.new(rules, pixel)))
 	_waiting = WaitingButton.new(rules)
 	_waiting.pressed.connect(func() -> void: window_wanted.emit(WaitingWindow.new(rules, pixel)))
@@ -148,6 +150,7 @@ func set_rules(area_rules: AreaRules) -> void:
 		_cave.draw(_front, _corner())
 		_door.draw(_front, _corner())
 		_gate.draw_behind(_front, _corner())
+		_deep_gate.draw_behind(_front, _corner())
 		_boss.draw_behind(_front, _corner())
 		_bits.draw(_front, _corner())
 		_night.draw(_front, _corner())
@@ -162,6 +165,7 @@ func set_rules(area_rules: AreaRules) -> void:
 		_deep.draw_over(_front, _corner(), view.world_size())
 		_event.draw_over(_front, _corner(), view.world_size().x)
 		_gate.draw_over(_front, _corner(), view.world_size().x)
+		_deep_gate.draw_over(_front, _corner(), view.world_size().x)
 		_boss.draw_over(_front, _corner(), view.world_size().x)
 		if _shows_hand:
 			_hand.draw(_front, _hand_place())
@@ -284,6 +288,7 @@ func _process(delta: float) -> void:
 	_door.pass_time(delta)
 	_boss.pass_time(delta)
 	_gate.pass_time(delta)
+	_deep_gate.pass_time(delta)
 	_night.pass_time(delta, _cave.is_active() or _boss.is_active() or _door.is_active() or _gate.is_opening())
 	_helper.on_pile = _night.height()
 	_blast.pass_time(delta)

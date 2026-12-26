@@ -99,7 +99,7 @@ How digging works, chosen on 23 December 2026:
 
 ### Gates
 
-Every gate needs all four of its requirements before the boss appears. The depths and amounts are first proposals, to be tuned by playing.
+Every gate needs all four of its requirements before it opens. At the second gate, part of them already wakes the boss. The depths and amounts are first proposals, to be tuned by playing.
 
 | Gate to | Depth | Gear from the Workshop | Key item | Skill | Workers |
 | --- | --- | --- | --- | --- | --- |
@@ -125,6 +125,18 @@ Every gate needs all four of its requirements before the boss appears. The depth
 - **Opening:** after the chest the handle turns, the gate slides open with light from below, and you fall 4 rooms, to
   120 m, past "The Caverns" in big letters.
 - **Behind it:** The Caverns, with 3 hits tougher dirt, and 2 of every ore.
+
+**The second gate**, step 7 of Milestone 2, with Dennis' answers of 26 December 2026. Built in three parts:
+
+1. **The gate with its sockets, built.** The floor of the room at 246 to 251 m is cold stone around a seal of crystal.
+   - **Boss now, gate later:** the bronze gear and 2 Workers at level 10 (in the mine or on the Drill, any job counts)
+     wake the boss. The 20 oak beams and Woodcutting 10 come after its boss. They need the Forest, so the gate opens in
+     Milestone 3.
+   - **Dig on in the last room:** that room fills up with new dirt and other ores every time you clear it.
+   - **Already deeper than 250 m:** you start in that room again and keep everything.
+   - With both sockets full the seal lights up, and something behind it moves.
+2. **The first half of the fight**, see Bosses.
+3. **The second half, and the rewards.** After the win the gate shows two empty sockets, for the beams and Woodcutting.
 
 ### The Caverns
 
@@ -170,7 +182,7 @@ Step 6 of Milestone 2, with Dennis' answers of 25 December 2026. Numbers are in 
 
 - **Cave animals:** a fifth page for the book: blind fish, glow worm, cave crab, bat, snail and white spider. You only find
   them behind the gate, and the page is a secret until the first one. Full page: slimes come 50% more often and give 2 more ore.
-- **250 m:** you just dig on, until the gate of step 7 is there.
+- **250 m:** the second gate, see Gates.
 
 ### Discoveries
 
@@ -317,6 +329,21 @@ With a pickaxe you normally have at 100 m, the whole fight takes a bit over a mi
 second time. Made easier twice on 25 December 2026,
 because Dennis found it too hard for a first boss: 6 hearts, 0.4 seconds to parry, 2,000 health instead of 2,800, longer
 warnings and more rest between attacks, and it speeds up less.
+
+**The second boss, the Mirror Golem,** guards the gate at 250 m. Chosen by Dennis on 26 December 2026, not built yet:
+
+- **Look:** a big golem of rock and crystal, picked from three examples.
+- **A bit harder** than the Gatekeeper: iron or bronze gear helps, and most people win in about three tries.
+- **Its trick, find the real one:** three golems stand there and only one is real. Its eyes follow you, the copies look
+  the wrong way. The real one takes double damage. A copy breaks and throws shards at you.
+- **Light beam:** a line shows where it goes. Dash away or hold your shield; a parry sends it back.
+- **Crystal spikes:** grow out of the floor in some columns, where small sparkles show it first.
+- **Rolling crystal:** rolls from one side to the other. Hit it a few times to break it, or block it.
+- **Heavy fist:** slow and big, and it hits two places at once.
+- **Second half, the lights go out:** its rock breaks off and a glowing crystal body comes out. The room gets dark and
+  you follow its glow. You get 3 hearts back.
+- **First win:** a big chest with gold, iron and amber, a trophy, and the Mirror shield: from then on a parry also gives
+  you a crystal back, in every boss fight.
 
 ## From digging yourself to leading a crew
 

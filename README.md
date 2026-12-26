@@ -3,7 +3,7 @@
 An idle mining game for Android, upright and played with one thumb, made with Godot 4.8. This is the
 rebuild; the first version is at https://github.com/HakureiGod/Knoflook-Idle.
 
-Status: **Milestone 2 (Workers and Workshop)**, step 6 of 7: The Caverns. Milestones 0 and 1 are done. The whole plan is in `docs/plan.md`.
+Status: **Milestone 2 (Workers and Workshop)**, step 7 of 7: the second gate and its boss. Milestones 0 and 1 are done. The whole plan is in `docs/plan.md`.
 
 ## Testing on a phone
 

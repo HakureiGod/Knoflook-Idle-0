@@ -6,7 +6,7 @@ extends RefCounted
 static func to_data(rules: MineRules) -> Dictionary:
 	var data := {"broken": rules.broken, "seed": rules.seed_number, "pickaxe": rules.pickaxe.to_data(),
 		"charges": rules.charges.to_data(), "caves": rules.caves.to_data(), "events": rules.events.to_data(),
-		"door": rules.door.to_data(), "gate": rules.gate.to_data(), "arm": rules.arm.to_data(),
+		"door": rules.door.to_data(), "gate": rules.gate.to_data(), "deep_gate": rules.deep_gate.to_data(), "arm": rules.arm.to_data(),
 		"things": rules.things.to_data(), "drill": rules.drill.to_data(), "slimes": rules.slimes.beaten}
 	data.merge(rules.gate.place_to_data())
 	return data
@@ -29,9 +29,18 @@ static func from_data(rules: MineRules, data: Dictionary) -> void:
 	if data.has("seed"):
 		rules.set_seed(int(data.seed))
 	# A save from before there were rooms: a fresh room, about as deep as you were.
-	ground.go_to_room(int(data.get("room", ground.room_of(maxi(0, int(data.get("deepest", 0)))))))
+	var room := int(data.get("room", ground.room_of(maxi(0, int(data.get("deepest", 0))))))
+	# Before 0.2.11 you could dig on past the second gate. Then you start in its room, a fresh one.
+	var is_too_deep := room > rules.deep_gate.room()
+	if is_too_deep:
+		room = rules.deep_gate.room()
+		data = data.merged({"rows": {}, "added": [], "by_itself": false, "digger": [MineRules.START.x, -1]}, true)
+		rules.caves.forget()
+	ground.go_to_room(room)
+	rules.deep_gate.was_deeper = is_too_deep
 	ground.is_by_itself = data.get("by_itself", false)
 	rules.gate.from_data(data.get("gate", {}))
+	rules.deep_gate.from_data(data.get("deep_gate", {}))
 	rules.charges.from_data(int(data.get("charges", 0)))  # after the gate, that can give you more of them
 	if data.has("room"):
 		ground.added_from_data(data.get("added", []))

@@ -23,6 +23,7 @@ var _added: Dictionary[Vector2i, String] = {}
 var _hits: int
 var _room_rows: int
 var _gate_room: int
+var _deep_gate_room: int
 var _tougher_every: int
 ## For each row that changed: first the hits left of each block (0 is open), then how far each fell.
 var _rows: Dictionary[int, PackedInt32Array] = {}
@@ -32,6 +33,7 @@ func _init(hits: int, tougher_every: int, room_rows: int) -> void:
 	_hits = hits
 	_room_rows = room_rows
 	_gate_room = room_of(int(AreaList.content("mine").boss.row))
+	_deep_gate_room = room_of(int(AreaList.content("mine").deep_gate.row))
 	_tougher_every = tougher_every
 	ores = MineOres.new(0, room_rows)
 
@@ -49,9 +51,9 @@ func is_floor(row: int) -> bool:
 	return row >= 0 and room_of(row) * (_room_rows + 1) + _room_rows == row
 
 
-## Nothing special happens in the room of the first boss, or while the room above it fills up again.
+## Nothing special happens in the room of a gate, or while the room above it fills up again.
 func is_quiet(number: int) -> bool:
-	return number == _gate_room or (is_refilled and number == room)
+	return number in [_gate_room, _deep_gate_room] or (is_refilled and number == room)
 
 
 func room_of(row: int) -> int:

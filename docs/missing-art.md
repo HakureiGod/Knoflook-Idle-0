@@ -33,6 +33,7 @@ In the game: **Your art** on the start screen.
 | Helmet and chestplate as items: only the chestplate | A placeholder, see The Workshop |
 | Buttons for Mine, Workers, Workshop, Surface and More | Only the Upgrades, Inventory and Shop buttons |
 | The Caverns: its own blocks, drops and puddles | Your blocks in blue-grey; the water is drawn in code |
+| The crystal seal in the gate at 250 m, dark and lit | Drawn by a script; the stone around it is yours, in cold blue |
 | Slimes of The Caverns | Your blue slime, in green |
 | Bats | Your own, from Knoflook Nights, with a thin light edge |
 | Cave animals for the book: blind fish, glow worm, cave crab, snail, white spider | A placeholder of about 16 x 10; the bat is yours |

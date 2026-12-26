@@ -13,13 +13,7 @@ func _init(rules: MineRules, pixel_size: int) -> void:
 	var content := gate.content()
 	gate.mark_seen()
 	if gate.is_beaten():
-		add_text("The gate to %s is open." % content.name)
-		add_head("Next: %s" % content.next.name)
-		_add_depth(rules.depth(), int(content.next.depth))
-		var thing: Dictionary = AreaList.content("workshop").gear[content.next.gear]
-		var has_it := rules.gear.has(content.next.gear)
-		_add_need(GearPicture.of(content.next.gear), thing.name, "You have it" if has_it else "Forge it in the Workshop", has_it)
-		add_text("The gate itself is not built yet.\nYou can dig on for now.")
+		_show_deep(rules)
 		return
 	add_head("To %s" % content.name)
 	_add_depth(rules.depth(), gate.depth())
@@ -31,6 +25,34 @@ func _init(rules: MineRules, pixel_size: int) -> void:
 		add_text("With both, something in the gate wakes up.")
 	else:
 		add_text("You have it all! " + ("Clear the room at the gate." if not gate.offers_fight() else "Press Fight the boss."))
+
+
+## The gate at 250 m: what wakes its boss, and what it needs after that.
+func _show_deep(rules: MineRules) -> void:
+	var gate := rules.deep_gate
+	var content := gate.content()
+	gate.mark_seen()
+	add_head("To the %s" % content.name)
+	_add_depth(rules.depth(), gate.depth())
+	var has_gear := gate.has(MineDeepGate.GEAR)
+	_add_need(MineGatePicture.deep_need(MineDeepGate.GEAR), AreaList.content("workshop").gear[content.gear].name,
+		"You have it" if has_gear else "Forge it on the Anvil", has_gear)
+	var ready := mini(gate.workers_ready(), int(content.workers))
+	_add_need(MineGatePicture.deep_need(MineDeepGate.WORKERS), "%d Workers, level %d" % [content.workers, content.level],
+		"You have them" if ready == int(content.workers) else "%d of %d. %s" % [ready, content.workers, _closest(rules, int(content.level))], ready == int(content.workers))
+	add_head("After its boss")
+	add_text("%d oak beams and Woodcutting %d. They come with the Forest." % [content.beams, content.woodcutting])
+	if gate.is_ready():
+		add_text("You have it all! The boss itself comes in the next update.")
+
+
+## Who gets there next.
+func _closest(rules: MineRules, level: int) -> String:
+	var others := rules.crew.workers.filter(func(worker: Worker) -> bool: return worker.level() < level)
+	if others.is_empty():
+		return "You need one more Worker"
+	others.sort_custom(func(one: Worker, other: Worker) -> bool: return one.experience > other.experience)
+	return "%s is level %d" % [others[0].name, others[0].level()]
 
 
 func _handle_tip(gate: MineGate) -> String:

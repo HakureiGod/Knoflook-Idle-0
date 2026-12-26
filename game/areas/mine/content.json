@@ -104,8 +104,19 @@
     "opens_seconds": 3,
     "rooms_down": 4,
     "tougher": 3,
-    "ore": 2,
-    "next": {"name": "Crystal Caves", "depth": 250, "gear": "bronze_gear"}
+    "ore": 2
+  },
+  "deep_gate": {
+    "name": "Crystal Caves",
+    "row": 250,
+    "gear": "bronze_gear",
+    "workers": 2,
+    "level": 10,
+    "beams": 20,
+    "woodcutting": 10,
+    "fill_seconds": 0.9,
+    "lights_seconds": 1.5,
+    "refill_height": 8
   },
   "boss": {
     "name": "The Gatekeeper",

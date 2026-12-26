@@ -43,6 +43,20 @@ func _init(rules: MineRules) -> void:
 	_ground = rules.ground
 
 
+## What goes into its sockets, from left to right.
+func needs() -> Array[String]:
+	return NEEDS
+
+
+func has(need: String) -> bool:
+	return has_handle if need == HANDLE else has_level()
+
+
+## Nobody digs through it.
+func is_closed() -> bool:
+	return not is_beaten()
+
+
 func room() -> int:
 	return _ground.room_of(int(_content.row))
 
@@ -110,8 +124,8 @@ func knock() -> bool:
 
 func _fill() -> Array[String]:
 	var filled: Array[String] = []
-	for need: String in NEEDS:
-		if need not in _filled and (has_handle if need == HANDLE else has_level()):
+	for need: String in needs():
+		if need not in _filled and has(need):
 			filled.append(need)
 	_filled.append_array(filled)
 	return filled
@@ -264,7 +278,7 @@ func place_to_data() -> Dictionary:
 
 
 func to_data() -> Dictionary:
-	return {"refills": _refills, "waits": _ground.is_refilled, "chest": _chest, "handle": has_handle, "filled": _filled.duplicate(), "seen": _seen}
+	return {"refills": _refills, "waits": _ground.is_refilled and _ground.room in [room() - 1, room()], "chest": _chest, "handle": has_handle, "filled": _filled.duplicate(), "seen": _seen}
 
 
 ## Call this when you are in your room, before its blocks are filled in.

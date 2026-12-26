@@ -154,4 +154,4 @@ func test_all_that_can_be_made() -> void:
 			check(Content.file("items").has(item), "%s is an item" % item)
 	for metal: Dictionary in AreaList.content("mine").metals.slice(1):
 		check(metal.gear in shop.gears(), "%s can be forged" % metal.gear)
-	check(AreaList.content("mine").gate.next.gear in shop.gears(), "what the next gate needs")
+	check(AreaList.content("mine").deep_gate.gear in shop.gears(), "what the next gate needs")

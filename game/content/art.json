@@ -571,7 +571,9 @@
         "animal_snail": {"at": [71, 20, 16, 10], "from": "placeholder"},
         "animal_spider": {"at": [88, 20, 16, 10], "from": "placeholder"},
         "big_iron": {"at": [0, 36, 18, 13], "from": "placeholder"},
-        "big_amber": {"at": [19, 36, 18, 13], "from": "placeholder"}
+        "big_amber": {"at": [19, 36, 18, 13], "from": "placeholder"},
+        "gate_crystals": {"at": [38, 36, 60, 34], "from": "placeholder"},
+        "gate_crystals_lit": {"at": [0, 71, 60, 34], "from": "placeholder"}
       }
     }
   ]

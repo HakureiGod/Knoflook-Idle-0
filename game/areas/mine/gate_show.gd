@@ -27,9 +27,9 @@ var _flies_for := 0.0
 var _is_cracked := false
 
 
-func _init(rules: MineRules, digger: MineDigger, bits: MineBits) -> void:
+func _init(rules: MineRules, digger: MineDigger, bits: MineBits, gate: MineGate = null) -> void:
 	_rules = rules
-	_gate = rules.gate
+	_gate = gate if gate else rules.gate
 	_digger = digger
 	_bits = bits
 	_gate.knocked.connect(_on_knocked)
@@ -78,7 +78,7 @@ func room_note(is_through: bool) -> String:
 	if _rules.drill.is_near() and _rules.caves.is_in_room(_rules.ground.room):
 		return "You smell oil. A machine?"
 	if _gate.is_beaten():
-		return ""
+		return "The gate! Clear this room" if _rules.deep_gate.is_here() else ""
 	if _gate.is_here():
 		return "The gate! Clear this room"
 	if _rules.forge.is_near() and _rules.caves.is_in_room(_rules.ground.room):
@@ -100,14 +100,18 @@ func draw_behind(on: CanvasItem, corner: Vector2i) -> void:
 	elif not _gate.is_beaten():
 		var away := _rules.ground.floor_row() - 1 - _digger.feet.y / BLOCK
 		var bright := lerpf(1.0, DARKEST, clampf(away / 4.0, 0.0, 1.0))
-		MineGatePicture.draw_floor(on, at, bright)
-		MineGatePicture.draw_face(on, at, 0.0)
-		draw_sockets(on, at, bright)
-		_draw_snoring(on, at, bright)
+		_draw_closed(on, at, bright)
+
+
+func _draw_closed(on: CanvasItem, at: Vector2, bright: float) -> void:
+	MineGatePicture.draw_floor(on, at, bright)
+	MineGatePicture.draw_face(on, at, 0.0)
+	draw_sockets(on, at, bright)
+	_draw_snoring(on, at, bright)
 
 
 func draw_sockets(on: CanvasItem, at: Vector2, bright := 1.0) -> void:
-	for need: String in MineGate.NEEDS:
+	for need: String in _gate.needs():
 		var is_filled: bool = _gate.is_filled(need) and need not in _flying
 		var blinks := _missing_for < MISSING_FOR and not _gate.is_filled(need) and fmod(_missing_for, 0.4) < 0.2
 		MineGatePicture.draw_socket(on, at, need, is_filled, blinks, bright)
@@ -149,7 +153,11 @@ func _on_knocked(filled: Array) -> void:
 	_missing_for = 0.0
 	Sounds.play("boss_breath")
 	Input.vibrate_handheld(100)
-	noted.emit("It needs the old gate handle" if not _gate.has_handle else "It needs Mining level %d" % MineGate.needed_level())
+	noted.emit(_missing_note())
+
+
+func _missing_note() -> String:
+	return "It needs the old gate handle" if not _gate.has_handle else "It needs Mining level %d" % MineGate.needed_level()
 
 
 func _on_refilled() -> void:

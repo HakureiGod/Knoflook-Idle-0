@@ -288,6 +288,11 @@ func drop_next() -> void:
 	_inside.spots.pop_front()
 
 
+## You are somewhere else in the mine now, so this cave is far away.
+func forget() -> void:
+	_inside = {}
+
+
 ## Back to the shaft, where the floor of an empty room can break now.
 func leave(rules: MineRules) -> void:
 	_inside = {}
