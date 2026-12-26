@@ -124,10 +124,15 @@
     "dash_rests": 0.25,
     "mirror_from": 0.9,
     "picks": {"fist": 4, "sweep": 3, "beam": 3, "spikes": 3, "mirror": 3},
+    "breaks_for": 4.2,
+    "hearts_back": 3,
+    "picks_dark": {"two fists": 5, "fist": 1, "sweep": 2, "beam": 3, "spikes": 3, "mirror": 2},
     "most_same": 1,
     "attacks": {
       "fist": {"warning": 1.7, "locks": 0.55, "stays": 1.2, "hurt": 2, "blocked": 1,
         "tip": "It follows you, then stops for a moment. Flick away when it stops."},
+      "two fists": {"warning": 1.8, "locks": 0.7, "stays": 1.2, "hurt": 2, "blocked": 1,
+        "tip": "One is over you, the other beside you. Flick to the other side."},
       "sweep": {"warning": 1.0, "every": 0.24, "stops_after": 3, "hurt": 1,
         "tip": "Hit the hand 3 times to stop it, or hold to block."},
       "beam": {"warning": 1.6, "locks": 0.6, "hurt": 1, "back": 12,
@@ -150,7 +155,9 @@
     "woodcutting": 10,
     "fill_seconds": 0.9,
     "lights_seconds": 1.5,
-    "refill_height": 8
+    "refill_height": 8,
+    "first_chest": {"gold": 2000, "ores": {"iron_ore": 20, "coal": 10, "amber": 3}, "gem_chance": 0},
+    "chest": {"gold": 250, "ores": {"iron_ore": 6, "coal": 3}, "gem_chance": 0.33, "gem": "amber"}
   },
   "boss": {
     "name": "The Gatekeeper",

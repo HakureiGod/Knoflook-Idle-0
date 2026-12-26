@@ -204,9 +204,9 @@ func _process(delta: float) -> void:
 	_hand.pass_time(delta)
 	_camera.pass_time(delta, _camera_goal(), _finger.state, rules.ground.floor_row(), size, pixel, _cave.is_active() or _boss.is_active())
 	_wall.look_from(_corner())
-	var lights: PackedVector2Array = [_digger.middle()] if _event.is_lit() else []
+	var lights: PackedVector2Array = [_digger.middle()] if _event.is_lit() and _wall_boss.lights.is_lit() else []
 	lights.append_array(_cave.lights())
-	_wall.light(lights, _event.dark)
+	_wall.light(lights, _event.dark, _wall_boss.lights.gloom)
 	_front.queue_redraw()
 
 

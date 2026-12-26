@@ -222,7 +222,9 @@ func _tell(attack: Dictionary) -> void:
 			Input.vibrate_handheld(80)
 			_bits.shout(at, "Parry!", PARRY_COLOR)
 			_bits.ring(_rules.digger)
-			_signs.parry()
+			_signs.parry(attack.crystal)
+			if attack.crystal:
+				Sounds.play("charge")
 		MineBoss.BLOCKED:
 			Sounds.play("block")
 			Input.vibrate_handheld(40)
@@ -273,7 +275,7 @@ func _end() -> void:
 			_burst += 1
 		if _over_for >= ENDS_FOR and _burst == MineRules.COLUMNS:
 			_burst += 1
-			var chest := ChestWindow.new(_rules, _pixel, AreaList.content("mine").boss.name)
+			var chest := ChestWindow.new(_rules, _rules.gate, _pixel, AreaList.content("mine").boss.name)
 			chest.closed.connect(_boss.leave)
 			window_wanted.emit(chest)
 	elif _over_for >= ENDS_FOR and _burst == 0:

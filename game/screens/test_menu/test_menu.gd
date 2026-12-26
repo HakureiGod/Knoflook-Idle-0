@@ -87,6 +87,17 @@ func _ready() -> void:
 		mine.pickaxe.sharpened = maxi(mine.pickaxe.sharpened, int(mine.pickaxe.metal_data().highest))
 		mine.deep_gate.fight()
 		_message.text = "It wakes up. Go back now")
+	%WallHalf.pressed.connect(func() -> void:
+		%WallBoss.pressed.emit()
+		var boss: MineWallBoss = Session.game.area("mine").wall_boss
+		boss.health = boss.most_health() / 2 + 1
+		_message.text = "One hit, and the lights go out")
+	%WallWin.pressed.connect(func() -> void:
+		%WallBoss.pressed.emit()
+		var boss: MineWallBoss = Session.game.area("mine").wall_boss
+		boss.is_dark = true
+		boss.health = 300
+		_message.text = "A few hits left. Go back now")
 	%Slime.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")
 		mine.slimes.come(randi_range(0, MineRules.COLUMNS - 1))

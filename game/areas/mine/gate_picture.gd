@@ -9,6 +9,7 @@ const SHADE := Color(0.8, 0.76, 0.86)
 const SOCKETS: Dictionary[String, Vector2] = {
 	MineGate.HANDLE: Vector2(30, 24), MineGate.LEVEL: Vector2(162, 24),
 	MineDeepGate.GEAR: Vector2(30, 24), MineDeepGate.WORKERS: Vector2(162, 24),
+	MineDeepGate.BEAMS: Vector2(30, 24), MineDeepGate.WOODCUTTING: Vector2(162, 24),
 }
 const SOCKET := 12.0
 const HOLE := Color("14101c")
@@ -62,7 +63,7 @@ static func draw_need(on: CanvasItem, middle: Vector2, need: String, color := Co
 		var picture := handle(turn)
 		on.draw_texture(picture, (middle - picture.get_size() / 2.0).round(), color)
 		return
-	if need in MineDeepGate.DEEP_NEEDS:
+	if need != MineGate.LEVEL:
 		var thing := deep_need(need)
 		on.draw_texture(thing, (middle - thing.get_size() / 2.0).round(), color)
 		return
@@ -73,7 +74,9 @@ static func draw_need(on: CanvasItem, middle: Vector2, need: String, color := Co
 
 ## What the second gate asks for, as a picture.
 static func deep_need(need: String) -> Texture2D:
-	return GearPicture.of(AreaList.content("mine").deep_gate.gear) if need == MineDeepGate.GEAR else Art.picture("worker_icon")
+	if need == MineDeepGate.GEAR:
+		return GearPicture.of(AreaList.content("mine").deep_gate.gear)
+	return Art.picture({MineDeepGate.WORKERS: "worker_icon", MineDeepGate.BEAMS: "oak_beams", MineDeepGate.WOODCUTTING: "prof_woodcutting"}[need])
 
 
 static func handle(turn := 0) -> Texture2D:

@@ -8,6 +8,7 @@ const ITEMS_IN_ROW := 3
 const WAITS := 0.8
 
 var _rules: MineRules
+var _gate: MineGate
 var _picture: ChestPicture
 var _open := Button.new()
 var _open_for := 0.0
@@ -17,9 +18,10 @@ var _hidden: Array[Control] = []
 var _next_in := 0.0
 
 
-func _init(rules: MineRules, pixel_size: int, name: String) -> void:
+func _init(rules: MineRules, gate: MineGate, pixel_size: int, name: String) -> void:
 	super("You won!", pixel_size, "Go on")
 	_rules = rules
+	_gate = gate
 	add_head(name)
 	_picture = ChestPicture.new(pixel)
 	lines.add_child(_picture)
@@ -57,7 +59,7 @@ func _process(delta: float) -> void:
 
 
 func _on_open() -> void:
-	var found := _rules.gate.open_chest()
+	var found := _gate.open_chest()
 	_is_open = true
 	_next_in = NEXT_AFTER * 2.0
 	_picture.open()
@@ -79,15 +81,17 @@ func _on_open() -> void:
 	if found.part != "":
 		var part := _rules.pickaxe.part(found.part)
 		_add_thing(MinePickaxePicture.of_part(part.slot, found.part), "%s\n%s" % [part.name, part.text])
-	if found.is_first:
+	if found.is_first and _gate == _rules.deep_gate:
+		_add_thing(Art.picture("shield_mirror"), "Mirror shield\nA parry gives you a crystal")
+	elif found.is_first:
 		_add_thing(MineCrystals.picture(true), "A fourth crystal\nYours for good")
 	var time := "Your time: %s" % NumberText.clock(found.seconds)
-	_add_thing(Art.picture(Book.trophies()[MineGate.TROPHY].picture), "%s\n%s" % [
+	_add_thing(Art.picture(Book.trophies()[_gate.trophy()].picture), "%s\n%s" % [
 		"A trophy in your book" if found.is_first else "Your best time!" if found.is_best else "Best: %s" % _best(), time])
 
 
 func _best() -> String:
-	return NumberText.clock(_rules.book.trophy(MineGate.TROPHY).best)
+	return NumberText.clock(_rules.book.trophy(_gate.trophy()).best)
 
 
 func _add_row() -> HBoxContainer:

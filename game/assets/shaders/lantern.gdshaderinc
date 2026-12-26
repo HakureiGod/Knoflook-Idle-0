@@ -18,8 +18,10 @@ uniform vec2 scroll = vec2(0.0);
 uniform vec2 lights[MOST_LIGHTS];  // the middle of each Worker
 uniform int light_count = 0;
 uniform float dark = 0.0;  // 1 when all light is gone
+uniform float gloom = 0.0;  // 1 when there is nothing but the lanterns
 uniform float cold_from = 1000000000.0;  // the art pixel where The Caverns start
 const float DARKEST = 0.3;
+const float GLOOMIEST = 0.12;
 
 // How a lantern burns right now, from about -1 (low) to 1 (high). A few slow waves together, so it never
 // looks like a machine, and each lantern has its own moment.
@@ -42,5 +44,5 @@ float lantern_light(vec2 at, float time) {
 }
 
 vec3 lit(vec3 color, vec2 at, float time) {
-	return color * mix(NIGHT_TINT, at.y >= cold_from ? COLD_LANTERN_TINT : LANTERN_TINT, lantern_light(at, time)) * mix(1.0, DARKEST, dark);
+	return color * mix(NIGHT_TINT * mix(1.0, GLOOMIEST, gloom), at.y >= cold_from ? COLD_LANTERN_TINT : LANTERN_TINT, lantern_light(at, time)) * mix(1.0, DARKEST, dark);
 }

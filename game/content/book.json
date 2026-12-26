@@ -1,6 +1,7 @@
 {
   "trophies": {
-    "gatekeeper": {"name": "The Gatekeeper", "picture": "trophy_gatekeeper"}
+    "gatekeeper": {"name": "The Gatekeeper", "picture": "trophy_gatekeeper"},
+    "mirror_golem": {"name": "Mirror Golem", "picture": "trophy_golem"}
   },
   "sets": {
     "fossils": {"name": "Fossils", "bonus": "experience", "percent": 5, "text": "+5% experience",

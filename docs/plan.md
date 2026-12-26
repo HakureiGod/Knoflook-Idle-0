@@ -333,7 +333,7 @@ warnings and more rest between attacks, and it speeds up less.
 **The second boss, the Mirror Golem,** guards the gate at 250 m. Changed by Dennis on 26 December 2026: it is part of
 the back wall, a face of loose stones, with two floating hands on arms of separate stones. Chosen from three examples.
 
-1. **The first half, built.**
+1. **The first half, built and approved.**
    - **Hands, then the face:** a tap hits the hand near you. A hand has its own health. A beaten hand falls apart, the
      face comes close for 3.5 seconds and takes double damage, and then the hand builds itself up again.
    - **A parry** against a hand makes it fall apart at once.
@@ -347,10 +347,22 @@ the back wall, a face of loose stones, with two floating hands on arms of separa
      break out. It does that by itself once, and after that only with the Fight button.
    - With bronze gear the first half takes about 40 seconds. A bit harder than the Gatekeeper: most people should win the
      whole fight in about three tries.
-2. **The second half, not built yet.** The room gets dark: you see only its glowing eyes, the crystals on its hands, and
-   the light around you. You get 3 hearts back, and both fists come down at once, on two places.
-3. **First win, not built yet:** a big chest with gold, iron and amber, a trophy, and the Mirror shield: from then on a
-   parry also gives you a crystal back, in every boss fight.
+2. **The second half, in the dark, built.** Chosen by Dennis on 26 December 2026.
+   - **Lights out:** at half of its health the Golem sucks in air and blows. Your lantern and the seal go out, it is
+     black for a second, and then its eyes light up. You get 3 hearts back.
+   - **In the dark** you see only its eyes, the crystal on each hand, and a smaller light around you. The marks on the
+     floor stay as bright as before.
+   - **Two fists at once:** one follows you, the other lands beside you, where a dash to that side ends. So you look
+     first, and flick to the other side (2 hearts, 1 behind your shield).
+   - **Losing** means starting again from the beginning of the whole fight.
+   - With bronze gear the whole fight takes about a minute and a half.
+3. **Winning, built.**
+   - **It falls to pieces:** light breaks out of its face, the crystals burst, the stones fall one by one, the light
+     comes back, and the chest stands between the stones.
+   - **First chest:** 2,000 gold, 20 iron ore, 10 coal and 3 amber, a trophy in the book, and the **Mirror shield**: a
+     round mirror with a crystal edge. From then on every parry gives you a crystal back, in every boss fight.
+   - **Fighting again** from the book: 250 gold, 6 iron ore, 3 coal, and an amber 1 in 3 times.
+   - After it the gate shows two empty sockets, for the oak beams and Woodcutting. Its room keeps filling up.
 
 ## From digging yourself to leading a crew
 

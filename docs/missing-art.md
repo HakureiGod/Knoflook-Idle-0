@@ -157,10 +157,13 @@ The boss, its faces, its fist and its health bar are yours. Made in code (`game/
 | Small gate, for the icon beside your depth (sheet `finds.png`) | 13 x 12 |
 | Map, for the button with waiting events (sheet `finds.png`) | 14 x 10 |
 | Trophy of the Gatekeeper (sheet `finds.png`) | 17 x 16 |
+| Trophy of the Mirror Golem (sheet `golem.png`) | 19 x 16 |
+| The Mirror shield, a round mirror with a crystal edge (sheet `golem.png`) | 19 x 19 |
+| Oak beams (sheet `golem.png`) | 16 x 13 |
 | Heavy handle (`game/areas/mine/pickaxe_picture.gd`) | 7 x 12 |
 | A stunned face for the boss, now the calm face with stars | about 60 x 33 |
 
-Your plain shield is used for blocking.
+Your plain shield is used for blocking, until you win the Mirror shield.
 
 ## The Workshop (Milestone 2)
 

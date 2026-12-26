@@ -64,7 +64,8 @@ func look_from(corner: Vector2i) -> void:
 
 
 ## middles: the lanterns, in art pixels of the mine. dark: 0 for normal, 1 when all light is gone.
-func light(middles: PackedVector2Array, dark: float) -> void:
+## gloom: 1 when there is only the light around you.
+func light(middles: PackedVector2Array, dark: float, gloom := 0.0) -> void:
 	var lights := middles.duplicate()
 	lights.resize(MOST_LIGHTS)
 	for layer: CanvasItem in [_back, _shown_blocks]:
@@ -72,7 +73,8 @@ func light(middles: PackedVector2Array, dark: float) -> void:
 		material.set_shader_parameter("lights", lights)
 		material.set_shader_parameter("light_count", mini(middles.size(), MOST_LIGHTS))
 		material.set_shader_parameter("dark", dark)
-		material.set_shader_parameter("reach", _rules.things.light_reach())
+		material.set_shader_parameter("gloom", gloom)
+		material.set_shader_parameter("reach", lerpf(_rules.things.light_reach(), MineWallBossLights.REACH, gloom))
 		material.set_shader_parameter("scroll", Vector2(_corner))
 
 

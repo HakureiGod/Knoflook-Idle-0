@@ -100,7 +100,7 @@ func _fit_world(world_size: Vector2i) -> void:
 ## All that is drawn over the wall.
 func _draw_front() -> void:
 	_event.draw_behind(_front, _corner())
-	_water.draw(_front, _corner(), view.world_size().y, _digger.middle(), _event.dark)
+	_water.draw(_front, _corner(), view.world_size().y, _digger.middle(), maxf(_event.dark, _wall_boss.lights.gloom))
 	_effects.draw_ores(_front, rules, _wall, _corner(), _event.shows_ores())
 	_deep.draw_behind(_front, _corner(), _wall)
 	_cave.draw(_front, _corner())

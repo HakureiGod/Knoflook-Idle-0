@@ -165,7 +165,12 @@ func _news() -> int:
 
 
 func is_beaten() -> bool:
-	return _rules.book.has_trophy(TROPHY)
+	return _rules.book.has_trophy(trophy())
+
+
+## The trophy of its boss.
+func trophy() -> String:
+	return TROPHY
 
 
 ## In the room above the boss, after you lost.
@@ -249,8 +254,8 @@ func refill() -> void:
 
 ## The boss is beaten. Your trophy counts at once, the rest is in the chest.
 func win(seconds: float) -> void:
-	_chest = {"seconds": seconds, "is_first": not is_beaten(), "is_best": _rules.book.is_best(TROPHY, seconds)}
-	_rules.book.add_trophy(TROPHY, seconds)
+	_chest = {"seconds": seconds, "is_first": not is_beaten(), "is_best": _rules.book.is_best(trophy(), seconds)}
+	_rules.book.add_trophy(trophy(), seconds)
 
 
 ## {seconds, is_first, is_best, items, part: yours from now on, or ""}. {} when there is no chest.
@@ -265,13 +270,19 @@ func open_chest() -> Dictionary:
 	for ore: String in reward.ores:
 		result.items[ore] = int(reward.ores[ore])
 	if luck.randf() < float(reward.gem_chance):
-		result.items[MineOres.pick(luck, MineOres.GEMS)] = 1
+		result.items[reward.get("gem", MineOres.pick(luck, MineOres.GEMS))] = 1
 	for item: String in result.items:
 		_rules.earn(item, result.items[item])
-	result.part = "" if _rules.pickaxe.is_made(PART) else PART
+	result.part = _give_part()
+	return result
+
+
+## The part of your pickaxe that is in the chest, or "".
+func _give_part() -> String:
+	var part := "" if _rules.pickaxe.is_made(PART) else PART
 	_rules.pickaxe.get_part(PART)
 	_give_crystal()
-	return result
+	return part
 
 
 ## Where the game should start again: {digger, room, by_itself, waits: it is a room that fills up, added, rows}. In another fight, that is where you came from.

@@ -46,6 +46,14 @@ func fill_one() -> void:
 	fill(maxi(0, int(_content.hits_per_charge) - _filled))
 
 
+## One whole crystal more. False when all of them are full.
+func give_one() -> bool:
+	if count() == most():
+		return false
+	fill(int(_content.hits_per_charge))
+	return true
+
+
 func use() -> bool:
 	if count() == 0:
 		return false

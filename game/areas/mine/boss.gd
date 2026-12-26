@@ -6,7 +6,7 @@ extends RefCounted
 signal woke
 signal warned(kind: String)
 ## A part of an attack: {kind, columns, outcome: PARRIED, BLOCKED, SAVED by your helmet, HURT or MISSED, hearts: how many it cost, ore: what
-## you got from a rock, or ""}
+## you got from a rock, or "", crystal: your Mirror shield gave one back}
 signal landed(attack: Dictionary)
 ## {damage, is_strong}
 signal struck(hit: Dictionary)
@@ -227,9 +227,14 @@ func run(delta: float) -> void:
 	if state == State.FIGHTING:
 		_warn()
 	else:
-		is_above = is_above or state == State.BREAKING_LOOSE
+		if state == State.BREAKING_LOOSE:
+			_on_second_half()
 		state = State.FIGHTING
 		_wait = _rest()
+
+
+func _on_second_half() -> void:
+	is_above = true
 
 
 ## Which attack took most of your hearts.
@@ -331,7 +336,8 @@ func _land(hit: Dictionary) -> String:
 	var ore: String = hit.ore if outcome != HURT else ""
 	if ore != "":
 		_rules.earn(ore, _rules.book.more(Book.ORE, 1))
-	landed.emit({"kind": kind, "columns": hit.columns, "outcome": outcome, "hearts": cost, "ore": ore})
+	landed.emit({"kind": kind, "columns": hit.columns, "outcome": outcome, "hearts": cost, "ore": ore,
+		"crystal": outcome == PARRIED and _rules.deep_gate.gives_shield() and _rules.charges.give_one()})
 	if hearts == 0:
 		_forget_attack()
 		state = State.LOST

@@ -97,7 +97,7 @@ func draw_behind(on: CanvasItem, corner: Vector2i) -> void:
 			MineGatePicture.draw_face(on, at, 0.0)
 			for need: String in MineGate.NEEDS:
 				MineGatePicture.draw_socket(on, at, need, true, false, 1.0, int(_time * TURNS))
-	elif not _gate.is_beaten():
+	elif _gate.is_closed():
 		var away := _rules.ground.floor_row() - 1 - _digger.feet.y / BLOCK
 		var bright := lerpf(1.0, DARKEST, clampf(away / 4.0, 0.0, 1.0))
 		_draw_closed(on, at, bright)

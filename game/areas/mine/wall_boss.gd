@@ -1,8 +1,8 @@
 class_name MineWallBoss
 extends MineBoss
 ## The boss of the gate at 250 m: a face in the back wall with two loose hands. You hit the hand that is near you. A
-## beaten hand falls apart, and then the face comes close for a moment and takes double damage. So far only its
-## first half: at half of its health it goes back into the wall.
+## beaten hand falls apart, and then the face comes close for a moment and takes double damage. At half of its health it
+## blows out the lights, and from then on both fists can come at once.
 
 ## A hand fell apart, by your hits or by a parry.
 signal dropped(hand: int)
@@ -14,6 +14,7 @@ signal missed
 enum Hand { HOME, ABOVE, FLOOR, SLIDING, HIDDEN, BROKEN }
 
 const FIST := "fist"
+const TWO_FISTS := "two fists"
 const SWEEP := "sweep"
 const BEAM := "beam"
 const SPIKES := "spikes"
@@ -33,6 +34,11 @@ var real_place := NONE
 ## Which way a sweep goes: 1 is to the right.
 var way := 1
 
+## The lights are out.
+var is_dark := false
+
+## Which side of you the other of the two fists comes: 1 is to the right.
+var _beside := 1
 ## Hits that still stop a sweep.
 var _stops_after := 0
 
@@ -45,6 +51,7 @@ func _init(rules: MineRules) -> void:
 
 
 func start(unlocks_for := 0.0) -> void:
+	is_dark = false
 	_mend()
 	super(unlocks_for)
 
@@ -110,7 +117,7 @@ func _send_home(number: int) -> void:
 
 
 func _picks() -> Dictionary:
-	var picks: Dictionary = _content.picks.duplicate()
+	var picks: Dictionary = (_content.picks_dark if is_dark else _content.picks).duplicate()
 	if last_attack == MIRROR or float(health) / most_health() > float(_content.mirror_from):
 		picks.erase(MIRROR)
 	return picks
@@ -125,6 +132,12 @@ func _plan(warning: float, every: float) -> void:
 			hands[acting].mode = Hand.ABOVE
 			hands[acting].column = you
 			_add_hit([you], warning)
+		TWO_FISTS:
+			_beside = 1 if _luck.randf() < 0.5 else -1
+			for hand: Dictionary in hands:
+				hand.mode = Hand.ABOVE
+			_add_hit(_two_places(you), warning)
+			_hold_over(hits[0].columns)
 		SWEEP:
 			way = 1 if acting == 0 else -1
 			_stops_after = int(_content.attacks.sweep.stops_after)
@@ -146,6 +159,25 @@ func _plan(warning: float, every: float) -> void:
 			hands[acting].column = real_place * PLACE
 			hands[1 - acting].mode = Hand.HIDDEN
 			_add_hit([real_place * PLACE, real_place * PLACE + 1], warning)
+
+
+## One is where you stand, the other where a dash to that side ends. The dash to the other side is always free.
+func _two_places(you: int) -> Array[int]:
+	var by := int(_content.dash_columns)
+	if clampi(you - by * _beside, 0, MineRules.COLUMNS - 1) == you:
+		_beside *= -1
+	var other := clampi(you + by * _beside, 0, MineRules.COLUMNS - 1)
+	if other == you:  # in a corner there is only one way out
+		other = you - _beside
+	var places: Array[int] = [you, other]
+	places.sort()
+	return places
+
+
+## The left hand takes the left place.
+func _hold_over(places: Array) -> void:
+	for number: int in hands.size():
+		hands[number].column = places[number]
 
 
 ## The beam is two places wide: yours, and the one beside it nearest to the middle.
@@ -172,11 +204,17 @@ func _spike_places(you: int) -> Array[int]:
 
 ## A fist and a beam follow you, until just before they come.
 func _go_on_with_attack(delta: float) -> void:
-	if attack in [FIST, BEAM] and hits[0].in - delta > float(_content.attacks[attack].locks):
+	if attack in [FIST, TWO_FISTS, BEAM] and hits[0].in - delta > float(_content.attacks[attack].locks):
 		var you := _rules.digger.x
-		hits[0].columns = [you] if attack == FIST else _beam_at(you)
-		if attack == FIST:
-			hands[acting].column = you
+		match attack:
+			FIST:
+				hits[0].columns = [you]
+				hands[acting].column = you
+			TWO_FISTS:
+				hits[0].columns = _two_places(you)
+				_hold_over(hits[0].columns)
+			BEAM:
+				hits[0].columns = _beam_at(you)
 	super(delta)
 	if attack == "" and not is_stunned():
 		real_place = NONE
@@ -191,6 +229,12 @@ func _land(hit: Dictionary) -> String:
 	if kind in [FIST, MIRROR]:
 		hands[who].mode = Hand.FLOOR
 		hands[who].stays = float(_content.attacks[kind].stays)
+	elif kind == TWO_FISTS:
+		for number: int in hands.size():
+			hands[number].mode = Hand.FLOOR
+			hands[number].stays = float(_content.attacks[kind].stays)
+			if hands[number].column == _rules.digger.x:
+				acting = number  # a parry is for this one
 	elif kind == SPIKES:
 		hands[who].stays = float(_content.attacks[kind].stays)
 	elif kind == SWEEP:
@@ -272,14 +316,34 @@ func _hit_mirror(damage: int, is_strong: bool) -> void:
 
 ## what: which hand, or the face.
 func _take(damage: int, is_strong: bool, what: Dictionary) -> void:
-	var half := roundi(most_health() * float(_content.breaks_loose_at))
-	health = maxi(half, health - damage)
+	var stops_at := 0 if is_dark else roundi(most_health() * float(_content.breaks_loose_at))
+	health = maxi(stops_at, health - damage)
 	struck.emit({"damage": damage, "is_strong": is_strong, "hand": what.get("hand", NONE), "is_face": what.get("is_face", false)})
-	if health == half:
-		_forget_attack()
-		_stunned = 0.0
+	if health > stops_at:
+		return
+	_forget_attack()
+	_stunned = 0.0
+	if is_dark:
 		state = State.WON
+		_rules.deep_gate.win(seconds)
 		ended.emit(true)
+		return
+	_mend()
+	is_dark = true
+	state = State.BREAKING_LOOSE
+	_wait = float(_content.breaks_for)
+	hearts = mini(most_hearts(), hearts + int(_content.hearts_back))
+	broke_loose.emit()
+
+
+func _on_second_half() -> void:
+	pass
+
+
+## For the test menu: awake, with the lights out.
+func skip_to_second_half() -> void:
+	health = roundi(most_health() * float(_content.breaks_loose_at))
+	is_dark = true
 
 
 func _go_on_after(is_won: bool) -> void:

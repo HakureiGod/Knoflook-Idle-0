@@ -140,16 +140,100 @@ func test_the_mirror_trick() -> void:
 	check_equal([seen[-1].kind, boss.hearts], ["shards", HEARTS - 1], "at you")
 
 
-func test_half_way_it_stops() -> void:
+func test_half_way_the_lights_go_out() -> void:
 	var mine := _fight()
 	var boss := mine.wall_boss
+	boss.hearts = 1
 	mine.digger.x = 1
-	while not boss.is_over():
+	while boss.state == MineBoss.State.FIGHTING:
 		boss._hurt_it(500, false)
-	check(boss.state == MineBoss.State.WON and boss.health == boss.most_health() / 2, "for now")
+	check(boss.state == MineBoss.State.BREAKING_LOOSE and boss.health == boss.most_health() / 2, "at half")
+	check_equal([boss.hearts, boss.is_dark, boss.attack], [4, true, ""], "three hearts back")
 	check(not mine.deep_gate.is_beaten(), "no trophy yet")
-	boss.leave()
-	check(mine.ground.blocks_left() == 30 and mine.deep_gate.offers_fight(), "and you dig on")
+	check(not boss.strike(), "it can't be hit now")
+	_run(mine, float(_content().breaks_for) + 0.1)
+	check(boss.state == MineBoss.State.FIGHTING and not boss.is_above, "it goes on in the wall")
+	check(boss._picks().has("two fists"), "with a new attack")
+	boss.state = MineBoss.State.LOST
+	boss.start()
+	check(not boss.is_dark and boss.health == boss.most_health() and not boss._picks().has("two fists"), "again is from the start")
+
+
+func test_two_fists() -> void:
+	for you: int in MineRules.COLUMNS:
+		for how: String in ["hurt", "blocked", "parried", "nothing"]:
+			var mine := _fight()
+			var boss := mine.wall_boss
+			boss.is_dark = true
+			boss._content = boss._content.duplicate()
+			boss._content.picks_dark = {"two fists": 1}
+			while boss.attack != "two fists":
+				boss.run(STEP)
+			mine.digger.x = you
+			boss.run(STEP)
+			var places: Array = boss.hits[0].columns
+			check(you in places and places.size() == 2 and places[0] < places[1], "one over you at %d" % you)
+			check([clampi(you - 2, 0, 5), clampi(you + 2, 0, 5)].any(func(to: int) -> bool: return to not in places), "one flick is free from %d" % you)
+			var seen: Array[Dictionary] = []
+			boss.landed.connect(seen.append)
+			if how == "nothing":
+				while boss.hits[0].in > 0.4:
+					boss.run(STEP)
+				var side := 1 if clampi(you + 2, 0, 5) not in places else -1
+				check(boss.dash(side), "away")
+				_answer(mine, "")
+				check_equal(seen[0].outcome, "missed", "the free side")
+				check(boss.hands.all(func(hand: Dictionary) -> bool: return hand.mode == MineWallBoss.Hand.FLOOR), "both lie there")
+				continue
+			_answer(mine, how)
+			check_equal([seen[0].outcome, boss.hearts], [how, HEARTS - {"hurt": 2, "blocked": 1, "parried": 0}[how]], how)
+			if how == "parried":
+				check_equal(boss.hands[places.find(you)].mode, MineWallBoss.Hand.BROKEN, "the hand over you falls apart")
+
+
+func test_winning() -> void:
+	var mine := _fight()
+	_win(mine)
+	check(mine.deep_gate.is_beaten() and mine.book.has_trophy("mirror_golem"), "a trophy")
+	var loaded := _load(mine)
+	check_equal([loaded.bag.amount(Bag.GOLD), loaded.bag.amount("amber")], [2000, 3], "closing the game keeps the chest")
+	var found := mine.deep_gate.open_chest()
+	check(found.is_first and found.items == {"gold": 2000, "iron_ore": 20, "coal": 10, "amber": 3}, "the big chest")
+	mine.wall_boss.leave()
+	check(mine.ground.room == 41 and mine.ground.blocks_left() == 30, "you dig on")
+	check_equal(mine.deep_gate.needs(), ["beams", "woodcutting"], "it needs other things now")
+	check(not mine.deep_gate.needs().any(mine.deep_gate.is_filled) and not mine.deep_gate.is_ready(), "both empty")
+	check(mine.deep_gate.is_closed() and mine.ground.is_refilled, "nobody gets through")
+	check(mine.deep_gate.has_news() and not mine.deep_gate.offers_fight(), "a dot, and no button")
+	check(_clear_room(mine) and not mine.wall_boss.is_here(), "digging doesn't wake it")
+	mine.gate_of("mirror_golem").fight()
+	check(mine.wall_boss.is_here() and mine.gate_of("gatekeeper") == mine.gate, "your book does")
+	while mine.wall_boss.state != MineBoss.State.FIGHTING:
+		mine.wall_boss.run(STEP)
+	_win(mine)
+	found = mine.deep_gate.open_chest()
+	check(not found.is_first and found.items.gold == 250 and found.items.iron_ore == 6, "a small chest")
+	check_equal(int(mine.book.trophy("mirror_golem").wins), 2, "two wins")
+
+
+func test_the_mirror_shield() -> void:
+	for is_yours: bool in [false, true]:
+		var mine := _fight()
+		if is_yours:
+			mine.book.add_trophy("mirror_golem", 80.0)
+		var crystals: Array[bool] = []
+		mine.wall_boss.landed.connect(func(attack: Dictionary) -> void: crystals.append(attack.crystal))
+		var before := mine.charges.count()
+		_until(mine, "fist")
+		mine.wall_boss._content.most_same = 9
+		_answer(mine, "parried")
+		check_equal([mine.charges.count() - before, crystals[-1]], [int(is_yours), is_yours], "a crystal back")
+		mine.charges.fill_all()
+		while mine.wall_boss.attack != "fist":
+			mine.wall_boss.run(STEP)
+			mine.wall_boss.hearts = HEARTS
+		_answer(mine, "parried")
+		check(not crystals[-1] and mine.charges.count() == mine.charges.most(), "not when you are full")
 
 
 func test_a_hit_in_the_air() -> void:
@@ -179,6 +263,25 @@ func _ready_mine() -> MineRules:
 		worker.experience = Worker.total_for(10)
 		mine.crew.add(worker)
 	return mine
+
+
+func _win(mine: MineRules) -> void:
+	mine.digger.x = 1
+	while not mine.wall_boss.is_over():
+		mine.wall_boss.run(STEP)
+		mine.wall_boss.hearts = HEARTS
+		mine.wall_boss._hurt_it(500, false)
+		if mine.wall_boss.state == MineBoss.State.BREAKING_LOOSE:
+			_run(mine, 5.0)
+			mine.digger.x = 1
+	check_equal(mine.wall_boss.state, MineBoss.State.WON, "won")
+
+
+func _load(mine: MineRules) -> MineRules:
+	var loaded := _mine()
+	loaded.book.from_data(JSON.parse_string(JSON.stringify(mine.book.to_data())))
+	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
+	return loaded
 
 
 ## In the fight, with a small pickaxe.

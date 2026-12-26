@@ -1,11 +1,15 @@
 class_name MineDeepGate
 extends MineGate
 ## The second gate, at 250 m, to the Crystal Caves. It needs something you forge and Workers with enough experience. That
-## wakes its boss. After it, two more needs come from the Forest, and until then its room fills up again and again.
+## wakes its boss. Once that is beaten it needs two more things. They come from the Forest, and until then its room fills
+## up again and again.
 
 const GEAR := "gear"
 const WORKERS := "workers"
 const DEEP_NEEDS: Array[String] = [GEAR, WORKERS]
+const BEAMS := "beams"
+const WOODCUTTING := "woodcutting"
+const LAST_NEEDS: Array[String] = [BEAMS, WOODCUTTING]
 const DEEP_TROPHY := "mirror_golem"
 
 ## Your save was from deeper down, so you came back up to it.
@@ -27,12 +31,14 @@ func content() -> Dictionary:
 
 
 func needs() -> Array[String]:
-	return DEEP_NEEDS
+	return LAST_NEEDS if is_beaten() else DEEP_NEEDS
 
 
 func has(need: String) -> bool:
 	if need == GEAR:
 		return _rules.gear != null and _rules.gear.has(_content.gear)
+	if need in LAST_NEEDS:
+		return false  # there is no Forest yet
 	return workers_ready() >= int(_content.workers)
 
 
@@ -47,8 +53,17 @@ func is_ready() -> bool:
 	return needs().all(has)
 
 
-func is_beaten() -> bool:
-	return _rules.book.has_trophy(DEEP_TROPHY)
+func is_filled(need: String) -> bool:
+	return need in _filled
+
+
+func trophy() -> String:
+	return DEEP_TROPHY
+
+
+## You have the Mirror shield: a parry gives you a crystal back, in every fight.
+func gives_shield() -> bool:
+	return is_beaten()
 
 
 ## Also when its boss is beaten, because the Forest is not there yet.
@@ -92,11 +107,12 @@ func knock() -> bool:
 
 
 func is_boss_next() -> bool:
-	return is_here() and is_ready() and not has_fought
+	return is_here() and is_ready() and not has_fought and not is_beaten()
 
 
+## Once it is beaten, you find it in your book.
 func offers_fight() -> bool:
-	return is_here() and has_fought and is_ready() and can_fight()
+	return is_here() and not is_beaten() and has_fought and is_ready() and can_fight()
 
 
 ## Its dirt is gone at once, and the boss comes out of the wall.
@@ -117,12 +133,23 @@ func go_on(_is_won: bool) -> void:
 	refill()
 
 
+func win(seconds: float) -> void:
+	has_fought = true
+	super(seconds)
+
+
+func _give_part() -> String:
+	return ""
+
+
 func _news() -> int:
+	if is_beaten():
+		return 4
 	return 1 + needs().filter(has).size() if is_known() else 0
 
 
 func to_data() -> Dictionary:
-	return {"refills": _refills, "filled": _filled.duplicate(), "seen": _seen, "fought": has_fought}
+	return {"refills": _refills, "filled": _filled.duplicate(), "seen": _seen, "fought": has_fought, "chest": _chest}
 
 
 func from_data(data: Dictionary) -> void:
@@ -130,11 +157,14 @@ func from_data(data: Dictionary) -> void:
 	_filled.assign(data.get("filled", []))
 	_seen = int(data.get("seen", 0))
 	has_fought = data.get("fought", false)
+	_chest = data.get("chest", {}).duplicate()
+	open_chest()
 
 
 ## For the test menu: in its room, with two blocks left. is_empty: with empty sockets.
 func test_here(is_empty: bool) -> void:
 	has_fought = false
+	_rules.book.forget_trophy(DEEP_TROPHY)
 	if is_empty:
 		_filled.clear()
 	_leave_waiting_room()

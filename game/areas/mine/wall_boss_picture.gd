@@ -33,8 +33,12 @@ const COMES_CLOSER := 32.0
 const FOLLOWS := 11.0  # higher follows faster
 const GRAVITY := 520.0
 const GEM := Color("b4f6ff")
+## The crystal of a mirror copy, in the dark.
+const DULL := Color(0.45, 0.5, 0.62)
 const SPIKES_FOR := 0.55
 const BEAM_FOR := 0.3
+
+var lights: MineWallBossLights
 
 var _golem: MineWallBoss
 ## For each hand, its own place and that of the stones of its arm: {at, speed}. The first is the hand.
@@ -49,6 +53,8 @@ var _beam_at := 0.0
 var _beam_for := 9.0
 var _beam_is_back := false
 var _stopped_for := 9.0
+## The art pixel of the mine that the middle of the floor is at.
+var _floor_at := Vector2.ZERO
 
 
 func _init(rules: MineRules, boss: MineBoss, gate: MineGateShow = null) -> void:
@@ -99,6 +105,11 @@ func _hand_is_high() -> bool:
 	return number != MineWallBoss.NONE and _golem.hands[number].mode == Hand.HOME
 
 
+func break_loose() -> void:
+	super()
+	lights.loose_for = 0.0
+
+
 ## Where the numbers of a hit appear.
 func row() -> int:
 	return _rules.ground.floor_row() - 2
@@ -115,6 +126,8 @@ func face_place() -> Vector2:
 
 func pass_time(delta: float) -> void:
 	super(delta)
+	lights.pass_time(delta)
+	_floor_at = Vector2(MIDDLE, _rules.ground.floor_row() * BLOCK)
 	_spikes_for += delta
 	_beam_for += delta
 	_stopped_for += delta
@@ -134,7 +147,7 @@ func hands_are_out() -> bool:
 
 func _move_arm(number: int, delta: float) -> void:
 	var arm: Array = _arms[number]
-	if _golem.hands[number].mode == Hand.BROKEN:
+	if _golem.hands[number].mode == Hand.BROKEN or lights.won_for >= MineWallBossLights.BURSTS:
 		for part: int in arm.size():
 			var stone: Dictionary = arm[part]
 			stone.speed += GRAVITY * delta
@@ -145,10 +158,10 @@ func _move_arm(number: int, delta: float) -> void:
 				stone.speed *= -0.3
 		return
 	var goal := _goal_of(number)
-	var is_fast: bool = _boss.attack in [MineWallBoss.FIST, MineWallBoss.SWEEP] and number == _golem.acting
+	var is_fast: bool = _boss.attack in [MineWallBoss.FIST, MineWallBoss.SWEEP] and number == _golem.acting or _boss.attack == MineWallBoss.TWO_FISTS
 	var share := 1.0 - exp(-(FOLLOWS * 4.0 if is_fast else FOLLOWS) * delta)
 	arm[0].at = arm[0].at.lerp(goal, share)
-	if _boss.attack == MineWallBoss.FIST and number == _golem.acting and _boss.hits[0].in < FALLS_FOR:
+	if (_boss.attack == MineWallBoss.TWO_FISTS or (_boss.attack == MineWallBoss.FIST and number == _golem.acting)) and _boss.hits[0].in < FALLS_FOR:
 		arm[0].at.y = lerpf(HIGH - 8.0, ON_FLOOR, 1.0 - _boss.hits[0].in / FALLS_FOR)
 	var from := SHOULDERS[number] + Vector2(0.0, _close)
 	if _golem.attack == MineWallBoss.MIRROR:
@@ -214,13 +227,14 @@ func _middle_of(columns: Array) -> float:
 
 
 func draw(on: CanvasItem, corner: Vector2i) -> void:
-	if _boss.is_asleep:
+	if _boss.is_asleep or lights.is_black():
 		return
 	var floor_middle := Vector2(MIDDLE, _rules.ground.floor_row() * BLOCK) - Vector2(corner)
 	var shaken := Vector2.ZERO
-	if _boss.state in [State.WAKING, State.WON]:
+	if _boss.state in [State.WAKING, State.WON] or lights.is_blowing():
 		shaken = Vector2(randi_range(-1, 1), 0)
 	_draw_stones(on, floor_middle + shaken + Vector2(roundf(sin(_time * 5.0) * 2.0) if _boss.is_stunned() else 0.0, roundf(_close)))
+	lights.draw_air(on, floor_middle + MOUTH_AT + Vector2(22.0, 8.0))
 	_draw_beam(on, floor_middle)
 	_draw_spikes(on, floor_middle)
 	var is_mirror := _boss.attack == MineWallBoss.MIRROR
@@ -231,37 +245,59 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 		for place: int in 3:
 			if place != _golem.real_place:
 				_draw_copy(on, floor_middle, place)
+	if lights.won_for >= MineWallBossLights.CHEST:
+		var chest := Art.picture("chest_closed")
+		var hop := roundf(10.0 * maxf(0.0, 1.0 - (lights.won_for - MineWallBossLights.CHEST) / 0.2))
+		on.draw_texture(chest, floor_middle - Vector2(9.0, chest.get_height() - 1.0 + hop))
 
 
 ## The face. Its stones come out of the wall one after the other.
 func _draw_stones(on: CanvasItem, at: Vector2) -> void:
 	var is_waking := _boss.state == State.WAKING
 	var tint := STRUCK if _struck_for < 0.05 and _boss.is_stunned() else Color.WHITE
-	on.draw_texture(Art.picture("golem_cracks"), at + CRACKS_AT - Vector2(0.0, roundf(_close)))
+	on.draw_texture(Art.picture("golem_cracks"), at + CRACKS_AT - Vector2(0.0, roundf(_close)), _lit(Vector2(0, -95)))
 	var count := 0
 	for id: String in STONES:
 		var share := 1.0
 		if is_waking:
 			share = clampf((awake_for - count * STONES_TAKE / STONES.size()) / 0.18, 0.0, 1.0)
 		if share > 0.0:
-			on.draw_texture(Art.picture(id), at + STONES[id] - Vector2(0.0, roundf(5.0 * sin(share * PI))), tint)
+			var picture := Art.picture(id)
+			var place := STONES[id] - Vector2(0.0, roundf(5.0 * sin(share * PI)))
+			if _boss.state == State.WON:  # it falls down, the lowest stones first
+				place.y = minf(place.y + lights.fallen(STONES.size() - 1 - count), 3.0 - picture.get_height() - roundf(_close))
+			on.draw_texture(picture, (at + place).round(), tint * _lit(place + picture.get_size() / 2.0 + Vector2(0.0, _close)))
 		count += 1
-	if is_waking and awake_for < STONES_TAKE:
+	if (is_waking and awake_for < STONES_TAKE) or lights.won_for >= MineWallBossLights.FALLS:
 		return
 	var is_open := not is_waking or awake_for > EYES_FROM + EYES_TAKE
 	var is_dizzy := _boss.is_stunned()
 	for eye: Vector2 in EYES_AT:
+		if lights.gloom > 0.5:
+			_draw_glow(on, at + eye, 15.0)
 		var picture := Art.picture("golem_eye" if is_open else "golem_eye_shut")
 		on.draw_texture(picture, at + eye - Vector2(11, 9))
 		if is_open:
 			_draw_iris(on, at + eye)
 	var angry := 2.0 if _boss.attack != "" else -3.0 if is_dizzy else 0.0
 	for id: String in BROWS:
-		on.draw_texture(Art.picture(id), at + BROWS[id] + Vector2(0.0, angry))
-	var is_wide := is_dizzy or _boss.attack != "" or _boss.state == State.WON
-	on.draw_texture(Art.picture("golem_mouth_open" if is_wide else "golem_mouth"), at + MOUTH_AT)
+		on.draw_texture(Art.picture(id), at + BROWS[id] + Vector2(0.0, angry), _lit(BROWS[id] + Vector2(14, 8)))
+	var is_wide := is_dizzy or lights.is_blowing() or _boss.attack != "" or _boss.state == State.WON
+	on.draw_texture(Art.picture("golem_mouth_open" if is_wide else "golem_mouth"), at + MOUTH_AT, _lit(MOUTH_AT + Vector2(22, _close)))
+	lights.draw_bursts(on, at - Vector2(0.0, 92.0))
 	if is_dizzy:
 		_draw_stars(on, at - Vector2(MIDDLE, 142.0))
+
+
+## How much light falls here, seen from the middle of the floor.
+func _lit(at: Vector2) -> Color:
+	return lights.tint(_floor_at + at)
+
+
+## Something that shines by itself in the dark.
+func _draw_glow(on: CanvasItem, at: Vector2, wide: float) -> void:
+	for number: int in 2:
+		on.draw_circle(at.round(), roundf(wide - number * 5.0 + sin(_time * 4.0)), Color(GEM, 0.13))
 
 
 func _draw_iris(on: CanvasItem, middle: Vector2) -> void:
@@ -280,7 +316,7 @@ func _where_you_are() -> Vector2:
 func _draw_arm(on: CanvasItem, middle: Vector2, number: int, is_mirror: bool) -> void:
 	var arm: Array = _arms[number]
 	for part: int in range(1, arm.size()):
-		_draw_part(on, middle + arm[part].at, part)
+		_draw_part(on, middle + arm[part].at, part, _lit(arm[part].at))
 		if is_mirror and fmod(_time * 1.6 + part * 0.2, 1.0) < 0.35:
 			_draw_shine(on, middle + arm[part].at, part)
 	var hand := _golem.hands[number]
@@ -292,7 +328,10 @@ func _draw_arm(on: CanvasItem, middle: Vector2, number: int, is_mirror: bool) ->
 	var is_fist: bool = hand.mode in [Hand.SLIDING, Hand.FLOOR] or (hand.mode == Hand.ABOVE and not is_mirror)
 	var picture := Art.picture("golem_%s_%s" % ["fist" if is_fist else "hand", SIDES[number]])
 	var is_struck := _struck_for < 0.05 and number == _golem.target() and not _boss.is_stunned()
-	on.draw_texture(picture, at - Vector2(28, 13), STRUCK if is_struck else Color.WHITE)
+	on.draw_texture(picture, at - Vector2(28, 13), (STRUCK if is_struck else Color.WHITE) * _lit(arm[0].at))
+	if lights.gloom > 0.0 and lights.won_for < MineWallBossLights.BURSTS:
+		_draw_glow(on, at, 13.0)
+		on.draw_texture(Art.picture("golem_gem"), at - Vector2(28, 13))
 	var gone := 1.0 - float(hand.health) / _golem.hand_health()
 	if gone > 0.25 and hand.mode != Hand.BROKEN:
 		var stage := clampi(ceili(gone * 3.0), 1, 3)
@@ -301,8 +340,8 @@ func _draw_arm(on: CanvasItem, middle: Vector2, number: int, is_mirror: bool) ->
 		_draw_shine(on, at + Vector2(0, 2), 0)
 
 
-func _draw_part(on: CanvasItem, at: Vector2, part: int) -> void:
-	on.draw_texture(Art.picture("golem_part_%d" % (part % 3 + 1)), (at - Vector2(9, 9)).round())
+func _draw_part(on: CanvasItem, at: Vector2, part: int, color := Color.WHITE) -> void:
+	on.draw_texture(Art.picture("golem_part_%d" % (part % 3 + 1)), (at - Vector2(9, 9)).round(), color)
 
 
 func _draw_shine(on: CanvasItem, at: Vector2, part: int) -> void:
@@ -319,8 +358,10 @@ func _draw_copy(on: CanvasItem, middle: Vector2, place: int) -> void:
 	var side := -1.0 if _golem.acting == 0 else 1.0
 	for part: int in range(1, PARTS + 1):
 		var along := part / (PARTS + 0.9)
-		_draw_part(on, from.lerp(at, along) + Vector2(18.0 * side * 2.0 * along * (1.0 - along), 0.0), part)
-	on.draw_texture(Art.picture("golem_copy_%s" % SIDES[_golem.acting]), (at - Vector2(28, 13)).round())
+		_draw_part(on, from.lerp(at, along) + Vector2(18.0 * side * 2.0 * along * (1.0 - along), 0.0), part, _lit(from.lerp(at, along) - middle))
+	on.draw_texture(Art.picture("golem_copy_%s" % SIDES[_golem.acting]), (at - Vector2(28, 13)).round(), _lit(at - middle))
+	if lights.gloom > 0.0:
+		on.draw_texture(Art.picture("golem_gem"), (at - Vector2(28, 13)).round(), DULL)
 
 
 ## Crystals shoot up, and sink back.

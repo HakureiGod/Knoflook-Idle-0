@@ -32,6 +32,8 @@ const APART := 16  # art pixels
 const POP := 0.3  # seconds
 const BEAT := 0.5
 
+static var _full: Texture2D
+
 var _charges: MineCharges
 var _pixel := 1
 var _pictures: Array[Texture2D] = []
@@ -57,6 +59,12 @@ static func picture(is_full: bool) -> Texture2D:
 			if colors.has(SHAPE[y][x]):
 				image.set_pixel(x, y, colors[SHAPE[y][x]])
 	return ImageTexture.create_from_image(image)
+
+
+static func full_picture() -> Texture2D:
+	if _full == null:
+		_full = picture(true)
+	return _full
 
 
 func fit(pixel: int) -> void:

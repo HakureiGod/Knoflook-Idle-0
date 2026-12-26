@@ -263,6 +263,11 @@ func gate_here() -> MineGate:
 	return deep_gate if ground.room > gate.room() else gate
 
 
+## The gate with this boss.
+func gate_of(trophy: String) -> MineGate:
+	return deep_gate if trophy == MineDeepGate.DEEP_TROPHY else gate
+
+
 ## In a side cave, while a door stands there, and in a fight with the boss the shaft waits.
 func is_waiting() -> bool:
 	return caves.is_inside() or door.is_here() or is_fighting()
