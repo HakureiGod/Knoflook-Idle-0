@@ -32,7 +32,7 @@ var _rules: MineRules
 var _ground: MineGround
 ## How many times the room above filled up. 0 before you ever lost.
 var _refills := 0
-## What was dug at the place you came from for another fight: {digger, room, added, rows}, or {}.
+## What was dug at the place you came from for another fight, or {}. See place_to_data.
 var _home: Dictionary = {}
 ## A chest you didn't open yet, with the seconds your fight took: {seconds}, or {}.
 var _chest: Dictionary = {}
@@ -217,6 +217,8 @@ func go_on(is_won: bool) -> void:
 		var home := _home
 		_home = {}
 		_ground.go_to_room(int(home.room))
+		if home.waits:
+			_rules.gate_here().make_waiting_room()
 		_ground.is_by_itself = home.by_itself
 		_ground.added_from_data(home.added)
 		_ground.from_data(home.rows)
@@ -232,7 +234,7 @@ func go_on(is_won: bool) -> void:
 func refill() -> void:
 	_refills += 1
 	_ground.go_to_room(_ground.room)
-	_make_waiting_room()
+	make_waiting_room()
 	if is_near_handle() and is_here():
 		_rules.caves.ask_here()  # so you never get stuck
 	var from := _rules.digger
@@ -272,13 +274,13 @@ func open_chest() -> Dictionary:
 	return result
 
 
-## Where the game should start again. In another fight, that is where you came from.
+## Where the game should start again: {digger, room, by_itself, waits: it is a room that fills up, added, rows}. In another fight, that is where you came from.
 func place_to_data() -> Dictionary:
 	return _place() if _home.is_empty() else _home
 
 
 func to_data() -> Dictionary:
-	return {"refills": _refills, "waits": _ground.is_refilled and _ground.room in [room() - 1, room()], "chest": _chest, "handle": has_handle, "filled": _filled.duplicate(), "seen": _seen}
+	return {"refills": _refills, "chest": _chest, "handle": has_handle, "filled": _filled.duplicate(), "seen": _seen}
 
 
 ## Call this when you are in your room, before its blocks are filled in.
@@ -289,8 +291,6 @@ func from_data(data: Dictionary) -> void:
 	_filled.assign(data.get("filled", []))
 	_seen = int(data.get("seen", 0))
 	_home = {}
-	if data.get("waits", false):
-		_make_waiting_room()
 	_chest = data.get("chest", {}).duplicate()
 	if is_beaten():
 		_give_crystal()
@@ -298,7 +298,7 @@ func from_data(data: Dictionary) -> void:
 
 
 func _place() -> Dictionary:
-	return {"digger": [_rules.digger.x, _rules.digger.y], "room": _ground.room, "by_itself": _ground.is_by_itself, "added": _ground.added_to_data(),
+	return {"digger": [_rules.digger.x, _rules.digger.y], "room": _ground.room, "by_itself": _ground.is_by_itself, "waits": _ground.is_refilled, "added": _ground.added_to_data(),
 		"rows": _ground.to_data()}
 
 
@@ -306,7 +306,8 @@ func _give_crystal() -> void:
 	_rules.charges.extra = EXTRA_CRYSTALS
 
 
-func _make_waiting_room() -> void:
+## The dirt that fell in last. Call it before you say what was dug of it.
+func make_waiting_room() -> void:
 	_ground.is_refilled = true
 	_ground.ores = _rules.make_ores(_refills * OTHER_SEED)
 

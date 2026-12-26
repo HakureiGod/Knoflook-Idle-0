@@ -47,10 +47,8 @@ func to_data() -> Dictionary:
 
 
 func level() -> int:
-	var found := 1
-	while found < highest_level() and experience >= total_for(found + 1):
-		found += 1
-	return found
+	total_for(1)  # fills the list
+	return maxi(1, _totals.bsearch(experience, false) - 1)
 
 
 ## How far they are in this level: {have, needs}. At the highest level both are 0.

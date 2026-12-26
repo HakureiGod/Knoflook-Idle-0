@@ -111,7 +111,7 @@ func _send_home(number: int) -> void:
 
 func _picks() -> Dictionary:
 	var picks: Dictionary = _content.picks.duplicate()
-	if _last == MIRROR or float(health) / most_health() > float(_content.mirror_from):
+	if last_attack == MIRROR or float(health) / most_health() > float(_content.mirror_from):
 		picks.erase(MIRROR)
 	return picks
 

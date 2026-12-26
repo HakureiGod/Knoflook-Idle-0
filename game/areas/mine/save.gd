@@ -34,13 +34,16 @@ static func from_data(rules: MineRules, data: Dictionary) -> void:
 	var is_too_deep := room > rules.deep_gate.room()
 	if is_too_deep:
 		room = rules.deep_gate.room()
-		data = data.merged({"rows": {}, "added": [], "by_itself": false, "digger": [MineRules.START.x, -1]}, true)
+		data = data.merged({"rows": {}, "added": [], "by_itself": false, "waits": false, "digger": [MineRules.START.x, -1]}, true)
 		rules.caves.forget()
 	ground.go_to_room(room)
 	rules.deep_gate.was_deeper = is_too_deep
 	ground.is_by_itself = data.get("by_itself", false)
 	rules.gate.from_data(data.get("gate", {}))
 	rules.deep_gate.from_data(data.get("deep_gate", {}))
+	# Before 0.2.13 the gates kept this.
+	if data.get("waits", data.get("gate", {}).get("waits", false) or data.get("deep_gate", {}).get("waits", false)):
+		rules.gate_here().make_waiting_room()
 	rules.charges.from_data(int(data.get("charges", 0)))  # after the gate, that can give you more of them
 	if data.has("room"):
 		ground.added_from_data(data.get("added", []))

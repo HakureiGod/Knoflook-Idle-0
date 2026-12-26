@@ -55,7 +55,7 @@ var _shield_down_for := 0.0
 var _hit_in := 0.0
 var _wants_hit := false
 var _dash_in := 0.0
-var _last := ""
+var last_attack := ""
 var _same := 0
 ## Hearts each attack took from you.
 var _taken: Dictionary[String, int] = {}
@@ -243,8 +243,8 @@ func worst() -> String:
 
 func _warn() -> void:
 	attack = _pick()
-	_same = _same + 1 if attack == _last else 1
-	_last = attack
+	_same = _same + 1 if attack == last_attack else 1
+	last_attack = attack
 	var warning := float(_content.attacks[attack].warning) * _haste()
 	var every := float(_content.attacks[attack].get("every", 0.0)) * _haste()
 	hits.clear()
@@ -278,7 +278,7 @@ func _plan(warning: float, every: float) -> void:
 ## Not the same one more than a few times in a row.
 func _pick() -> String:
 	var picks := _picks()
-	var kinds := picks.keys().filter(func(kind: String) -> bool: return kind != _last or _same < int(_content.most_same))
+	var kinds := picks.keys().filter(func(kind: String) -> bool: return kind != last_attack or _same < int(_content.most_same))
 	return kinds[_luck.rand_weighted(PackedFloat32Array(kinds.map(func(kind: String) -> float: return picks[kind])))]
 
 

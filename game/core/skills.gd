@@ -2,7 +2,6 @@ class_name Skills
 extends RefCounted
 ## Your skills, such as Mining. Experience makes them go up a level; the first levels go fast.
 
-signal experience_changed(skill: String)
 signal level_reached(skill: String, level: int)
 
 var _experience: Dictionary[String, int] = {}
@@ -23,7 +22,6 @@ func add(skill: String, count: int) -> void:
 	assert(count >= 0, "Experience never goes down")
 	var before := level(skill)
 	_experience[skill] = mini(experience(skill) + count, total_for(highest_level()))
-	experience_changed.emit(skill)
 	for reached: int in range(before + 1, level(skill) + 1):
 		level_reached.emit(skill, reached)
 
@@ -61,7 +59,5 @@ static func total_for(level_number: int) -> int:
 
 
 static func level_for(count: int) -> int:
-	var found := 1
-	while found < highest_level() and count >= total_for(found + 1):
-		found += 1
-	return found
+	total_for(1)  # fills the list
+	return maxi(1, _totals.bsearch(count, false) - 1)

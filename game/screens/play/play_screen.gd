@@ -93,6 +93,7 @@ func _process(delta: float) -> void:
 		_shown_gold = lerpf(_shown_gold, gold, 1.0 - exp(-GOLD_RUNS * delta))
 		if absf(_shown_gold - gold) < 0.6:
 			_shown_gold = gold
+	_mine.is_covered = is_instance_valid(_area_window)
 	_gold.show_number(NumberText.short(roundi(_shown_gold)))
 	%Status.text = (_area if _area else _workshop if _workshop.visible else _mine).rules.status()
 	_workshop_tab.show_dot(_workshop.rules.has_news() or Session.game.unlocks.is_new("workshop"))
@@ -127,7 +128,7 @@ func show_area(id: String) -> void:
 
 func _make_view(id: String) -> AreaView:
 	var area_view: AreaView = load(AreaList.file(id, "view.gd")).new()
-	area_view.set_rules(Session.game.area(id))
+	area_view.open(Session.game.area(id))
 	area_view.noted.connect(_show_note)
 	area_view.bag_wanted.connect(_show_bag)
 	area_view.window_wanted.connect(_show_window)

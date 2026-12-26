@@ -33,7 +33,6 @@ const COMES_CLOSER := 32.0
 const FOLLOWS := 11.0  # higher follows faster
 const GRAVITY := 520.0
 const GEM := Color("b4f6ff")
-const COPY_SHADOW := Color(0, 0, 0, 0.5)
 const SPIKES_FOR := 0.55
 const BEAM_FOR := 0.3
 
@@ -130,7 +129,7 @@ func pass_time(delta: float) -> void:
 
 ## In the beginning they are still in the wall.
 func hands_are_out() -> bool:
-	return _boss.state != State.WAKING or (not _boss.is_asleep and _awake_for >= HANDS_FROM)
+	return _boss.state != State.WAKING or (not _boss.is_asleep and awake_for >= HANDS_FROM)
 
 
 func _move_arm(number: int, delta: float) -> void:
@@ -185,7 +184,7 @@ func _goal_of(number: int) -> Vector2:
 			var x := _x_of(hand.column)
 			if _boss.attack == MineWallBoss.SPIKES:
 				return Vector2(x, ON_FLOOR if _boss.hits.is_empty() or _boss.warning_share(_boss.hits[0].columns[0]) > 0.2 else HIGH)
-			if hand.column % 2 == 0 and _copies_for == 0.0 and _golem._last == MineWallBoss.MIRROR:
+			if hand.column % 2 == 0 and _copies_for == 0.0 and _golem.last_attack == MineWallBoss.MIRROR:
 				x += BLOCK / 2.0
 			return Vector2(x, BLOCKED_AT if _stopped_for < 0.4 else ON_FLOOR)
 		Hand.HIDDEN:
@@ -243,13 +242,13 @@ func _draw_stones(on: CanvasItem, at: Vector2) -> void:
 	for id: String in STONES:
 		var share := 1.0
 		if is_waking:
-			share = clampf((_awake_for - count * STONES_TAKE / STONES.size()) / 0.18, 0.0, 1.0)
+			share = clampf((awake_for - count * STONES_TAKE / STONES.size()) / 0.18, 0.0, 1.0)
 		if share > 0.0:
 			on.draw_texture(Art.picture(id), at + STONES[id] - Vector2(0.0, roundf(5.0 * sin(share * PI))), tint)
 		count += 1
-	if is_waking and _awake_for < STONES_TAKE:
+	if is_waking and awake_for < STONES_TAKE:
 		return
-	var is_open := not is_waking or _awake_for > EYES_FROM + EYES_TAKE
+	var is_open := not is_waking or awake_for > EYES_FROM + EYES_TAKE
 	var is_dizzy := _boss.is_stunned()
 	for eye: Vector2 in EYES_AT:
 		var picture := Art.picture("golem_eye" if is_open else "golem_eye_shut")

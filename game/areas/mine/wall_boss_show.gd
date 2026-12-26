@@ -46,16 +46,14 @@ func looks_up() -> float:
 	return UP_TO_FACE if is_active() else 0.0
 
 
-func pass_time(delta: float) -> void:
-	super(delta)
+func pass_time(delta: float, is_covered := false) -> void:
+	super(delta, is_covered)
 	if _boss.state == State.WAKING and not _boss.is_asleep and _stones_out < MineWallBossPicture.STONES.size():
-		if _picture._awake_for >= _stones_out * MineWallBossPicture.STONES_TAKE / MineWallBossPicture.STONES.size():
+		if _picture.awake_for >= _stones_out * MineWallBossPicture.STONES_TAKE / MineWallBossPicture.STONES.size():
 			_stones_out += 1
 			Sounds.play("hit_stone")
 			Input.vibrate_handheld(40)
 			shaken.emit(2.0, 0.2)
-
-
 	if _wall_picture.hands_are_out() != _hands_were_out:
 		_hands_were_out = not _hands_were_out
 		if _hands_were_out and is_active():

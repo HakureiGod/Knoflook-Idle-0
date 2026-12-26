@@ -116,3 +116,31 @@ func _load(mine: MineRules) -> MineRules:
 	loaded.book.from_data(JSON.parse_string(JSON.stringify(mine.book.to_data())))
 	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
 	return loaded
+
+
+func test_the_dirt_stays_when_you_fight_the_first_boss_again() -> void:
+	var mine := _at_the_gate(5)
+	mine.book.add_trophy("gatekeeper", 60.0)
+	check(_clear_room(mine), "clear it")
+	_fill_up(mine)
+	var ores := mine.ground.dirt_left().map(mine.ground.ore_at)
+	check(ores.any(func(ore: String) -> bool: return ore != ""), "with ore in it")
+	mine.gate.fight()
+	var loaded := _load(mine)
+	check_equal(loaded.ground.dirt_left().map(loaded.ground.ore_at), ores, "the same ore when you close the game in that fight")
+	mine.boss.leave()
+	check_equal(mine.ground.dirt_left().map(mine.ground.ore_at), ores, "the same ore when you come back")
+	check(mine.ground.is_refilled and mine.caves.crack().is_empty(), "still that room")
+
+
+func test_older_saves_of_a_room_that_filled_up() -> void:
+	var mine := _at_the_gate(5)
+	check(_clear_room(mine), "clear it")
+	_fill_up(mine)
+	var data: Dictionary = JSON.parse_string(JSON.stringify(mine.to_data()))
+	data.erase("waits")
+	data.deep_gate.waits = true  # before 0.2.13
+	var loaded := _mine(5)
+	loaded.book.add_trophy("gatekeeper", 60.0)
+	loaded.from_data(data)
+	check_equal(loaded.ground.dirt_left().map(loaded.ground.ore_at), mine.ground.dirt_left().map(mine.ground.ore_at), "the same ore")

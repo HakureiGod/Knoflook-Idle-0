@@ -1,26 +1,16 @@
 class_name MineRules
-extends AreaRules
+extends MineShaft
 ## The mine: a shaft of 6 blocks wide without an end. You can dig every block that touches a dug-out place,
 ## and dirt with nothing under it falls down. A stone floor stops you until its whole room is cleared.
 
-## {column, by, rows: the new rows from the lowest up, carried: you popped out on top, from: the cell you
-## were in}
-signal fell(fall: Dictionary)
 ## The room is cleared, and its floor starts to crack.
 signal floor_cracked
 ## The floor of this row is gone, and you dropped into the next room.
 signal floor_opened(row: int)
 
-const COLUMNS := MineGround.COLUMNS
 const SKILL := "mining"
-const START := Vector2i(2, -1)
-const NOWHERE := MineWays.NOWHERE
 
-## Where you are: always an open cell.
-var digger := START
 var broken := 0
-var pickaxe := MinePickaxe.new()
-var ground: MineGround
 var charges: MineCharges
 var sight: MineSight
 var caves: MineCaves
@@ -49,16 +39,13 @@ var _content: Dictionary = AreaList.content("mine")
 ## Decides what lies where. 0 is a mine without ores.
 var seed_number := 0
 var _luck := RandomNumberGenerator.new()
-var _ways: MineWays
-var _rests_for := 0.0
-var _loose: MineLoose
 ## Seconds until the floor breaks. INF while the room is not cleared.
 var _opens_in := INF
 
 
 func _init() -> void:
 	ground = MineGround.new(int(_content.hits), int(_content.tougher_every), int(_content.room_rows))
-	_ways = MineWays.new(ground)
+	make_shaft()
 	charges = MineCharges.new(ground)
 	sight = MineSight.new(ground)
 	caves = MineCaves.new(ground)
@@ -76,7 +63,6 @@ func _init() -> void:
 	things = MineThings.new(self)
 	drill = MineDrill.new(self)
 	slimes = MineSlimes.new(self)
-	_loose = MineLoose.new(ground)
 	set_seed(randi_range(1, 2_000_000_000))
 
 
@@ -99,28 +85,8 @@ func make_ores(other: int) -> MineOres:
 	return MineOres.new(0 if seed_number == 0 else seed_number + other, int(_content.room_rows))
 
 
-func is_open_cell(cell: Vector2i) -> bool:
-	return ground.is_open(cell)
-
-
 func ore_sound(ore: String) -> String:
 	return _content.ores[ore].sound
-
-
-func can_dig(cell: Vector2i) -> bool:
-	return _ways.can_dig(cell)
-
-
-func has_floor(cell: Vector2i) -> bool:
-	return _ways.has_floor(cell)
-
-
-func stand_for(block: Vector2i) -> Vector2i:
-	return _ways.stand_for(block, digger, pickaxe.reach())
-
-
-func top_of(column: int) -> Vector2i:
-	return _ways.top_of(column)
 
 
 ## The block to go on with after this one, so you clear the whole room by yourself: the one that falls into its
@@ -133,10 +99,6 @@ func go_on(block: Vector2i) -> Vector2i:
 	if following != NOWHERE:
 		return following
 	return _ways.go_on(block, digger, pickaxe.digs_from_top(), [helper.own_column(), drill.own_column()], next_after)
-
-
-func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
-	return _ways.path(from, to)
 
 
 ## Goes to the block and hits it once. Returns {cell, damage, broke, ore, extra}, or {} if it
@@ -242,18 +204,6 @@ func help(cell: Vector2i, damage: int, ore_count: int) -> Dictionary:
 	return result
 
 
-## Goes to an open cell. What you held up there can come down.
-func move_to(cell: Vector2i) -> void:
-	_rests_for = 0.0
-	if cell == digger:
-		return
-	var is_new := cell.x != digger.x
-	digger = cell
-	_find_loose()
-	if is_new:
-		_loose.wait_over(digger)
-
-
 ## Damage of one hit.
 func power() -> int:
 	return pickaxe.power()
@@ -262,11 +212,6 @@ func power() -> int:
 ## Damage of one hit with a pickaxe on this block. Iron is too hard for the first metals.
 func power_on(cell: Vector2i) -> int:
 	return maxi(mini(1, power()), roundi(power() / pickaxe.hardness(ground.ore_at(cell))))
-
-
-## Metres under the surface.
-func depth() -> int:
-	return digger.y + 1
 
 
 func hold_seconds() -> float:
@@ -331,20 +276,6 @@ func is_fighting() -> bool:
 ## How far the floor has cracked: 0 for not, up to 1 when it breaks.
 func floor_cracks() -> float:
 	return 0.0 if _opens_in == INF or gate_here().fills_up() else clampf(1.0 - _opens_in / gate_here().opens_after(), 0.0, 1.0)
-
-
-## The lowest block of this column with nothing under it, or MineGround.NONE.
-func hanging(column: int) -> int:
-	return ground.hanging(column)
-
-
-## The block that comes after this one by itself, because dirt falls. See MineWays.
-func next_after(cell: Vector2i) -> Vector2i:
-	return _ways.next_after(cell, digger) if is_loose(cell.x) else NOWHERE
-
-
-func is_loose(column: int) -> bool:
-	return _loose.has(column)
 
 
 ## While the game is closed, see MineNight.
@@ -430,30 +361,3 @@ func _learn(experience: int) -> void:
 
 func experience_for(tough: int) -> int:
 	return int(_content.experience) + tough - int(_content.hits)
-
-
-func _find_loose(dug: Array[int] = []) -> void:
-	_loose.find(digger, dug)
-
-
-## Lets a column fall. When you are under it, you pop out on top.
-func _drop_column(column: int) -> void:
-	var bottom := hanging(column)
-	if bottom == MineGround.NONE:
-		return
-	var by := ground.drop_height(column, bottom)
-	var from := digger
-	var carried := digger.x == column and digger.y > bottom and digger.y <= bottom + by
-	var rows := ground.drop(column, bottom, by)
-	if carried:
-		digger = Vector2i(column, rows[-1] - 1)
-	fell.emit({"column": column, "by": by, "rows": rows, "carried": carried, "from": from})
-	_fall()
-	_find_loose()
-	check_cleared()
-
-
-## Drops you to the ground.
-func _fall() -> void:
-	while not has_floor(digger):
-		digger += Vector2i.DOWN

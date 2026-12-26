@@ -23,7 +23,6 @@ var bats: MineBatsShow
 var _rules: MineRules
 var _bits: MineBits
 var _loot: MineLoot
-var _content: Dictionary = AreaList.content("mine").events
 var _time := 0.0
 ## How high the water is, as a share of the room.
 var _water := 0.0

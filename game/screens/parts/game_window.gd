@@ -52,14 +52,6 @@ func add_head(text: String) -> void:
 	add_text(text).add_theme_color_override("font_color", HEAD_COLOR)
 
 
-func add_item(item: String, number: String) -> ItemLine:
-	var line := ItemLine.new(item)
-	line.fit(pixel)
-	line.show_number(number)
-	lines.add_child(line)
-	return line
-
-
 func _text(text: String) -> Label:
 	var label := Label.new()
 	label.text = text

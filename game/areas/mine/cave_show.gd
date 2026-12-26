@@ -22,13 +22,7 @@ const REST := 0.75  # seconds after you took something
 const LOOKS_FOR := 0.5  # seconds before you start on the first thing
 const LIFT_FOR := 1.6
 const NAME_COLOR := Color(1.0, 0.85, 0.35)
-const GLOW := Color("ffd75e")
-const GLOW_EDGE := Color("c8641e")
 const COINS := 6
-## The crack from its top to its bottom: how far it goes into the wall, in art pixels.
-const CRACK: Array[Vector2] = [
-	Vector2(1, 3), Vector2(6, 8), Vector2(2, 13), Vector2(8, 18), Vector2(4, 23), Vector2(9, 29)]
-const SIDE_CRACKS: Array[Vector2] = [Vector2(6, 8), Vector2(11, 6), Vector2(8, 18), Vector2(12, 21)]
 
 var slide := 0.0  # how far the view moved into the cave, in art pixels
 var state := State.OUT
@@ -187,7 +181,10 @@ func flick_place() -> Dictionary:
 
 
 func draw(on: CanvasItem, corner: Vector2i) -> void:
-	_draw_crack(on, corner)
+	var crack := _rules.caves.crack()
+	if not crack.is_empty():
+		var edge := MineRules.COLUMNS * BLOCK if crack.side > 0 else 0
+		MineCavePicture.draw_crack(on, Vector2(edge, crack.row * BLOCK) - Vector2(corner), crack.side, _time)
 	if is_active():
 		_draw_stands(on, corner)
 		_trapped.draw(on, corner)
@@ -195,7 +192,7 @@ func draw(on: CanvasItem, corner: Vector2i) -> void:
 		for spot: Dictionary in _rules.caves.spots():
 			if spot.kind in LIFTED:
 				_draw_standing(on, Art.picture(spot.find) if spot.kind == MineCaves.FIND else MineGatePicture.handle(), _middle(spot.at) - corner.x, corner.y, roundf(sin(_time * 4.0) * 1.5) - 3.0)
-				_sparkle(on, Vector2(_middle(spot.at), _floor() - 10.0) - Vector2(corner), 9.0)
+				MineCavePicture.sparkle(on, Vector2(_middle(spot.at), _floor() - 10.0) - Vector2(corner), 9.0, _time)
 
 
 ## Over your Worker.
@@ -206,9 +203,9 @@ func draw_lifted(on: CanvasItem, corner: Vector2i) -> void:
 	var at := (_digger.middle() - Vector2(corner) - Vector2(0.0, 12.0 + rise)).round()
 	for number: int in 8:
 		var way := Vector2.from_angle(number * TAU / 8.0 + _time * 1.5)
-		on.draw_line((at + way * 12.0).round(), (at + way * (17.0 + 3.0 * sin(_time * 12.0 + number))).round(), GLOW, 1.0)
+		on.draw_line((at + way * 12.0).round(), (at + way * (17.0 + 3.0 * sin(_time * 12.0 + number))).round(), MineCavePicture.GLOW, 1.0)
 	on.draw_texture(_lifted, (at - _lifted.get_size() / 2.0).round())
-	_sparkle(on, at, 12.0)
+	MineCavePicture.sparkle(on, at, 12.0, _time)
 
 
 ## A new crack makes a hollow sound. The first one says what to do.
@@ -363,12 +360,12 @@ func _draw_stands(on: CanvasItem, corner: Vector2i) -> void:
 		var is_closed := not _rules.caves.next().is_empty()
 		_draw_standing(on, Art.picture("chest_closed" if is_closed else "chest_open"), x, corner.y, 0.0)
 		if is_closed:
-			_sparkle(on, Vector2(x, _floor() - corner.y - 9.0), 11.0)
+			MineCavePicture.sparkle(on, Vector2(x, _floor() - corner.y - 9.0), 11.0, _time)
 		return
 	if _stands.kind in [MineCaves.FORGE, MineCaves.DRILL]:
 		_draw_standing(on, Art.picture("anvil" if _stands.kind == MineCaves.FORGE else "drill_1"), x, corner.y, 0.0)
 		_draw_standing(on, Art.picture("old_lantern"), _middle_of(6) - corner.x, corner.y, 0.0)
-		_sparkle(on, Vector2(x, _floor() - corner.y - 9.0), 14.0)
+		MineCavePicture.sparkle(on, Vector2(x, _floor() - corner.y - 9.0), 14.0, _time)
 		return
 	_draw_standing(on, Art.picture("camp_tent"), x, corner.y, 0.0)
 	_draw_standing(on, Art.picture("camp_crate"), _middle_of(6) - corner.x, corner.y, 0.0)
@@ -377,32 +374,3 @@ func _draw_stands(on: CanvasItem, corner: Vector2i) -> void:
 
 func _draw_standing(on: CanvasItem, picture: Texture2D, x: float, top: int, up: float) -> void:
 	on.draw_texture(picture, Vector2(x - picture.get_width() / 2.0, _floor() - top - picture.get_height() + 1.0 + up).round())
-
-
-func _sparkle(on: CanvasItem, at: Vector2, away: float) -> void:
-	for number: int in 3:
-		var beat := int(_time * 7.0 + number * 2.3) % 6
-		if beat < 3:
-			var picture := Art.picture("sparkle_%d" % (beat + 1))
-			var way := Vector2.from_angle(number * 2.2 + floorf(_time * 7.0 / 6.0 + number * 0.38))
-			on.draw_texture(picture, (at + way * away - picture.get_size() / 2.0).round())
-
-
-## Light from the cave shines through the crack, and flickers.
-func _draw_crack(on: CanvasItem, corner: Vector2i) -> void:
-	var crack := _rules.caves.crack()
-	if crack.is_empty():
-		return
-	var start := Vector2(MineRules.COLUMNS * BLOCK if crack.side > 0 else 0, crack.row * BLOCK) - Vector2(corner)
-	var flip := Vector2(crack.side, 1.0)
-	var is_bright := fmod(_time, 1.1) < 0.7
-	for look: Array in [[Color.BLACK, 6.0], [GLOW_EDGE, 4.0], [GLOW if is_bright else GLOW_EDGE.lightened(0.2), 2.0]]:
-		for number: int in CRACK.size() - 1:
-			on.draw_line(start + CRACK[number] * flip, start + CRACK[number + 1] * flip, look[0], look[1])
-		for number: int in range(0, SIDE_CRACKS.size(), 2):
-			on.draw_line(start + SIDE_CRACKS[number] * flip, start + SIDE_CRACKS[number + 1] * flip, look[0], look[1] - 1.0)
-	for number: int in 3:  # rays into the shaft
-		var length := roundf(5.0 + 3.0 * sin(_time * 5.0 + number * 2.0))
-		var from := start + Vector2(-2.0, 7.0 + number * 9.0) * flip
-		on.draw_line(from, from - Vector2(length * crack.side, 0.0), GLOW if is_bright else GLOW_EDGE, 1.0)
-	_sparkle(on, start + Vector2(-4.0, 16.0) * flip, 9.0)

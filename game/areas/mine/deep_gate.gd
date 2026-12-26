@@ -122,7 +122,7 @@ func _news() -> int:
 
 
 func to_data() -> Dictionary:
-	return {"refills": _refills, "waits": _ground.is_refilled and is_here(), "filled": _filled.duplicate(), "seen": _seen, "fought": has_fought}
+	return {"refills": _refills, "filled": _filled.duplicate(), "seen": _seen, "fought": has_fought}
 
 
 func from_data(data: Dictionary) -> void:
@@ -130,8 +130,6 @@ func from_data(data: Dictionary) -> void:
 	_filled.assign(data.get("filled", []))
 	_seen = int(data.get("seen", 0))
 	has_fought = data.get("fought", false)
-	if data.get("waits", false):
-		_make_waiting_room()
 
 
 ## For the test menu: in its room, with two blocks left. is_empty: with empty sockets.

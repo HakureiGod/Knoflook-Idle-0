@@ -71,8 +71,6 @@ func test_the_room_above_fills_up_again() -> void:
 	var mine := _mine(5)
 	mine.pickaxe.sharpened = 20
 	_lose(mine)
-	var found := 0
-	mine.book.found.connect(func(_find: String) -> void: found += 1)
 	var layouts: Dictionary = {}
 	for time: int in 4:
 		layouts[str(mine.ground.dirt_left().map(mine.ground.ore_at))] = true

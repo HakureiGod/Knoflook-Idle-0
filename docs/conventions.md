@@ -29,7 +29,7 @@ A folder in `areas/` and its name on a line in `areas/areas.json`. No other file
 | --- | --- |
 | `content.json` | `title`, `picture`, its own numbers, and its `items` and `unlocks` (an unlock with the area's own name opens it) |
 | `rules.gd` | Extends `AreaRules` |
-| `view.gd` | Extends `AreaView`: draws what the rules say, and passes taps on |
+| `view.gd` | Extends `AreaView`: draws what the rules say, and passes taps on. When it goes away, `Listeners` makes its parts stop listening to the rules |
 | `window.gd` | Extends `GameWindow`: opened with Info |
 | `tests/` | `test_*.gd`, run with all the others |
 

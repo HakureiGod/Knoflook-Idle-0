@@ -36,7 +36,8 @@ var _rules: MineRules
 var _boss: MineBoss
 var _gate: MineGateShow
 var _time := 0.0
-var _awake_for := 0.0
+## Seconds since it woke up.
+var awake_for := 0.0
 var _struck_for := 1.0
 var _slammed_for := 9.0
 var _slam_stopped := false
@@ -59,7 +60,7 @@ func _init(rules: MineRules, boss: MineBoss, gate: MineGateShow = null) -> void:
 
 
 func wake() -> void:
-	_awake_for = 0.0
+	awake_for = 0.0
 	_is_out = false
 	_slammed_for = 9.0
 	_fists.clear()
@@ -103,7 +104,7 @@ func knock_out() -> void:
 
 func pass_time(delta: float) -> void:
 	_time = fmod(_time + delta, 60.0)
-	_awake_for += delta
+	awake_for += delta
 	_look = _look.lerp(_where_you_are(), 1.0 - exp(-EYE_SPEED * delta))
 	_struck_for += delta
 	_slammed_for += delta
@@ -206,8 +207,8 @@ func _draw_cracks(on: CanvasItem, at: Vector2) -> void:
 
 
 func _draw_face(on: CanvasItem, at: Vector2) -> void:
-	if _boss.state == State.WAKING and (_boss.is_asleep or _awake_for < 1.1):
-		MineGatePicture.draw_face(on, at, 0.0 if _boss.is_asleep else clampf((_awake_for - 0.5) / 0.6, 0.0, 1.0))
+	if _boss.state == State.WAKING and (_boss.is_asleep or awake_for < 1.1):
+		MineGatePicture.draw_face(on, at, 0.0 if _boss.is_asleep else clampf((awake_for - 0.5) / 0.6, 0.0, 1.0))
 		return
 	var id := "boss_face"
 	if _boss.is_stunned() or _boss.is_over():

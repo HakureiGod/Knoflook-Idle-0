@@ -9,7 +9,6 @@ signal struck(hit: Dictionary)
 signal leveled(who: Worker)
 ## The tank is empty.
 signal stopped
-signal filled
 
 ## The job of who rides it.
 const JOB := "drill"
@@ -92,7 +91,6 @@ func fill(count: int) -> int:
 	if count <= 0 or not _rules.spend({COAL: count}):
 		return 0
 	coal = minf(coal + count, tank())
-	filled.emit()
 	return count
 
 

@@ -101,7 +101,10 @@ func flick(way: Vector2i) -> void:
 		_boss.ask_hit()
 
 
-func pass_time(delta: float) -> void:
+## is_covered: you look at a window, so the fight waits.
+func pass_time(delta: float, is_covered := false) -> void:
+	if is_covered and is_active() and not _boss.is_over():
+		return
 	_tapped_for += delta
 	_name.pass_time(delta)
 	_curtain_for += delta
