@@ -604,6 +604,22 @@ Chosen by Dennis on 27 December 2026:
 - **To find:** plants and mushrooms, animals (with a golden deer now and then), ruins and shrines, a travelling merchant.
 - **Day and night:** slowly from one to the other, with your lantern and glowing mushrooms in the dark. No weather yet.
 - **Sawmill:** beside the Furnace in the Workshop, and it works like the Furnace.
+- **Sawmill and Crafting, chosen by Dennis on 27 December 2026.** Built in two parts: first the wider Workshop with the
+  Sawmill, then the workbench.
+  - **Room:** the Workshop becomes one wider room. You swipe sideways from the Furnace and the Anvil to the Sawmill and the
+    workbench.
+  - **Getting the Sawmill:** an empty spot with a sign. You bring oak logs and gold, and see it being built.
+  - **Sawing:** logs become planks, and planks become beams. Each kind of wood has its own. It works like the Furnace: you
+    put wood in, it saws by itself, also while you are away, and you take it out.
+  - **Crafting** is a skill of its own. Sawing and making things give experience. Higher levels open new things to make and
+    make sawing faster.
+  - **Workbench:** for everything made of wood. The Anvil stays for metal. First: better axes for you (copper, bronze and
+    iron), handles for your pickaxe, and a sled for logs. The axes of your Workers move there from the Anvil.
+  - **Your new axe** starts without sharpness, but is much stronger by itself.
+  - **Handles:** oak and blue oak versions of the Long, Light and Heavy handle, each a bit better.
+  - **Sled:** it follows you through the Forest and fills up with logs. Each tree you chop gives one extra log.
+  - **Oak** is for the first things, buildings and the gate. **Blue oak** is for iron tools and the best handles.
+  - A Worker at the Sawmill comes later, with the Base.
 - **The Base:** the first clearing is your own place. You build the Storehouse (more room for waiting events and wood) and
   the Barracks (a third Worker) from planks, and see them stand there.
 - **Worker tickets and the reel, chosen by Dennis on 27 December 2026,** for step 5, the Base. The examples are
