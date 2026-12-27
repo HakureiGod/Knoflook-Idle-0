@@ -555,6 +555,26 @@ Five areas, each with something for Workers to do while you are away and somethi
 | Dungeon | Fight in your party | Choose the party, rooms and fight moves | 3 floor themes with bosses | 4 more themes, daily run, curses |
 | Raid | Every crew fights together | Prepare supplies, lead the phases | Stone colossus, Ancient wyrm | Hollow king, Deep titan |
 
+### Forest
+
+Chosen by Dennis on 27 December 2026:
+
+- **Feeling:** a calm walk. A quiet, green place after the dark mine, without any hurry. Only the boss is exciting.
+- **World:** small clearings of about two screens, joined by paths. A small 3D world with flat sprites.
+- **Walking:** tap the ground and you walk there. Tap a tree and you walk to it and start chopping.
+- **Chopping:** you swing by yourself. A tap when the axe is at its highest is a strong hit, and good ones in a row hit
+  harder. Doing nothing also works, only slower.
+- **Opens:** when the Mirror Golem is beaten and the gate asks for oak beams. Then the Surface tab appears.
+- **Workers:** a Worker gets the job Forest. You choose which trees they chop and how many logs to stop at. They go on
+  while you are away.
+- **To find:** plants and mushrooms, animals (with a golden deer now and then), ruins and shrines, a travelling merchant.
+- **Day and night:** slowly from one to the other, with your lantern and glowing mushrooms in the dark. No weather yet.
+- **Sawmill:** beside the Furnace in the Workshop, and it works like the Furnace.
+- **The Base:** the first clearing is your own place. You build the Storehouse (more room for waiting events and wood) and
+  the Barracks (a third Worker) from planks, and see them stand there.
+- **Boss:** the biggest oak wakes up. Roots come out of the ground and branches sweep; you walk around it and chop its
+  roots.
+
 ### Fishing
 
 The Workers’ boats are the point of this area, and your own fishing decides what they are allowed to catch.
@@ -801,6 +821,24 @@ The first gate only asks for the handle and Mining 10. Dennis chose on 25 Decemb
 | 7. Its gate and boss | The second gate, with what it needs | You always know what to do next |
 
 All seven steps are built. Dennis said on 27 December 2026 that the gate is met.
+
+### Milestone 3: the Forest
+
+Dennis' answers of 27 December 2026 are under The areas, Forest. Each step starts with its own questions.
+
+| Step | What it delivers | How we test it |
+| --- | --- | --- |
+| 1. The look | Three looks for a clearing, with his trees and grass, and the one he chooses in the game | It looks like Knoflook Idle at first sight |
+| 2. Walk and chop | One clearing: tap where to go, swing on the beat, logs, Woodcutting, the Surface tab after the Golem | Chopping feels good without any reward; 60 fps on his phone |
+| 3. Workers in the Forest | The job Forest, which trees and how many logs, time away | After a night away the logs are there |
+| 4. Sawmill and Crafting | Planks and beams by itself, axes, and what wood is for | You know why you want each kind of wood |
+| 5. The Base | The first clearing as your own place, with the Storehouse and Barracks | You are proud of your clearing |
+| 6. More to find | Plants, animals, ruins, shrines, the merchant, day and night | You find something every few minutes |
+| 7. Willow marsh | The second region, with its own trees | It feels like another place |
+| 8. The old tree | The boss of the Forest | You lose once, know why, and win later |
+| 9. The gate opens | The beams and Woodcutting 10 open the gate at 250 m, and the Crystal Caves start | You always know what to do next |
+
+The rail line, a second Drill and Follow me in the mine also belong to this milestone; they come after step 9.
 
 ## Risks
 

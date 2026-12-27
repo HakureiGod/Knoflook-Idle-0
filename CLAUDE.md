@@ -3,7 +3,7 @@
 An idle mining game for Android phones, upright and played with one thumb. Rebuilt from zero in
 Godot 4.8 with GDScript. The full plan is `docs/plan.md`: read it before starting any work.
 
-**Now:** Milestone 3 (Forest) starts with stage 1, the questions; its step list goes into `docs/plan.md` from his answers. The gates of Milestone 0 (23 December 2026), Milestone 1, the mine (24 December 2026) and Milestone 2, Workers and Workshop (27 December 2026, 0.2.14-alpha) are met. Update this line whenever a step is finished.
+**Now:** Milestone 3 (Forest) has started: the first questions are answered and its nine steps are in `docs/plan.md`. Step 1 is the look: he chooses from three pictures of a clearing. The gates of Milestone 0 (23 December 2026), Milestone 1, the mine (24 December 2026) and Milestone 2, Workers and Workshop (27 December 2026, 0.2.14-alpha) are met. Update this line whenever a step is finished.
 
 ## Working with Dennis
 
