@@ -2,13 +2,19 @@
   "title": "Forest",
   "picture": "prof_woodcutting",
   "trees": {
-    "oak": {"name": "Oak", "health": 8, "log": "oak_log", "logs": 3, "experience": 12, "stump_for": 90, "young_for": 90,
+    "oak": {"name": "Oak", "health": 8, "log": "oak_log", "logs": 3, "experience": 12, "worker_experience": 26, "stump_for": 90, "young_for": 90,
       "leaves": ["55a968", "38805a", "265e4c", "183f3a"], "wood": {}},
-    "blue_oak": {"name": "Blue oak", "health": 20, "log": "blue_oak_log", "logs": 3, "experience": 36, "stump_for": 150, "young_for": 150,
+    "blue_oak": {"name": "Blue oak", "health": 20, "log": "blue_oak_log", "logs": 3, "experience": 36, "worker_experience": 65, "stump_for": 150, "young_for": 150,
       "leaves": ["6fa8c8", "467aa3", "2f5480", "223a60"], "wood": {"743f39": "54425e", "3f2832": "33283f", "2c1922": "241b30"}},
-    "fallen_oak": {"name": "Fallen oak", "health": 14, "log": "oak_log", "logs": 6, "experience": 30,
+    "fallen_oak": {"name": "Fallen oak", "health": 14, "log": "oak_log", "logs": 6, "experience": 30, "worker_experience": 0,
       "leaves": ["d8b04e", "b07c3a", "7a4e32", "4a302c"], "wood": {}}
   },
+  "clearings": [
+    {"id": "camp", "name": "Your camp", "where": "at your camp", "from": 84, "until": 112, "middle": [19, 98]},
+    {"id": "oaks", "name": "The oaks", "where": "at the oaks", "from": 44, "until": 72, "middle": [27, 58], "behind": "to_the_oaks"},
+    {"id": "deep", "name": "The deep", "where": "in the deep forest", "from": 8, "until": 32, "middle": [18, 22], "behind": "to_the_deep"}
+  ],
+  "workers": {"hit_seconds": 2.8, "damage": 0.7, "walk_speed": 3.4, "away_pace": 0.35, "away_talent": 0.1, "limits": [100, 250, 1000, 0]},
   "letters": {"T": "oak", "D": "blue_oak"},
   "closed_paths": [
     {"id": "to_the_oaks", "at": [24.0, 78], "level": 3, "health": 14},
@@ -274,8 +280,8 @@
     ]
   },
   "items": {
-    "oak_log": {"name": "Oak log", "picture": "oak_log", "sells_for": 14, "locked": true},
-    "blue_oak_log": {"name": "Blue oak log", "picture": "blue_oak_log", "sells_for": 34, "locked": true}
+    "oak_log": {"name": "Oak log", "picture": "oak_log", "sells_for": 4, "locked": true},
+    "blue_oak_log": {"name": "Blue oak log", "picture": "blue_oak_log", "sells_for": 11, "locked": true}
   },
   "unlocks": {"forest": {"needs": {"trophies": ["mirror_golem"]}}}
 }

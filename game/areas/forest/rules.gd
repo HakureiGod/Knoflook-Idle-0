@@ -3,7 +3,8 @@ extends AreaRules
 ## The Forest: trees you chop for logs. A tree leaves a stump, a young tree grows from it, and then it is big again.
 ## Between the clearings a fallen tree lies over the path. That one you chop only once, and then the path is open.
 
-## what: {tree, damage, is_big, is_beside: it only stood next to the tree you hit}
+## what: {tree, damage, is_big, is_beside: it only stood next to the tree you hit, by: a Worker, or null for you, from: where
+## they stand}
 signal hit(what: Dictionary)
 ## The logs are in your bag at once.
 signal felled(tree: int, logs: int)
@@ -15,9 +16,20 @@ enum Stage { BIG, STUMP, YOUNG, GONE }
 
 const SKILL := "woodcutting"
 const FALLEN := "fallen_oak"
+const BESIDE := 1.15  # metres from the middle of the tree
+const IN_FRONT := 0.12
+## Where you stand for a fallen tree over the path: in front of it.
+const BEFORE_FALLEN := Vector2(0.7, 1.3)
+## How much of the path a fallen tree closes, in metres.
+const FALLEN_SIZE := Vector2(6.0, 1.0)
+## Rather walk this much further than stand where somebody is.
+const TAKEN := 100.0
 
 var map: GroundMap
 var axe := ForestAxe.new()
+var helpers: ForestHelpers
+## The tree you chop or walk to, or -1.
+var your_tree := -1
 ## Where you stood the last time, in metres.
 var you_at: Vector2
 ## {id, kind, foot: where it stands, in metres, stage, health, most: its health when it is whole, grows_in,
@@ -25,6 +37,8 @@ var you_at: Vector2
 var trees: Array[Dictionary] = []
 
 var _content: Dictionary = AreaList.content("forest")
+var _paths: ForestPaths
+var _trees_in: Dictionary[String, Array] = {}
 
 
 func set_up() -> void:
@@ -38,6 +52,7 @@ func set_up() -> void:
 	for path: Dictionary in _content.closed_paths:
 		_add(path.id, FALLEN, Vector2(path.at[0], path.at[1]), float(path.health), int(path.level))
 	you_at = start()
+	helpers = ForestHelpers.new(self)
 
 
 ## Where you come into the Forest.
@@ -51,6 +66,74 @@ func _add(id: String, kind: String, foot: Vector2, health: float, level: int) ->
 
 func status() -> String:
 	return "Woodcutting level %d" % skills.level(SKILL)
+
+
+## The way around everything. Made when someone needs it, as it takes a moment.
+func paths() -> ForestPaths:
+	if _paths == null:
+		_paths = ForestPaths.new(map, start())
+		for number: int in trees.size():
+			if is_fallen(number):
+				_paths.close(_fallen_area(number), is_standing(number))
+	return _paths
+
+
+## {way: the places to walk past, empty when you are there, side: -1 or 1}, or {} when you can't get there. The side
+## where nobody stands goes first, and then the nearest one.
+func way_to_tree(from: Vector2, tree: int) -> Dictionary:
+	var foot: Vector2 = trees[tree].foot
+	var away := BEFORE_FALLEN if is_fallen(tree) else Vector2(BESIDE, IN_FRONT)
+	var best := {}
+	var shortest := INF
+	for side: int in [-1, 1]:
+		var place := foot + Vector2(side * away.x, away.y)
+		if not paths().can_stand(place):
+			continue
+		var way := paths().way(from, place)
+		if way.is_empty() or not way[-1].is_equal_approx(place):
+			continue  # something lies in between
+		var far := ForestPaths.length(from, way) + (TAKEN if helpers.is_taken(tree, side) else 0.0)
+		if far < shortest:
+			shortest = far
+			best = {"way": PackedVector2Array() if from.distance_to(place) < 0.05 else way, "side": side}
+	return best
+
+
+func clearings() -> Array:
+	return _content.clearings
+
+
+func clearing(clearing_id: String) -> Dictionary:
+	for found: Dictionary in _content.clearings:
+		if found.id == clearing_id:
+			return found
+	return _content.clearings[0]
+
+
+## If you chopped the way there free.
+func is_clearing_open(clearing_id: String) -> bool:
+	var behind: String = clearing(clearing_id).get("behind", "")
+	return behind == "" or trees.any(func(tree: Dictionary) -> bool: return tree.id == behind and tree.stage == Stage.GONE)
+
+
+func trees_in(clearing_id: String) -> Array[int]:
+	if not _trees_in.has(clearing_id):
+		var data := clearing(clearing_id)
+		var found: Array[int] = []
+		for number: int in trees.size():
+			if not is_fallen(number) and trees[number].foot.y >= float(data.from) and trees[number].foot.y < float(data.until):
+				found.append(number)
+		_trees_in[clearing_id] = found
+	return _trees_in[clearing_id]
+
+
+## The kinds of tree that grow there, the most special one first.
+func kinds_in(clearing_id: String) -> Array[String]:
+	var found: Array[String] = []
+	for kind: String in _content.trees:
+		if trees_in(clearing_id).any(func(tree: int) -> bool: return trees[tree].kind == kind):
+			found.push_front(kind)
+	return found
 
 
 func tree_data(tree: int) -> Dictionary:
@@ -79,30 +162,74 @@ func health_share(tree: int) -> float:
 func chop(tree: int, times: float, is_big := false) -> void:
 	_damage(tree, axe.power() * times, is_big, false)
 	if is_big:
-		for other: int in trees.size():
-			if other != tree and trees[other].foot.distance_to(trees[tree].foot) <= float(_content.swing.beside_reach):
-				_damage(other, axe.power() * times * float(_content.swing.beside), true, true)
+		for other: int in beside(tree):
+			_damage(other, axe.power() * times * float(_content.swing.beside), true, true)
+		helpers.talents.cheer()
 
 
-func _damage(tree: int, damage: float, is_big: bool, is_beside: bool) -> void:
+## A swing of a Worker.
+func strike(tree: int, damage: float, by: Worker, from: Vector2) -> void:
+	_damage(tree, damage, false, false, by, from)
+
+
+## The trees that stand close to this one, the nearest first.
+func beside(tree: int) -> Array[int]:
+	var foot: Vector2 = trees[tree].foot
+	var found: Array[int] = []
+	for other: int in trees.size():
+		if other != tree and is_standing(other) and not is_fallen(other) and trees[other].foot.distance_to(foot) <= float(_content.swing.beside_reach):
+			found.append(other)
+	found.sort_custom(func(one: int, two: int) -> bool: return trees[one].foot.distance_to(foot) < trees[two].foot.distance_to(foot))
+	return found
+
+
+## A stump becomes a young tree at once.
+func grow_now(tree: int) -> void:
+	if trees[tree].stage == Stage.STUMP:
+		trees[tree].grows_in = 0.0
+
+
+func _fallen_area(tree: int) -> Rect2:
+	return Rect2(trees[tree].foot - FALLEN_SIZE / 2.0, FALLEN_SIZE)
+
+
+func _damage(tree: int, damage: float, is_big: bool, is_beside: bool, by: Worker = null, from := you_at) -> void:
 	if not can_chop(tree):
 		return
 	trees[tree].health -= damage
-	hit.emit({"tree": tree, "damage": damage, "is_big": is_big, "is_beside": is_beside})
+	hit.emit({"tree": tree, "damage": damage, "is_big": is_big, "is_beside": is_beside, "by": by, "from": from})
 	if trees[tree].health > 0.001:
 		return
 	var data := tree_data(tree)
 	trees[tree].stage = Stage.GONE if is_fallen(tree) else Stage.STUMP
 	trees[tree].grows_in = INF if is_fallen(tree) else float(data.stump_for)
-	earn(data.log, int(data.logs))
-	felled.emit(tree, int(data.logs))
+	var logs := int(data.logs) if by == null else helpers.logs_from(by, int(data.logs))
+	earn(data.log, logs)
+	helpers.share_felled(tree, by, logs)
+	felled.emit(tree, logs)
 	if is_fallen(tree):
+		paths().close(_fallen_area(tree), false)
 		path_opened.emit(tree)
-	skills.add(SKILL, book.more(Book.EXPERIENCE, int(data.experience)))
+	var experience := book.more(Book.EXPERIENCE, int(data.experience))
+	skills.add(SKILL, experience if by == null or your_tree == tree else helpers.half(experience))
+
+
+func begin() -> void:
+	helpers.begin()
+
+
+func start_counting(seconds := 0.0) -> void:
+	super(seconds)
+	your_tree = -1
+	helpers.start_counting()
+
+
+func stop_counting() -> Dictionary:
+	return helpers.stop_counting()
 
 
 func seconds_to_next() -> float:
-	var next := INF
+	var next := helpers.seconds_to_next()
 	for tree: Dictionary in trees:
 		if tree.stage in [Stage.STUMP, Stage.YOUNG]:
 			next = minf(next, maxf(0.0, tree.grows_in))
@@ -110,6 +237,7 @@ func seconds_to_next() -> float:
 
 
 func run(seconds: float) -> void:
+	helpers.run(seconds)
 	for number: int in trees.size():
 		var tree := trees[number]
 		if tree.stage in [Stage.BIG, Stage.GONE]:
@@ -139,6 +267,7 @@ func to_data() -> Dictionary:
 
 func from_data(data: Dictionary) -> void:
 	axe.sharpened = int(data.get("sharpened", 0))
+	_paths = null
 	var you: Array = data.get("you", [])
 	if you.size() == 2:
 		you_at = Vector2(you[0], you[1])

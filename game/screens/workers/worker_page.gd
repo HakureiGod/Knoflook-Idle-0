@@ -8,6 +8,7 @@ signal changed
 
 const BIG := 2  # times the normal size of a picture
 const DONE_COLOR := Color("5ff2c8")
+const WARN_COLOR := Color("ff9d3f")
 const DIM := Color(0.62, 0.64, 0.7)
 
 var _worker: Worker
@@ -50,6 +51,12 @@ func refresh() -> void:
 	back.pressed.connect(left.emit)
 	_lines.add_child(back)
 	_lines.add_child(_about())
+	if WorkerJob.is_needed():
+		var job := WorkerJob.new(_worker, _pixel)
+		job.changed.connect(func() -> void:
+			changed.emit()
+			refresh.call_deferred())
+		_lines.add_child(job)
 	if WorkerGear.is_needed(Session.game.gear):
 		var gear := WorkerGear.new(_worker, _pixel)
 		gear.changed.connect(func() -> void:
@@ -67,6 +74,11 @@ func _process(_delta: float) -> void:
 	_level.text = "Level %d" % _worker.level() + ("" if progress.needs == 0 else "   %s of %s" % [
 		NumberText.short(progress.have), NumberText.short(progress.needs)])
 	_bar.value = 1.0 if progress.needs == 0 else float(progress.have) / progress.needs
+	if _worker.job == WorkerJob.FOREST:
+		var helpers: ForestHelpers = Session.game.area("forest").helpers
+		_facts.text = "Speed %d%% of yours\nStrength %d%%\n%s tree%s, %s logs" % [roundi(100.0 / helpers.hit_seconds(_worker)),
+			roundi(helpers.damage(_worker) * 100.0), NumberText.short(_worker.trees), "" if _worker.trees == 1 else "s", NumberText.short(_worker.logs)]
+		return
 	var speed := float(AreaList.content("mine").helper.percent) * _worker.speed()
 	_facts.text = "Speed %d%% of yours\nStrength %d%%\n%s blocks, %s ore" % [
 		roundi(speed), roundi(_worker.damage() * 100.0), NumberText.short(_worker.blocks), NumberText.short(_worker.ores)]
@@ -85,7 +97,7 @@ func _about() -> Control:
 	row.add_child(words)
 	WorkersList.add_text(words, _worker.name, WorkersList.NAME_COLOR)
 	WorkersList.add_text(words, _worker.rarity_data().name, Color(_worker.rarity_data().color))
-	WorkersList.add_text(words, "%s: %s" % [_worker.trait_data().name, _worker.trait_data().text.to_lower()], PixelTheme.TEXT_COLOR)
+	WorkersList.add_text(words, "%s: %s" % [_worker.trait_data().name, _worker.trait_text().to_lower()], PixelTheme.TEXT_COLOR)
 	for part: Control in [_level, _bar, _facts]:
 		words.add_child(part)
 	return card
@@ -109,7 +121,7 @@ func _add_step(step: int) -> void:
 
 func _talent(step: int, id: String, is_reached: bool) -> Button:
 	var button := Button.new()
-	button.text = "%s\n%s" % [Worker.talent_data(id).name, Worker.talent_text(id)]
+	button.text = "%s\n%s" % [Worker.talent_data(id).name, Worker.talent_text(id, _worker.job)]
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size.x = 1.0

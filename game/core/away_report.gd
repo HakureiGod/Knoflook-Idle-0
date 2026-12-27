@@ -35,6 +35,13 @@ static func ores_in(report: Dictionary) -> int:
 static func _merge_stories(old: Dictionary, new: Dictionary) -> Dictionary:
 	if old.is_empty() or new.is_empty():
 		return old if new.is_empty() else new
+	if old.has("crew") and new.has("crew"):
+		var told := new.duplicate(true)
+		for worker: Dictionary in told.crew:
+			for before: Dictionary in old.crew:
+				if int(before.number) == int(worker.number):
+					worker.was = before.was
+		return told
 	if not old.has("from"):  # only the mine tells how deep you went
 		return new
 	var both := new.duplicate(true)

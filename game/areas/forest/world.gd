@@ -28,6 +28,7 @@ var _trees: SpriteBatch
 var _people: SpriteBatch
 var _still: Array[Dictionary]
 var _shadows: GroundShadows
+var crew: ForestCrewShow
 var _focus := Vector2.ZERO
 ## For each tree: {falls_for, side, shakes_for, pops_for}. A tree that doesn't fall has a falls_for of -1.
 var _moves: Array[Dictionary] = []
@@ -46,6 +47,8 @@ func _init(rules: ForestRules, you: ForestYou) -> void:
 		_moves.append({"falls_for": -1.0, "side": 1, "shakes_for": 9.0, "pops_for": 9.0})
 	add_child(_trees)
 	dress()
+	crew = ForestCrewShow.new(rules, _light)
+	add_child(crew)
 	add_child(camera)
 	_focus = _kept_inside(you.at)
 	_shadows = GroundShadows.new(_still)
@@ -73,7 +76,8 @@ func pass_time(delta: float) -> void:
 		_show_tree(number, delta)
 	_people.move(0, Vector3(_you.at.x, _you.hop(), _you.at.y))
 	_people.show_picture(0, ForestPictures.pose_name(_pose(), _you.faces_right))
-	_ground.set_feet(PackedVector2Array([_you.at]))
+	crew.pass_time(delta)
+	_ground.set_feet(PackedVector2Array([_you.at]) + crew.feet())
 	_focus = _focus.lerp(_kept_inside(_you.at), 1.0 - exp(-VIEW_SPEED * delta))
 	# On whole art pixels, so the ground doesn't shimmer while it moves.
 	var place := _focus.snapped(FieldCamera.metres_per_pixel())
@@ -152,14 +156,10 @@ func _show_tree(number: int, delta: float) -> void:
 	_trees.show_picture(number, ForestPictures.of(tree.kind, picture))
 
 
-## The tree leans away from you.
-func _side_of(tree: int) -> int:
-	return 1 if _rules.trees[tree].foot.x >= _you.at.x else -1
-
-
 func _on_hit(what: Dictionary) -> void:
 	_moves[what.tree].shakes_for = 0.0
-	_moves[what.tree].side = _side_of(what.tree)
+	# It leans away from whoever hit it.
+	_moves[what.tree].side = 1 if _rules.trees[what.tree].foot.x >= what.from.x else -1
 
 
 func _on_felled(tree: int, _logs: int) -> void:
@@ -168,7 +168,6 @@ func _on_felled(tree: int, _logs: int) -> void:
 		broke.emit(tree, 0)
 		return
 	_moves[tree].falls_for = 0.0
-	_moves[tree].side = _side_of(tree)
 
 
 func _on_grown(tree: int) -> void:

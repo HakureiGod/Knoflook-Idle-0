@@ -12,11 +12,18 @@ var experience := 0
 var job := ""
 var blocks := 0
 var ores := 0
+var trees := 0
+var logs := 0
+## What you told them to do in their area, such as which trees to chop. The area knows what is in it.
+var order: Dictionary = {}
+## Seconds they used their axe since it was sharp, and how often you sharpened it.
+var axe_used := 0.0
+var axe_sharpened := 0
 ## The talent you chose at each step, or "".
 var talents: Array[String] = ["", "", "", ""]
 
 ## What they wear: {piece: the gear, or ""}. See Crew.give.
-var wears: Dictionary[String, String] = {"pickaxe": "", "helmet": ""}
+var wears: Dictionary[String, String] = {"pickaxe": "", "helmet": "", "axe": ""}
 
 ## _totals[level]: all the experience a level takes, counted from level 1.
 static var _totals: PackedInt64Array = []
@@ -33,6 +40,11 @@ static func from_data(data: Dictionary) -> Worker:
 	worker.job = data.get("job", "")
 	worker.blocks = int(data.get("blocks", 0))
 	worker.ores = int(data.get("ores", 0))
+	worker.trees = int(data.get("trees", 0))
+	worker.logs = int(data.get("logs", 0))
+	worker.order = data.get("order", {}).duplicate()
+	worker.axe_used = float(data.get("axe_used", 0.0))
+	worker.axe_sharpened = int(data.get("axe_sharpened", 0))
 	var chosen: Array = data.get("talents", [])
 	for step: int in mini(chosen.size(), worker.talents.size()):
 		worker.talents[step] = chosen[step]
@@ -43,7 +55,8 @@ static func from_data(data: Dictionary) -> Worker:
 
 func to_data() -> Dictionary:
 	return {"name": name, "color": color, "face": face, "rarity": rarity, "trait": trait_id, "experience": experience,
-		"job": job, "blocks": blocks, "ores": ores, "talents": talents.duplicate(), "wears": wears.duplicate()}
+		"job": job, "blocks": blocks, "ores": ores, "talents": talents.duplicate(), "wears": wears.duplicate(),
+		"trees": trees, "logs": logs, "order": order.duplicate(), "axe_used": axe_used, "axe_sharpened": axe_sharpened}
 
 
 func level() -> int:
@@ -101,6 +114,33 @@ func gear_times(of: String) -> float:
 	return times
 
 
+## Seconds their axe stays sharp. Each time you sharpen it a bit shorter.
+func axe_lasts() -> float:
+	var axe := Gear.data(wears.axe)
+	return 0.0 if axe.is_empty() else float(axe.hours) * 3600.0 * maxf(float(axe.least), pow(float(axe.shorter), axe_sharpened))
+
+
+## 1 is sharp and 0 is worn.
+func axe_share() -> float:
+	return 0.0 if wears.axe == "" else clampf(1.0 - axe_used / axe_lasts(), 0.0, 1.0)
+
+
+func is_axe_worn() -> bool:
+	return wears.axe != "" and axe_share() <= 0.0
+
+
+func sharpen_cost() -> int:
+	return roundi(float(Gear.data(wears.axe).get("sharpen", 0)) * (1.0 + axe_sharpened * 0.5))
+
+
+func sharpen_axe(bag: Bag) -> bool:
+	if wears.axe == "" or axe_used <= 0.0 or not bag.take({Bag.GOLD: sharpen_cost()}):
+		return false
+	axe_used = 0.0
+	axe_sharpened += 1
+	return true
+
+
 ## How good the metal of a piece they wear is: 1 for copper, and 0 for nothing.
 func rank_of(piece: String) -> int:
 	return int(Gear.data(wears[piece]).get("rank", 0))
@@ -132,12 +172,12 @@ static func talent_data(id: String) -> Dictionary:
 
 
 ## What it does, with its numbers filled in.
-static func talent_text(id: String) -> String:
+static func talent_text(id: String, area := "") -> String:
 	var numbers := {}
 	for key: String in talent_data(id):
 		var value: Variant = talent_data(id)[key]
 		numbers[key] = int(value) if value is float and value == floorf(value) else value
-	return talent_data(id).text.format(numbers)
+	return _text_for(area, talent_data(id)).format(numbers)
 
 
 func is_reached(step: int) -> bool:
@@ -167,6 +207,16 @@ func choose_talent(step: int, id: String, bag: Bag) -> bool:
 ## {name, text, and what it does}.
 func trait_data() -> Dictionary:
 	return Content.file("workers").traits.get(trait_id, {})
+
+
+## What their trait does where they work.
+func trait_text() -> String:
+	return _text_for(job, trait_data())
+
+
+## Some things do something else with trees than with stone.
+static func _text_for(area: String, data: Dictionary) -> String:
+	return data.get("tree_text", data.text) if area == "forest" else data.text
 
 
 ## {name, color}.

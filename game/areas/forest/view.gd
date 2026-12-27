@@ -28,6 +28,8 @@ var _shakes := 0.0
 ## Seconds since each tree was hit, for the bar over it.
 var _hit_for: Array[float] = []
 var _is_good := false
+## Who hit each tree last: a Worker, or null for you.
+var _last_by: Array[Worker] = []
 ## Your finger is down on the ground: you walk to it.
 var _is_held := false
 var _finger := Vector2.ZERO
@@ -36,11 +38,12 @@ var _follows_in := 0.0
 
 func set_rules(area_rules: AreaRules) -> void:
 	super(area_rules)
-	_you = ForestYou.new(rules, ForestPaths.new(rules.map, rules.start()))
+	_you = ForestYou.new(rules)
 	_world = ForestWorld.new(rules, _you)
-	_effects = ForestEffects.new(_world, _you)
+	_effects = ForestEffects.new(_world)
 	_hit_for.resize(rules.trees.size())
 	_hit_for.fill(BAR_FOR)
+	_last_by.resize(rules.trees.size())
 	view.add_world(_world)
 	var layer := CanvasLayer.new()
 	layer.add_child(_over)
@@ -54,7 +57,7 @@ func set_rules(area_rules: AreaRules) -> void:
 	_you.swing.too_early.connect(func() -> void: _effects.say(_you.at, 30.0, "Too early", EARLY))
 	_world.hit_ground.connect(_on_hit_ground)
 	_world.broke.connect(_on_broke)
-	_effects.log_came.connect(func() -> void: Sounds.play("pick", 0.7))
+	_effects.log_came.connect(func(from: Vector2) -> void: _play("pick", from, 0.7))
 	for button: TabButton in [_bag, _axe]:
 		button.size_flags_horizontal = Control.SIZE_FILL
 		add_child(button)
@@ -112,6 +115,11 @@ func _tree_at(at: Vector2) -> int:
 	return found
 
 
+## Nobody has to leave a tree to you any more.
+func _exit_tree() -> void:
+	rules.your_tree = ForestYou.NONE
+
+
 func _process(delta: float) -> void:
 	if is_covered:
 		return
@@ -145,6 +153,7 @@ func _draw_over() -> void:
 			_over.draw_rect(Rect2(at - Vector2.ONE, BAR + Vector2(2, 2)), Color.BLACK)
 			_over.draw_rect(Rect2(at, Vector2(ceilf(BAR.x * rules.health_share(number)), BAR.y)), GOOD)
 	_effects.draw(_over)
+	_world.crew.draw_signs(_over, _world)
 	if _you.is_chopping:
 		_draw_row()
 
@@ -161,6 +170,12 @@ func _draw_row() -> void:
 			(BIG if number == most - 1 else GOOD) if number < _you.swing.row else Color("3a4658"))
 
 
+## Quiet, or not at all when it happens where you can't see it.
+func _play(sound: String, place: Vector2, loud: float) -> void:
+	if Rect2(Vector2.ZERO, _over.get_viewport_rect().size).grow(30.0).has_point(_world.on_screen(place)):
+		Sounds.play(sound, loud)
+
+
 func _shake(pixels: float) -> void:
 	_shakes = pixels
 	_shakes_for = 0.0
@@ -168,8 +183,14 @@ func _shake(pixels: float) -> void:
 
 func _on_hit(what: Dictionary) -> void:
 	_hit_for[what.tree] = 0.0
+	_last_by[what.tree] = what.by
 	var foot: Vector2 = rules.trees[what.tree].foot
-	var side := 1 if foot.x >= _you.at.x else -1
+	var side := 1 if foot.x >= what.from.x else -1
+	if what.by:
+		_effects.leaves(rules.tree_data(what.tree), foot, 40.0, 12.0, 2)
+		_effects.chips(foot, side, 2)
+		_play("chop", foot, 0.35)
+		return
 	_effects.leaves(rules.tree_data(what.tree), foot, 14.0 if rules.is_fallen(what.tree) else 40.0, 12.0, 8 if what.is_big else 4 if _is_good else 2)
 	if what.is_beside:
 		return
@@ -187,7 +208,7 @@ func _on_hit(what: Dictionary) -> void:
 
 func _on_felled(tree: int, _logs: int) -> void:
 	if not rules.is_fallen(tree):
-		Sounds.play("timber")
+		_play("timber", rules.trees[tree].foot, 1.0 if _last_by[tree] == null else 0.4)
 
 
 func _on_path_opened(tree: int) -> void:
@@ -199,14 +220,17 @@ func _on_path_opened(tree: int) -> void:
 
 
 func _on_hit_ground(tree: int, side: int) -> void:
-	Sounds.play("tree_falls")
-	Input.vibrate_handheld(120)
-	_shake(3.0)
+	_play("tree_falls", rules.trees[tree].foot, 1.0 if _last_by[tree] == null else 0.4)
+	if _last_by[tree] == null:
+		Input.vibrate_handheld(120)
+		_shake(3.0)
 	_effects.leaves(rules.tree_data(tree), rules.trees[tree].foot + Vector2(side * 2.2, 0.0), 6.0, 18.0, 18)
 
 
 func _on_broke(tree: int, side: int) -> void:
-	Sounds.play("break", 0.6)
+	_play("break", rules.trees[tree].foot, 0.6 if _last_by[tree] == null else 0.3)
+	var by := _last_by[tree]
+	var to := func() -> Vector2: return _you.at if by == null else rules.helpers.shown(by).at
 	var logs := int(rules.tree_data(tree).logs)
-	_effects.drop_logs(Content.item(rules.tree_data(tree).log).picture, rules.trees[tree].foot, side, logs)
+	_effects.drop_logs(Content.item(rules.tree_data(tree).log).picture, to, rules.trees[tree].foot, side, logs)
 	_effects.say(rules.trees[tree].foot + Vector2(side * 1.4, 0.0), 22.0, "+%d %s" % [logs, "logs" if logs > 1 else "log"], PLAIN)

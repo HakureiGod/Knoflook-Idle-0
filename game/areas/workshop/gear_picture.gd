@@ -27,6 +27,8 @@ static func _make(id: String) -> Texture2D:
 	match data.piece:
 		"pickaxe":
 			return MinePickaxePicture.make("", "", "", METALS.find(data.metal))
+		"axe":
+			return AxePicture.make(data.metal)
 		"helmet":
 			var worn := Art.picture("armour_%s_helmet_stand" % data.metal).get_image()
 			return Outline.around(ImageTexture.create_from_image(worn.get_region(worn.get_used_rect())), Color.BLACK)

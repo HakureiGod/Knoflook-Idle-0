@@ -13,7 +13,7 @@ var _scroll := ScrollContainer.new()
 var _cards := VBoxContainer.new()
 var _page: WorkerPage
 var _pixel := 1
-## What changes while you look: {worker, level, bar, done, choice}.
+## What changes while you look: {worker, level, job, bar, done, choice}.
 var _live: Array[Dictionary] = []
 
 
@@ -68,7 +68,11 @@ func _process(_delta: float) -> void:
 		var progress := worker.progress()
 		card.level.text = "Level %d" % worker.level()
 		card.bar.value = 1.0 if progress.needs == 0 else float(progress.have) / progress.needs
-		card.done.text = "%s blocks, %s ore" % [NumberText.short(worker.blocks), NumberText.short(worker.ores)]
+		card.done.text = "%s tree%s, %s logs" % [NumberText.short(worker.trees), "" if worker.trees == 1 else "s", NumberText.short(worker.logs)] if worker.job == WorkerJob.FOREST \
+			else "%s blocks, %s ore" % [NumberText.short(worker.blocks), NumberText.short(worker.ores)]
+		var trouble := _trouble(worker)
+		card.job.text = trouble if trouble != "" else _job(worker)
+		card.job.add_theme_color_override("font_color", SOFT_COLOR if trouble == "" else WorkerPage.WARN_COLOR)
 		card.choice.visible = worker.has_choice()
 
 
@@ -95,10 +99,10 @@ func _card(worker: Worker) -> Control:
 	bar.custom_minimum_size.y = 5 * _pixel
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.add_child(bar)
-	add_text(words, "Digs in the mine" if worker.job == "mine" else "Rides the Drill" if worker.job == MineDrill.JOB else "Has no job yet", SOFT_COLOR)
+	var job := add_text(words, "", SOFT_COLOR)
 	var done := add_text(words, "", SOFT_COLOR)
 	var choice := add_text(words, "Choose a talent!", WorkerPage.DONE_COLOR)
-	_live.append({"worker": worker, "level": level, "bar": bar, "done": done, "choice": choice})
+	_live.append({"worker": worker, "level": level, "job": job, "bar": bar, "done": done, "choice": choice})
 	# The whole card is a button.
 	var button := Button.new()
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -107,6 +111,18 @@ func _card(worker: Worker) -> Control:
 	button.pressed.connect(show_page.bind(worker))
 	card.add_child(button)
 	return card
+
+
+static func _job(worker: Worker) -> String:
+	if worker.job == WorkerJob.FOREST:
+		var forest: ForestRules = Session.game.area("forest")
+		return "Chops %s" % forest.clearing(ForestHelpers.order(worker).clearing).where
+	return "Digs in the mine" if worker.job == "mine" else "Rides the Drill" if worker.job == MineDrill.JOB else "Has no job yet"
+
+
+## What is wrong in the Forest, or "".
+static func _trouble(worker: Worker) -> String:
+	return (Session.game.area("forest") as ForestRules).helpers.trouble_text(worker) if worker.job == WorkerJob.FOREST else ""
 
 
 static func picture_of(worker: Worker, pixel: int) -> TextureRect:

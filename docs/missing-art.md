@@ -196,3 +196,5 @@ Their bodies and faces are yours. Made in code or borrowed for now:
 | A waving hand (`game/areas/mine/crew_digger.gd`) | 5 x 5 |
 | A pile of fallen rocks, now your darkest blocks with cracks | 32 x 32 each, 4 of them |
 | A thrown rock (`game/areas/mine/helper_show.gd`), now a piece of a block with an outline | 9 x 9 |
+| The crew axes in copper, bronze and iron: your axe, recoloured (`game/screens/workers/axe_picture.gd`) | 14 x 17 |
+| The small sign above a Worker in the Forest who stopped or has a worn axe (`game/areas/forest/crew_show.gd`) | 20 x 23 |

@@ -8,7 +8,7 @@ var _rules: WorkshopRules
 var _chosen := ""
 var _kind := ""
 var _tabs := HFlowContainer.new()
-var _things := HBoxContainer.new()
+var _things := HFlowContainer.new()
 var _name: Label
 var _about: Label
 var _cost := HBoxContainer.new()
@@ -29,11 +29,11 @@ func _init(rules: WorkshopRules, pixel_size: int) -> void:
 	lines.add_child(_cost)
 	_cost.custom_minimum_size.y = 13 * pixel
 	_tabs.alignment = FlowContainer.ALIGNMENT_CENTER
-	for row: HBoxContainer in [_things, _cost]:
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_things.add_theme_constant_override("separation", 2 * pixel)
+	_things.alignment = FlowContainer.ALIGNMENT_CENTER
+	_cost.alignment = BoxContainer.ALIGNMENT_CENTER
 	for way: String in ["h_separation", "v_separation"]:
 		_tabs.add_theme_constant_override(way, 2 * pixel)
+		_things.add_theme_constant_override(way, 2 * pixel)
 	_time = add_text("")
 	_make.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_make.pressed.connect(_on_make)
@@ -130,7 +130,7 @@ func _refresh() -> void:
 		FurnaceWindow.clear(_cost)
 	else:
 		FurnaceWindow.show_needs(_cost, data.needs, _rules.bag, pixel)
-	_time.text = "" if is_busy else "Every Worker has one" if is_done and data.kind == "workers" else "" if is_done \
+	_time.text = "" if is_busy else "One lies ready on the Workers tab" if is_done and data.get("piece", "") == "axe" else "Every Worker has one" if is_done and data.kind == "workers" else "" if is_done \
 		else "The Anvil is busy" if _rules.forging() != "" else "Takes %s" % NumberText.clock(float(data.seconds))
 	_make.text = "Busy" if is_busy else "Yours" if is_done else "Make"
 	FurnaceWindow.switch(_make, _rules.can_forge(_chosen))

@@ -21,7 +21,7 @@ func _forest() -> ForestRules:
 ## Chops one tree until it falls, and returns the seconds it took.
 func _chop(rules: ForestRules, taps: bool) -> float:
 	var oak := _oak(rules)
-	var you := ForestYou.new(rules, ForestPaths.new(rules.map, rules.start()))
+	var you := ForestYou.new(rules)
 	you.go_chop(oak)
 	while not you.is_chopping:
 		you.pass_time(STEP)
@@ -52,8 +52,8 @@ func test_the_clearing_is_whole() -> void:
 	var rules := _forest()
 	check(rules.map.errors.is_empty(), "map: %s" % [rules.map.errors])
 	_open_paths(rules)
-	var paths := ForestPaths.new(rules.map, rules.start())
-	var you := ForestYou.new(rules, paths)
+	var paths := rules.paths()
+	var you := ForestYou.new(rules)
 	for tree: int in rules.trees.size():
 		you.go_chop(tree)
 		if rules.is_fallen(tree):
@@ -69,10 +69,10 @@ func test_the_clearing_is_whole() -> void:
 
 func test_walking_ends_near_where_you_tapped() -> void:
 	var rules := _forest()
-	var paths := ForestPaths.new(rules.map, rules.start())
+	var paths := rules.paths()
 	var luck := RandomNumberGenerator.new()
 	luck.seed = 3
-	var you := ForestYou.new(rules, paths)
+	var you := ForestYou.new(rules)
 	for number: int in 60:
 		you.walk_to(Vector2(luck.randf_range(-3.0, 49.0), luck.randf_range(-3.0, 123.0)))
 		var goal := you.goal()
@@ -146,8 +146,8 @@ func test_a_tree_gives_logs_and_grows_back() -> void:
 
 func test_a_fallen_tree_closes_the_path() -> void:
 	var rules := _forest()
-	var paths := ForestPaths.new(rules.map, rules.start())
-	var you := ForestYou.new(rules, paths)
+	var paths := rules.paths()
+	var you := ForestYou.new(rules)
 	var fallen := range(rules.trees.size()).filter(rules.is_fallen)
 	check_equal(fallen.size(), 2, "two closed paths")
 	var first: int = fallen[0]
@@ -172,7 +172,7 @@ func test_a_fallen_tree_closes_the_path() -> void:
 	check_equal(rules.trees[first].stage, ForestRules.Stage.GONE, "it never comes back")
 	var loaded := _forest()
 	loaded.from_data(JSON.parse_string(JSON.stringify(rules.to_data())))
-	var again := ForestYou.new(loaded, ForestPaths.new(loaded.map, loaded.start()))
+	var again := ForestYou.new(loaded)
 	check(loaded.trees[first].stage == ForestRules.Stage.GONE and loaded.is_standing(fallen[1]), "also after loading")
 	check(again.at.distance_to(you.at) < 0.1, "and you are where you were")
 

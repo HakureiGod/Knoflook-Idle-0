@@ -98,8 +98,19 @@ static func falling(number: int, side: int) -> String:
 
 ## You in every pose, to both sides.
 static func you(gear: Gear) -> Dictionary:
+	return _poses(WorkerPicture.you("left", gear), WorkerPicture.you("right", gear), Art.picture("axe"))
+
+
+## A Worker, who has no axe in the hand before you give one.
+static func worker(who: Worker) -> Dictionary:
+	return _poses(WorkerPicture.make(who.color, who.face, "left", who.armour()), WorkerPicture.make(who.color, who.face, "right", who.armour()),
+		AxePicture.make(who.metal_of("axe")) if who.wears.axe != "" else null)
+
+
+## axe: can be null.
+static func _poses(left: Texture2D, to_right: Texture2D, axe_picture: Texture2D) -> Dictionary:
 	var pictures: Dictionary = {}
-	var axe := Art.picture("axe").get_image()
+	var axe := axe_picture.get_image() if axe_picture else Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
 	axe.convert(Image.FORMAT_RGBA8)
 	for pose: String in POSES:
 		var held: Image = axe
@@ -107,7 +118,8 @@ static func you(gear: Gear) -> Dictionary:
 			held = _filled(axe, FLASH if pose == "flash" else FLASH_BIG)
 		var feet := Vector2(YOU_SIZE.x / 2.0, YOU_SIZE.y - 2.0)
 		for right: bool in [false, true]:
-			var body := WorkerPicture.you("right" if right else "left", gear).get_image()
+			var body := (to_right if right else left).get_image()
+			body.convert(Image.FORMAT_RGBA8)
 			var all := Image.create_empty(YOU_SIZE.x, YOU_SIZE.y, false, Image.FORMAT_RGBA8)
 			all.blit_rect(body, Rect2i(Vector2i.ZERO, body.get_size()), Vector2i(feet) - Vector2i(body.get_width() / 2, body.get_height()))
 			# Drawn for the left, where the blade goes first, and mirrored for the right.

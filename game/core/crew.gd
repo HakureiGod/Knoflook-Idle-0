@@ -48,6 +48,12 @@ func call_back(number: int, job: String) -> Worker:
 	return worker
 
 
+## Another job, next to whoever does it already.
+func set_job(worker: Worker, job: String) -> void:
+	worker.job = job
+	moved.emit()
+
+
 ## This one takes the job, and who had it gets theirs.
 func swap(worker: Worker, job: String) -> void:
 	for other: Worker in working_in(job):
@@ -70,9 +76,12 @@ func wearer(id: String, not_this: Worker) -> Worker:
 
 
 ## Puts it on them, from somebody else when none is free. "" takes it off.
+## An axe wears out, so it stays with one Worker, and a new one takes the place of the old one.
 func give(worker: Worker, piece: String, id: String, gear: Gear) -> bool:
-	if worker.wears[piece] == id:
+	if worker.wears[piece] == id and piece != "axe":
 		return false
+	if piece == "axe":
+		return _give_axe(worker, id, gear)
 	if id != "" and free_gear(id, gear) <= 0:
 		var other := wearer(id, worker)
 		if other == null:
@@ -80,6 +89,18 @@ func give(worker: Worker, piece: String, id: String, gear: Gear) -> bool:
 		other.wears[piece] = ""
 		dressed.emit(other)
 	worker.wears[piece] = id
+	dressed.emit(worker)
+	return true
+
+
+func _give_axe(worker: Worker, id: String, gear: Gear) -> bool:
+	if id == "" or free_gear(id, gear) <= 0:
+		return false
+	var old := worker.wears.axe
+	worker.wears.axe = id
+	worker.axe_used = 0.0
+	worker.axe_sharpened = 0
+	gear.lose(old)
 	dressed.emit(worker)
 	return true
 
@@ -97,7 +118,7 @@ static func gear_for(piece: String, gear: Gear) -> Array[String]:
 func can_dress(worker: Worker, gear: Gear) -> bool:
 	return worker.wears.keys().any(func(piece: String) -> bool:
 		return gear_for(piece, gear).any(func(id: String) -> bool:
-			return free_gear(id, gear) > 0 and Gear.data(id).rank > worker.rank_of(piece)))
+			return free_gear(id, gear) > 0 and Gear.data(id).rank > worker.rank_of(piece) and (piece != "axe" or worker.job == "forest")))
 
 
 func mark_seen() -> void:

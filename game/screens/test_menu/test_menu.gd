@@ -98,6 +98,12 @@ func _ready() -> void:
 		boss.is_dark = true
 		boss.health = 300
 		_message.text = "A few hits left. Go back now")
+	%Axe.pressed.connect(func() -> void:
+		if Session.game.crew.workers.is_empty():
+			_message.text = "Free a Worker first"
+			return
+		Session.game.gear.add("crew_copper_axe")
+		_message.text = "A crew axe. Give it on the Workers tab")
 	%Wood.pressed.connect(func() -> void:
 		var skills := Session.game.skills
 		var level := mini(skills.level(ForestRules.SKILL) + 3, Skills.highest_level())

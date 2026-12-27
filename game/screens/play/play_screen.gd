@@ -15,6 +15,7 @@ var _mine: AreaView
 var _workshop: AreaView
 var _area: AreaView
 var _area_window: GameWindow
+var _dot_in := 0.0
 var _note_left := 0.0
 var _coins := CoinFlight.new()
 var _shown_gold := 0.0
@@ -81,6 +82,20 @@ func _fit() -> void:
 	_workers.fit(pixel)
 	for tab: TabButton in [_mine_tab, _workers_tab, _workshop_tab, _surface_tab]:
 		tab.fit(pixel)
+		tab.make_narrow(pixel)
+	_tabs.add_theme_constant_override("separation", 2 * pixel)
+	%TabBox.remove_theme_stylebox_override("panel")
+	var box: StyleBox = %TabBox.get_theme_stylebox("panel").duplicate()
+	box.content_margin_left = pixel
+	box.content_margin_right = pixel
+	%TabBox.add_theme_stylebox_override("panel", box)
+	var words := 0.0
+	for tab: TabButton in _tabs.get_children():
+		tab.remove_theme_font_size_override("font_size")
+		words += PixelTheme.TEXT_FONT.get_string_size(tab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, PixelTheme.TEXT_SIZE * pixel).x + 2.0 * TabButton.NARROW * pixel
+	if words + 8.0 * pixel > size.x:  # a narrow phone: letters one step smaller
+		for tab: TabButton in _tabs.get_children():
+			tab.add_theme_font_size_override("font_size", PixelTheme.TEXT_SIZE * maxi(1, pixel - 1))
 	if _area:
 		_area.fit(pixel)
 
@@ -96,6 +111,12 @@ func _process(delta: float) -> void:
 	_mine.is_covered = is_instance_valid(_area_window)
 	if _area:
 		_area.is_covered = _mine.is_covered
+	if _workers.visible:
+		(Session.game.area("forest") as ForestRules).helpers.mark_seen()
+	_dot_in -= delta
+	if _dot_in <= 0.0:  # an axe wears out by itself
+		_dot_in = 1.0
+		_show_crew_dot()
 	_gold.show_number(NumberText.short(roundi(_shown_gold)))
 	%Status.text = (_area if _area else _workshop if _workshop.visible else _mine).rules.status()
 	_workshop_tab.show_dot(_workshop.rules.has_news() or Session.game.unlocks.is_new("workshop"))
@@ -272,7 +293,7 @@ func _tell_away() -> void:
 
 
 func _show_crew_dot() -> void:
-	_workers_tab.show_dot(Session.game.crew.has_new() or Session.game.crew.has_choice() or Session.game.crew.workers.any(
+	_workers_tab.show_dot((Session.game.area("forest") as ForestRules).helpers.has_news() or Session.game.crew.has_new() or Session.game.crew.has_choice() or Session.game.crew.workers.any(
 		func(worker: Worker) -> bool: return Session.game.crew.can_dress(worker, Session.game.gear)))
 
 

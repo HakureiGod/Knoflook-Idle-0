@@ -139,3 +139,12 @@ func _keep_connected(from: Vector2) -> void:
 		for x: int in _grid.region.size.x:
 			if not reached.has(Vector2i(x, y)):
 				_grid.set_point_solid(Vector2i(x, y))
+
+
+## From here along all these places, in metres.
+static func length(from: Vector2, way: PackedVector2Array) -> float:
+	var total := 0.0
+	for place: Vector2 in way:
+		total += from.distance_to(place)
+		from = place
+	return total

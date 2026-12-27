@@ -23,6 +23,10 @@ func _init(report: Dictionary, crew: Crew, pixel_size: int) -> void:
 		if not area.story.has("from"):
 			add_head(area.title)
 			_add_items(lines, area.items)
+			for told: Dictionary in area.story.get("crew", []):
+				_add_worker(crew.workers[int(told.number)], int(told.was))
+				if told.trouble != "":
+					add_text(told.trouble).add_theme_color_override("font_color", WorkerPage.WARN_COLOR)
 			if area.story.has("ready"):
 				add_text("%s is ready!" % AreaList.content(area.id).gear[area.story.ready].name).add_theme_color_override("font_color", GOOD_COLOR)
 		else:

@@ -20,7 +20,6 @@ const GO_FOR := 0.5
 const MOST := 90
 
 var _world: ForestWorld
-var _you: ForestYou
 var _look: Dictionary = AreaList.content("forest").look
 var _time := 0.0
 ## {at, speed, floor, color, size, age, lives, floats}. All in art pixels, seen from a place on the ground.
@@ -31,12 +30,11 @@ var _goal := Vector2.ZERO
 var _goal_for := 9.0
 
 ## A log arrived in your bag.
-signal log_came
+signal log_came(from: Vector2)
 
 
-func _init(world: ForestWorld, you: ForestYou) -> void:
+func _init(world: ForestWorld) -> void:
 	_world = world
-	_you = you
 
 
 func show_goal(place: Vector2) -> void:
@@ -64,11 +62,11 @@ func leaves(kind: Dictionary, place: Vector2, high: float, wide: float, count: i
 			Color(kind.leaves[randi() % 3]), randi_range(2, 3), randf_range(0.9, 1.7), true)
 
 
-## The tree lies here and breaks into logs.
-func drop_logs(picture: String, place: Vector2, side: int, count: int) -> void:
+## The tree lies here and breaks into logs. to: gives where whoever gets them is.
+func drop_logs(picture: String, to: Callable, place: Vector2, side: int, count: int) -> void:
 	for number: int in count:
 		var along := side * (0.7 + number * 0.75) if side else (number - (count - 1) / 2.0) * 0.6
-		_logs.append({"picture": picture, "place": place + Vector2(along, randf_range(-0.2, 0.3)), "age": -0.07 * number, "high": randf_range(12.0, 20.0)})
+		_logs.append({"picture": picture, "to": to, "place": place + Vector2(along, randf_range(-0.2, 0.3)), "age": -0.07 * number, "high": randf_range(12.0, 20.0)})
 
 
 func pass_time(delta: float) -> void:
@@ -88,7 +86,7 @@ func pass_time(delta: float) -> void:
 	for one: Dictionary in _logs:
 		one.age += delta
 		if one.age >= LOG_LIES + LOG_SLIDES:
-			log_came.emit()
+			log_came.emit(one.place)
 	_logs = _logs.filter(func(one: Dictionary) -> bool: return one.age < LOG_LIES + LOG_SLIDES)
 	for word: Dictionary in _words:
 		word.age += delta
@@ -146,7 +144,7 @@ func _draw_log(on: CanvasItem, one: Dictionary) -> void:
 	var hop := maxf(0.0, 1.0 - one.age / LOG_LIES * 1.3)
 	at.y -= roundf(one.high * sin(hop * PI))
 	var share := clampf((one.age - LOG_LIES) / LOG_SLIDES, 0.0, 1.0)
-	at = at.lerp(_world.on_screen(_you.at) - Vector2(0.0, 9.0), share * share)
+	at = at.lerp(_world.on_screen(one.to.call()) - Vector2(0.0, 9.0), share * share)
 	on.draw_texture(picture, (at - Vector2(picture.get_width() / 2.0, picture.get_height())).round())
 
 

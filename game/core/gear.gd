@@ -29,6 +29,13 @@ func add(id: String) -> void:
 		changed.emit()
 
 
+## One of these is gone, such as an old axe.
+func lose(id: String) -> void:
+	if has(id):
+		_owned.erase(id)
+		changed.emit()
+
+
 ## The highest number of this in all your own gear, such as "hearts". 0 when nothing has it.
 func best(of: String) -> int:
 	var found := 0

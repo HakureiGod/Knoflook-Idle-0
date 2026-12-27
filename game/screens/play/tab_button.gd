@@ -47,16 +47,18 @@ func show_chosen(chosen: bool) -> void:
 
 
 ## Less room beside the word, so more of them fit in a row.
-func make_narrow(pixel: int) -> void:
-	make_box_narrow(self, pixel)
+func make_narrow(pixel: int, room := NARROW) -> void:
+	make_box_narrow(self, pixel, room)
 
 
-static func make_box_narrow(button: Button, pixel: int) -> void:
-	await button.ready
+static func make_box_narrow(button: Button, pixel: int, room := NARROW) -> void:
+	if not button.is_node_ready():
+		await button.ready
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		button.remove_theme_stylebox_override(state)
 		var box: StyleBox = button.get_theme_stylebox(state).duplicate()
-		box.content_margin_left = NARROW * pixel
-		box.content_margin_right = NARROW * pixel
+		box.content_margin_left = room * pixel
+		box.content_margin_right = room * pixel
 		button.add_theme_stylebox_override(state, box)
 
 

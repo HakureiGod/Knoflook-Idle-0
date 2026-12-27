@@ -61,13 +61,16 @@ func shown(kind: String) -> Array[String]:
 		var data := gear_data(id)
 		if data.kind != kind or (data.has("once") and is_done(id)):
 			continue
+		if data.has("area") and not unlocks.is_open(data.area):
+			continue
 		if data.has("piece") and kind == "drill" and not gear.has("drill"):
 			continue
-		if not data.has("piece"):
+		if not data.has("piece") or data.piece == "axe":  # an axe wears out, so you may want any of them again
 			found.append(id)
 		elif not pieces.has(data.piece) or is_done(pieces[data.piece]):
 			pieces[data.piece] = id
-	return found + pieces.values()
+	var axes := found.filter(func(id: String) -> bool: return gear_data(id).get("piece", "") == "axe")
+	return found.filter(func(id: String) -> bool: return id not in axes) + pieces.values() + axes
 
 
 ## You never need more of this. Things for Workers: one for everybody, of this metal or a better one.
@@ -77,6 +80,8 @@ func is_done(id: String) -> bool:
 		return false
 	if data.kind != "workers":
 		return gear.has(id)
+	if data.piece == "axe":  # one lies ready, and you can always make another one after that
+		return crew.free_gear(id, gear) > 0
 	var count := 0
 	for other: String in gears():
 		var better := gear_data(other)
@@ -198,7 +203,18 @@ func take() -> String:
 
 ## Something waits for you here: gear to take, or enough bars for new gear. Not for things you use up.
 func has_news() -> bool:
-	return is_open() and (is_ready() or gears().any(func(id: String) -> bool: return not gear_data(id).has("is_item") and can_forge(id)))
+	return is_open() and (is_ready() or gears().any(func(id: String) -> bool: return not gear_data(id).has("is_item") and _is_wanted(id) and can_forge(id)))
+
+
+## Not an axe while everybody in the Forest has one that is as good.
+func _is_wanted(id: String) -> bool:
+	var data := gear_data(id)
+	if data.get("piece", "") != "axe":
+		return true
+	if not unlocks.is_open(data.area) or crew.workers.is_empty():
+		return false
+	var there := crew.working_in(data.area)
+	return there.any(func(worker: Worker) -> bool: return worker.rank_of("axe") < data.rank) if not there.is_empty() else data.rank == 1
 
 
 ## For the test menu.

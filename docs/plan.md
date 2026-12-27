@@ -588,6 +588,19 @@ Chosen by Dennis on 27 December 2026:
   - A worn axe is sharpened for gold. Each time it lasts a bit shorter, until you make a new one at the Anvil. Better
     metal lasts longer.
   - They can chop in the same clearing as you, or in another one.
+  - Their orders are on their page, on the Workers tab: the job, a clearing you opened, the kind of tree and the log limit.
+  - You see them walk and chop, in their own colour and with their own axe. The logs slide to them, and all go in your bag.
+  - They choose a tree where nobody is. If you tap theirs, you chop it together and it falls faster.
+  - The first axe is a copper one, made at the Anvil from copper bars and a few oak logs.
+  - Every trait and talent has a version for trees.
+  - The log limit is how many you have. They start again by themselves when you used some.
+  - Someone who stopped or has a worn axe: a red dot on the Workers tab, a line on their card, and a small sign above
+    their head in the Forest. No note at the top.
+  - Woodcutting: as in the mine. You get half of the experience from their trees, and all of it from a tree you chop
+    together. They get their own.
+- **Workers in the Forest, built (0.3.2-alpha).** Every Worker can chop there at the same time; the mine and the Drill keep
+  room for one, so there they swap. While you are away they chop at about a third of their speed. One night then brings
+  about 6,000 to 8,500 gold in logs with a copper or bronze axe, like a night in the mine; the price of logs went down for that.
 - **To find:** plants and mushrooms, animals (with a golden deer now and then), ruins and shrines, a travelling merchant.
 - **Day and night:** slowly from one to the other, with your lantern and glowing mushrooms in the dark. No weather yet.
 - **Sawmill:** beside the Furnace in the Workshop, and it works like the Furnace.
