@@ -6,10 +6,11 @@ extends RefCounted
 const AWAY := 208.0
 ## From the middle of this side.
 const MILL := -44.0
-const PILE := 18.0
+const PILE := -8.0
+const BENCH := 70.0
 ## Where you stand.
 const IDLE := 2.0
-const MOST_SHOWN := 8
+const MOST_SHOWN := 4
 const LOG_WAY := 50.0
 const DUST: Array[Color] = [Color("fff1c8"), Color("ead4aa"), Color("e4a672"), Color("b86f50")]
 
@@ -35,10 +36,16 @@ func saw() -> Vector2:
 	return Vector2(middle + MILL, floor_y - Art.picture("saw_table").get_height() - 1.0)
 
 
+func bench_top() -> Vector2:
+	return Vector2(middle + BENCH - 2.0, floor_y - Art.picture("workbench").get_height() + 7.0)
+
+
 func draw(on: CanvasItem, time: float) -> void:
 	_draw_pile(on)
 	if not _mill.has_place():
 		return
+	var bench := Art.picture("workbench")
+	on.draw_texture(bench, Vector2(middle + BENCH - bench.get_width() / 2.0, floor_y - bench.get_height() + 1.0))
 	if not _mill.is_built() and not _mill.is_building():
 		var sign_picture := Art.picture("saw_sign")
 		on.draw_texture(sign_picture, Vector2(middle + MILL - 17.0, floor_y - sign_picture.get_height() + 1.0))
@@ -91,10 +98,8 @@ func _draw_pile(on: CanvasItem) -> void:
 			if id.ends_with(kind):
 				for number: int in mini(_rules.bag.amount(id), MOST_SHOWN - pile.size()):
 					pile.append(id)
-		var wide := 0.0
 		for number: int in pile.size():
 			var picture := Art.picture(Content.item(pile[number]).picture)
-			wide = picture.get_width() + 1.0
 			var high := 6.0 if kind == "plank" else 11.0
-			on.draw_texture(picture, Vector2(x + (number % 2) * wide + (number / 2 % 2) * 2.0, floor_y - picture.get_height() + 1.0 - (number / 2) * high).round())
-		x += 2.0 * 19.0 + 4.0 if not pile.is_empty() else 0.0
+			on.draw_texture(picture, Vector2(x + number % 2 * 2.0, floor_y - picture.get_height() + 1.0 - number * high).round())
+		x += 21.0 if not pile.is_empty() else 0.0

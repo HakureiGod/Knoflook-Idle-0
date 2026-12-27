@@ -16,6 +16,12 @@ const METALS: Array[Dictionary] = [
 	{"b": Color("bf8848"), "c": Color("5f3f1a"), "d": Color("9a682d"), "e": Color("ead4aa")},
 	{"b": Color("aebccd"), "c": Color("4a586e"), "d": Color("7f90a8"), "e": Color("ffffff")},
 ]
+## A better handle, in the place of these letters.
+const WOODS: Dictionary[String, Dictionary] = {
+	"": {},
+	"oak": {"w": Color("b86f50"), "v": Color("ead4aa"), "y": Color("e4a672"), "z": Color("b86f50"), "k": Color("b86f50")},
+	"blue_oak": {"w": Color("7a5c86"), "v": Color("c9a3bd"), "y": Color("c9a3bd"), "z": Color("7a5c86"), "k": Color("7a5c86")},
+}
 const WIDTH := 16
 ## The handle starts at this column.
 const HANDLE_AT := 6
@@ -64,11 +70,11 @@ const HANDLES: Dictionary[String, Array] = {
 }
 
 
-static func make(head: String, handle: String, gem: String, metal := 0) -> ImageTexture:
+static func make(head: String, handle: String, gem: String, metal := 0, wood := "") -> ImageTexture:
 	var neck: int = NECKS.get(head, NECKS[""])
 	var handle_rows: Array = HANDLES.get(handle, HANDLES[""])
 	var image := Image.create_empty(WIDTH, neck + 1 + handle_rows.size(), false, Image.FORMAT_RGBA8)
-	_draw(image, handle_rows, Vector2i(HANDLE_AT - (handle_rows[0].length() - 4) / 2, neck + 1), Color.TRANSPARENT)
+	_draw(image, handle_rows, Vector2i(HANDLE_AT - (handle_rows[0].length() - 4) / 2, neck + 1), Color.TRANSPARENT, 0, wood)
 	_draw(image, HEADS.get(head, HEADS[""]), Vector2i.ZERO, gem_color(gem), metal)
 	if gem != "":
 		for y: int in 4:
@@ -82,12 +88,12 @@ static func make(head: String, handle: String, gem: String, metal := 0) -> Image
 
 
 ## The picture of one part, for the window.
-static func of_part(slot: String, id: String, metal := 0) -> Texture2D:
+static func of_part(slot: String, id: String, metal := 0, wood := "") -> Texture2D:
 	if slot == MinePickaxe.GEM:
 		return Art.picture(id) if id != "" else _nothing()
 	var rows: Array = HEADS[id] if slot == MinePickaxe.HEAD else HANDLES[id]
 	var image := Image.create_empty(rows[0].length(), rows.size(), false, Image.FORMAT_RGBA8)
-	_draw(image, rows, Vector2i.ZERO, Color.TRANSPARENT, metal if slot == MinePickaxe.HEAD else 0)
+	_draw(image, rows, Vector2i.ZERO, Color.TRANSPARENT, metal if slot == MinePickaxe.HEAD else 0, wood)
 	return ImageTexture.create_from_image(image)
 
 
@@ -101,13 +107,13 @@ static func _nothing() -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
-static func _draw(image: Image, rows: Array, at: Vector2i, glow: Color, metal := 0) -> void:
+static func _draw(image: Image, rows: Array, at: Vector2i, glow: Color, metal := 0, wood := "") -> void:
 	for y: int in rows.size():
 		var row: String = rows[y]
 		for x: int in row.length():
 			if not COLORS.has(row[x]):
 				continue
-			var color: Color = METALS[metal].get(row[x], COLORS[row[x]])
+			var color: Color = WOODS[wood].get(row[x], METALS[metal].get(row[x], COLORS[row[x]]))
 			if glow.a > 0.0 and row[x] in METAL:
 				color = color.lerp(glow, GLOW)
 			image.set_pixel(at.x + x, at.y + y, color)

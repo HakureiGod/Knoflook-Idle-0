@@ -102,7 +102,12 @@ func _ready() -> void:
 		Session.game.bag.add("oak_log", 100)
 		Session.game.bag.add("blue_oak_log", 40)
 		Session.game.bag.add(Bag.GOLD, 500)
-		_message.text = "Logs and gold for the Sawmill")
+		for item: String in ["oak_plank", "oak_beam", "blue_oak_plank", "blue_oak_beam", "copper_bar", "bronze_bar", "iron_bar"]:
+			Session.game.bag.add(item, 40)
+		Session.game.bag.add(Bag.GOLD, 5000)
+		var crafting := Session.game.skills.experience(WorkshopSawmill.SKILL)
+		Session.game.skills.add(WorkshopSawmill.SKILL, maxi(0, Skills.total_for(10) - crafting))
+		_message.text = "Wood, bars and Crafting 10")
 	%Axe.pressed.connect(func() -> void:
 		if Session.game.crew.workers.is_empty():
 			_message.text = "Free a Worker first"

@@ -30,6 +30,8 @@ var _still: Array[Dictionary]
 var _shadows: GroundShadows
 var crew: ForestCrewShow
 var _focus := Vector2.ZERO
+## Null before you made it.
+var sled: ForestSled
 ## For each tree: {falls_for, side, shakes_for, pops_for}. A tree that doesn't fall has a falls_for of -1.
 var _moves: Array[Dictionary] = []
 
@@ -49,6 +51,7 @@ func _init(rules: ForestRules, you: ForestYou) -> void:
 	dress()
 	crew = ForestCrewShow.new(rules, _light)
 	add_child(crew)
+	take_sled()
 	add_child(camera)
 	_focus = _kept_inside(you.at)
 	_shadows = GroundShadows.new(_still)
@@ -65,10 +68,17 @@ func _init(rules: ForestRules, you: ForestYou) -> void:
 func dress() -> void:
 	if _people:
 		_people.queue_free()
-	_people = SpriteBatch.new(SpriteSheet.new(ForestPictures.you(_rules.gear)), 1, 0.0, true)
+	_people = SpriteBatch.new(SpriteSheet.new(ForestPictures.you(_rules.gear, _rules.axe.picture())), 1, 0.0, true)
 	_people.add(ForestPictures.pose_name("rest", true), Vector3(_you.at.x, 0.0, _you.at.y))
 	add_child(_people)
 	_light(_people.look())
+
+
+## Behind you, when you have one.
+func take_sled() -> void:
+	if sled == null and _rules.gear.has("sled"):
+		sled = ForestSled.new(_you.at, _light)
+		add_child(sled)
 
 
 func pass_time(delta: float) -> void:
@@ -77,7 +87,11 @@ func pass_time(delta: float) -> void:
 	_people.move(0, Vector3(_you.at.x, _you.hop(), _you.at.y))
 	_people.show_picture(0, ForestPictures.pose_name(_pose(), _you.faces_right))
 	crew.pass_time(delta)
-	_ground.set_feet(PackedVector2Array([_you.at]) + crew.feet())
+	var feet := PackedVector2Array([_you.at])
+	if sled:
+		sled.follow(_you.at)
+		feet.append(sled.at)
+	_ground.set_feet(feet + crew.feet())
 	_focus = _focus.lerp(_kept_inside(_you.at), 1.0 - exp(-VIEW_SPEED * delta))
 	# On whole art pixels, so the ground doesn't shimmer while it moves.
 	var place := _focus.snapped(FieldCamera.metres_per_pixel())

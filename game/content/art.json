@@ -618,6 +618,7 @@
         "golem_mouth": {"at": [0, 341, 45, 8], "from": "placeholder"}
       }
     },
+    {"id": "workbench", "title": "Sawmill", "pictures": {"workbench": {"from": "placeholder", "at": [0, 0, 52, 30]}, "sled": {"from": "placeholder", "at": [54, 0, 34, 16]}}},
     {
       "id": "sawmill",
       "title": "Sawmill",

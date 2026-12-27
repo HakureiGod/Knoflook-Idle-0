@@ -59,16 +59,16 @@ func test_the_anvil_shows_the_next_metal() -> void:
 	var game := _game()
 	game.gear.add(MineForge.ANVIL)
 	var shop: WorkshopRules = game.area("workshop")
-	check_equal(shop.shown("you"), ["copper_pickaxe", "copper_helmet", "copper_chest"] as Array[String], "copper first")
+	check_equal(shop.anvil.shown("you"), ["copper_pickaxe", "copper_helmet", "copper_chest"] as Array[String], "copper first")
 	game.gear.add("copper_helmet")
-	check_equal(shop.shown("you"), ["copper_pickaxe", "bronze_helmet", "copper_chest"] as Array[String], "then bronze")
+	check_equal(shop.anvil.shown("you"), ["copper_pickaxe", "bronze_helmet", "copper_chest"] as Array[String], "then bronze")
 	game.gear.add("crew_copper_helmet")
-	check("crew_copper_helmet" in shop.shown("workers"), "one Worker has none yet")
+	check("crew_copper_helmet" in shop.anvil.shown("workers"), "one Worker has none yet")
 	game.gear.add("crew_copper_helmet")
-	check("crew_bronze_helmet" in shop.shown("workers"), "now both have one")
+	check("crew_bronze_helmet" in shop.anvil.shown("workers"), "now both have one")
 	for time: int in 2:
 		game.gear.add("crew_bronze_helmet")
-	check(shop.is_done("crew_bronze_helmet") and shop.is_done("crew_copper_helmet"), "enough for everybody")
+	check(shop.anvil.is_done("crew_bronze_helmet") and shop.anvil.is_done("crew_copper_helmet"), "enough for everybody")
 
 
 func test_dynamite_can_be_made_again() -> void:
@@ -78,8 +78,8 @@ func test_dynamite_can_be_made_again() -> void:
 	for item: String in ["copper_bar", "coal", "stone"]:
 		game.bag.add(item, 100)
 	for time: int in 2:
-		check(shop.forge("dynamite"), "made")
+		check(shop.anvil.make("dynamite"), "made")
 		Clock.advance(game.areas, 200.0)
-		check_equal(shop.take(), "dynamite", "taken")
+		check_equal(shop.anvil.take(), "dynamite", "taken")
 	check(game.bag.amount("dynamite") == 2 and not game.gear.has("dynamite"), "two in your bag")
 	check(game.bag.is_locked("dynamite"), "never sold by accident")

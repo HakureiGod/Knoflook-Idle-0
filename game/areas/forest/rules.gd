@@ -53,6 +53,7 @@ func set_up() -> void:
 		_add(path.id, FALLEN, Vector2(path.at[0], path.at[1]), float(path.health), int(path.level))
 	you_at = start()
 	helpers = ForestHelpers.new(self)
+	axe.gear = gear
 
 
 ## Where you come into the Forest.
@@ -203,7 +204,7 @@ func _damage(tree: int, damage: float, is_big: bool, is_beside: bool, by: Worker
 	var data := tree_data(tree)
 	trees[tree].stage = Stage.GONE if is_fallen(tree) else Stage.STUMP
 	trees[tree].grows_in = INF if is_fallen(tree) else float(data.stump_for)
-	var logs := int(data.logs) if by == null else helpers.logs_from(by, int(data.logs))
+	var logs := int(data.logs) + (0 if is_fallen(tree) else axe.extra_logs()) if by == null else helpers.logs_from(by, int(data.logs))
 	earn(data.log, logs)
 	helpers.share_felled(tree, by, logs)
 	felled.emit(tree, logs)
@@ -266,6 +267,7 @@ func to_data() -> Dictionary:
 
 
 func from_data(data: Dictionary) -> void:
+	axe.check()
 	axe.sharpened = int(data.get("sharpened", 0))
 	_paths = null
 	var you: Array = data.get("you", [])

@@ -52,7 +52,14 @@ func set_rules(area_rules: AreaRules) -> void:
 	rules.hit.connect(_on_hit)
 	rules.felled.connect(_on_felled)
 	rules.path_opened.connect(_on_path_opened)
-	rules.gear.changed.connect(_world.dress)
+	rules.gear.changed.connect(func() -> void:
+		_world.dress()
+		_world.take_sled()
+		_show_axe())
+	_show_axe()
+	visibility_changed.connect(func() -> void:
+		if is_visible_in_tree() and _world.sled:
+			_world.sled.unload())
 	_you.swing.struck.connect(func(_times: float, is_good: bool, _is_big: bool) -> void: _is_good = is_good)
 	_you.swing.too_early.connect(func() -> void: _effects.say(_you.at, 30.0, "Too early", EARLY))
 	_world.hit_ground.connect(_on_hit_ground)
@@ -63,6 +70,10 @@ func set_rules(area_rules: AreaRules) -> void:
 		add_child(button)
 	_bag.pressed.connect(bag_wanted.emit)
 	_axe.pressed.connect(func() -> void: window_wanted.emit(ForestWindow.new(rules, pixel)))
+
+
+func _show_axe() -> void:
+	_axe.set_picture(rules.axe.picture())
 
 
 func _fit_world(world_size: Vector2i) -> void:
@@ -230,7 +241,14 @@ func _on_hit_ground(tree: int, side: int) -> void:
 func _on_broke(tree: int, side: int) -> void:
 	_play("break", rules.trees[tree].foot, 0.6 if _last_by[tree] == null else 0.3)
 	var by := _last_by[tree]
-	var to := func() -> Vector2: return _you.at if by == null else rules.helpers.shown(by).at
+	var log_picture: String = Content.item(rules.tree_data(tree).log).picture
 	var logs := int(rules.tree_data(tree).logs)
-	_effects.drop_logs(Content.item(rules.tree_data(tree).log).picture, to, rules.trees[tree].foot, side, logs)
+	var to := func() -> Vector2: return _you.at if by == null else rules.helpers.shown(by).at
+	if by == null and _world.sled:
+		to = func() -> Vector2: return _world.sled.at
+		logs += 0 if rules.is_fallen(tree) else rules.axe.extra_logs()
+		get_tree().create_timer(ForestEffects.LOG_LIES + ForestEffects.LOG_SLIDES).timeout.connect(func() -> void:
+			for number: int in logs:
+				_world.sled.load_log(log_picture))
+	_effects.drop_logs(log_picture, to, rules.trees[tree].foot, side, logs)
 	_effects.say(rules.trees[tree].foot + Vector2(side * 1.4, 0.0), 22.0, "+%d %s" % [logs, "logs" if logs > 1 else "log"], PLAIN)

@@ -41,7 +41,7 @@ func _init(rules: MineRules) -> void:
 ## The button shows the pickaxe you really have.
 func _show_pickaxe() -> void:
 	var worn := MinePickaxe.SLOTS.map(_rules.pickaxe.worn)
-	_pickaxe.set_picture(MinePickaxePicture.make(worn[0], worn[1], worn[2], _rules.pickaxe.metal()))
+	_pickaxe.set_picture(MinePickaxePicture.make(worn[0], worn[1], worn[2], _rules.pickaxe.metal(), _rules.pickaxe.wood()))
 	_pickaxe.outline_picture()
 	if _pixel > 0:
 		_pickaxe.fit(_pixel)

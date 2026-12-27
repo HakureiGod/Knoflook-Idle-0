@@ -97,8 +97,8 @@ static func falling(number: int, side: int) -> String:
 
 
 ## You in every pose, to both sides.
-static func you(gear: Gear) -> Dictionary:
-	return _poses(WorkerPicture.you("left", gear), WorkerPicture.you("right", gear), Art.picture("axe"))
+static func you(gear: Gear, axe_picture: Texture2D) -> Dictionary:
+	return _poses(WorkerPicture.you("left", gear), WorkerPicture.you("right", gear), axe_picture)
 
 
 ## A Worker, who has no axe in the hand before you give one.

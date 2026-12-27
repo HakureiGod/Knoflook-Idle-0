@@ -32,6 +32,12 @@ static func ores_in(report: Dictionary) -> int:
 	return count
 
 
+## What got made. An older version kept only one, without a list.
+static func ready_in(story: Dictionary) -> Array:
+	var made: Variant = story.get("ready", [])
+	return made.duplicate() if made is Array else [made]
+
+
 static func _merge_stories(old: Dictionary, new: Dictionary) -> Dictionary:
 	if old.is_empty() or new.is_empty():
 		return old if new.is_empty() else new
@@ -42,6 +48,10 @@ static func _merge_stories(old: Dictionary, new: Dictionary) -> Dictionary:
 				if int(before.number) == int(worker.number):
 					worker.was = before.was
 		return told
+	if old.has("ready") and new.has("ready"):
+		var made := ready_in(old)
+		made.append_array(ready_in(new).filter(func(id: String) -> bool: return id not in made))
+		return {"ready": made}
 	if not old.has("from"):  # only the mine tells how deep you went
 		return new
 	var both := new.duplicate(true)

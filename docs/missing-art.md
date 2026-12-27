@@ -211,3 +211,13 @@ The small saw on the sign and the button is yours. Made by Claude on `game/asset
 | Sign on a post, for a place to build | 34 x 40 |
 | Oak plank and blue oak plank | 18 x 9 |
 | Oak beam and blue oak beam | 20 x 13 |
+
+Made by Claude on `game/assets/art/workbench.png`:
+
+| Picture | Size now |
+| --- | --- |
+| Workbench | 52 x 30 |
+| Sled for logs, pulled to the right | 34 x 16 |
+
+Your copper, bronze and iron axes are your own axe with other colours. The oak and blue oak handles are the handles from
+before with other colours.

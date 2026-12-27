@@ -22,7 +22,12 @@
   ],
   "swing": {"seconds": 1.0, "flashes_from": 0.5, "flashes_until": 0.82, "good": 1.5, "more_each": 0.2, "row": 5, "big": 3.0,
     "beside": 0.6, "beside_reach": 4.2},
-  "axe": {"sharper": 0.15, "highest": 8, "cost": 60, "growth": 1.5},
+  "axe": {"highest": 8, "growth": 1.5, "extra_logs_with_sled": 1, "metals": [
+    {"gear": "", "name": "Old axe", "times": 1.0, "sharper": 0.15, "cost": 60},
+    {"gear": "copper_axe", "name": "Copper axe", "metal": "copper", "times": 2.4, "sharper": 0.2, "cost": 150},
+    {"gear": "bronze_axe", "name": "Bronze axe", "metal": "bronze", "times": 4.2, "sharper": 0.35, "cost": 400},
+    {"gear": "iron_axe", "name": "Iron axe", "metal": "iron", "times": 7.2, "sharper": 0.6, "cost": 900}
+  ]},
   "walk_speed": 4.4,
   "look": {
     "leaves": [["3f8f68", "2b7056", "1e5349", "153f3b"], ["37805f", "265f4c", "1b4a43", "143734"]],

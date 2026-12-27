@@ -41,7 +41,7 @@ func hardness(ore: String) -> float:
 
 
 func _power_at(sharpness: int) -> int:
-	return roundi((1 + sharpness) * float(metal_data().times))
+	return roundi((1 + sharpness) * float(metal_data().times) * float(_effect(HANDLE, "harder", 1.0)))
 
 
 ## The number of the best metal you forged: 0 is what you started with.
@@ -91,11 +91,12 @@ func all_parts() -> Array:
 
 ## {slot, name, text, cost}, and what it does. A part you can only win has no cost, but from: how you get it.
 func part(id: String) -> Dictionary:
-	return _content.parts.get(id, {})
+	var better := gear.better_part(id) if gear else {}
+	return _content.parts[id].merged(better.better, true) if not better.is_empty() else _content.parts.get(id, {})
 
 
 func is_made(id: String) -> bool:
-	return id == "" or id in _made
+	return id == "" or id in _made or (gear and not gear.better_part(id).is_empty())
 
 
 func worn(slot: String) -> String:
@@ -118,6 +119,11 @@ func wear(slot: String, id: String) -> void:
 	if is_made(id):
 		_worn[slot] = id
 		changed.emit()
+
+
+## The wood of this handle: "" for a plain one.
+func wood(id := _worn[HANDLE]) -> String:
+	return gear.better_part(id).get("wood", "") if gear and id != "" else ""
 
 
 ## How many blocks away you can hit.

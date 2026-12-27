@@ -623,6 +623,12 @@ Chosen by Dennis on 27 December 2026:
   - **Part 1, built (0.3.3-alpha).** The Sawmill costs 40 oak logs and 500 gold. Two logs make a plank and four planks make
     a beam. Oak beams open at Crafting level 3, blue oak planks at 5 and blue oak beams at 8. Every level makes sawing 2%
     faster. 160 oak logs are enough for the 20 beams of the gate, which takes them in step 9.
+  - **Part 2, built (0.3.4-alpha).** The workbench stands beside the Sawmill and makes one thing at a time, also while you
+    are away. It teaches Crafting too. Your axes: copper (Crafting 2, 240%), bronze (5, 420%) and iron (9, 720%); a full
+    sharp old axe hits for 220%. A new one is always stronger than the one before at its sharpest. Handles: oak
+    (Crafting 4) and blue oak (9). Long also hits 10% or 25% harder, Light is 50% or 70% faster, and Heavy does 75% or
+    100% more damage to bosses. A better handle takes the place of the plain one at once. The sled (Crafting 4) gives one extra
+    log for each tree you chop yourself. Crew axes moved here from the Anvil; bronze ones now need Crafting 4 and iron ones 8.
 - **The Base:** the first clearing is your own place. You build the Storehouse (more room for waiting events and wood) and
   the Barracks (a third Worker) from planks, and see them stand there.
 - **Worker tickets and the reel, chosen by Dennis on 27 December 2026,** for step 5, the Base. The examples are

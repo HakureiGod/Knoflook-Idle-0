@@ -20,6 +20,8 @@ static func _make(id: String) -> Texture2D:
 		return Art.picture(data.picture)
 	if data.has("icon"):
 		return Art.picture(data.icon)
+	if data.has("part"):
+		return MinePickaxePicture.of_part(MinePickaxe.HANDLE, data.part, 0, data.wood)
 	if data.kind == "drill":
 		return DrillPicture.bit(data.metal) if data.piece == "bit" else Art.picture("%s_%s" % [data.piece, data.metal])
 	if data.has("is_item"):
@@ -27,7 +29,7 @@ static func _make(id: String) -> Texture2D:
 	match data.piece:
 		"pickaxe":
 			return MinePickaxePicture.make("", "", "", METALS.find(data.metal))
-		"axe":
+		"axe", "your_axe":
 			return AxePicture.make(data.metal)
 		"helmet":
 			var worn := Art.picture("armour_%s_helmet_stand" % data.metal).get_image()

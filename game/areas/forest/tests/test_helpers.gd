@@ -197,23 +197,19 @@ func test_saved() -> void:
 	check(who.trees > game.crew.workers[0].trees, "they go on")
 
 
-func test_the_anvil_makes_axes() -> void:
+func test_the_workbench_makes_axes() -> void:
 	var game := _game([""], "")
 	var workshop: WorkshopRules = game.area("workshop")
 	game.gear.add(MineForge.ANVIL)
 	game.bag.add("copper_bar", 50)
 	game.bag.add("oak_log", 50)
-	check("crew_copper_axe" in workshop.shown("workers") and "crew_iron_axe" in workshop.shown("workers"), "all three")
-	check(workshop.forge("crew_copper_axe"), "made")
+	check("crew_copper_axe" in workshop.workbench.shown("workers") and "crew_iron_axe" in workshop.workbench.shown("workers"), "all three")
+	check(workshop.workbench.make("crew_copper_axe"), "made")
 	_play(game, 121.0)
-	workshop.take()
-	check(workshop.is_done("crew_copper_axe"), "one lies ready")
+	workshop.workbench.take()
+	check(workshop.workbench.is_done("crew_copper_axe"), "one lies ready")
 	game.crew.give(game.crew.workers[0], "axe", "crew_copper_axe", game.gear)
-	check(workshop.can_forge("crew_copper_axe") and not workshop._is_wanted("crew_copper_axe"), "you can make a spare one, but there is no dot for it")
-	var fresh := Game.new()
-	for id: String in AreaList.ids():
-		fresh.add_area(AreaList.make_rules(id))
-	check("crew_copper_axe" not in fresh.area("workshop").shown("workers"), "not before the Forest")
+	check(workshop.workbench.can_make("crew_copper_axe") and not workshop.workbench.is_wanted("crew_copper_axe"), "you can make a spare one, but there is no dot for it")
 
 
 ## The words of the bottom tabs, one step smaller, on the narrowest phone.

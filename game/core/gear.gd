@@ -70,6 +70,17 @@ func wears() -> Dictionary:
 	return worn
 
 
+## The best you have for this part of your pickaxe, such as a better handle, or {}.
+func better_part(part: String) -> Dictionary:
+	var found := {}
+	if part == "":
+		return found
+	for id: String in _owned:  # you make the best one last
+		if data(id).get("part", "") == part:
+			found = data(id)
+	return found
+
+
 func to_data() -> Array:
 	return _owned.duplicate()
 

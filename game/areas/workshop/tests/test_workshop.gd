@@ -60,26 +60,26 @@ func test_forging() -> void:
 	var shop := _shop(game)
 	var pickaxe: MinePickaxe = game.area("mine").pickaxe
 	pickaxe.sharpened = 5
-	check(not shop.has_news() and not shop.forge("copper_pickaxe"), "no bars")
+	check(not shop.has_news() and not shop.anvil.make("copper_pickaxe"), "no bars")
 	game.bag.add("copper_bar", 20)
-	check(shop.has_news() and shop.forge("copper_pickaxe"), "with bars")
-	check(not shop.forge("copper_pickaxe") and not shop.has_news(), "one thing at a time")
+	check(shop.has_news() and shop.anvil.make("copper_pickaxe"), "with bars")
+	check(not shop.anvil.make("copper_pickaxe") and not shop.has_news(), "one thing at a time")
 	Clock.advance(game.areas, 89.0)
-	check(shop.take() == "" and shop.is_forging(), "not ready")
+	check(shop.anvil.take() == "" and shop.anvil.is_busy(), "not ready")
 	Clock.advance(game.areas, 5.0)
-	check(shop.is_ready() and shop.has_news() and pickaxe.metal() == 0, "it waits on the anvil")
-	check_equal(shop.take(), "copper_pickaxe", "yours")
+	check(shop.anvil.is_ready() and shop.has_news() and pickaxe.metal() == 0, "it waits on the anvil")
+	check_equal(shop.anvil.take(), "copper_pickaxe", "yours")
 	check(pickaxe.metal() == 1 and pickaxe.power() == 9, "half more damage")
-	check(not shop.can_forge("copper_pickaxe"), "only once")
+	check(not shop.anvil.can_make("copper_pickaxe"), "only once")
 	game.bag.add("bronze_bar", 12)
-	check(shop.can_forge("bronze_pickaxe"), "the next one")
+	check(shop.anvil.can_make("bronze_pickaxe"), "the next one")
 
 
 func test_metals_in_order() -> void:
 	var game := _game()
 	game.bag.add("bronze_bar", 50)
-	check_equal(_shop(game).missing_before("bronze_pickaxe"), "copper_pickaxe", "copper first")
-	check(not _shop(game).can_forge("bronze_pickaxe"), "not yet")
+	check_equal(_shop(game).anvil.missing_before("bronze_pickaxe"), "copper_pickaxe", "copper first")
+	check(not _shop(game).anvil.can_make("bronze_pickaxe"), "not yet")
 
 
 func test_a_metal_can_only_get_so_sharp() -> void:
@@ -105,22 +105,22 @@ func test_while_you_are_away() -> void:
 	game.bag.add("coal", 20)
 	game.bag.add("copper_bar", 8)
 	shop.furnace.fill("copper_bar", 20)
-	shop.forge("copper_pickaxe")
+	shop.anvil.make("copper_pickaxe")
 	game.seen = 1000.0
 	var told := game.play_until(1000.0 + 3600.0)
 	check_equal(told.areas.size(), 1, "only the Workshop did something")
-	check(told.areas[0].items.copper_bar == 20 and told.areas[0].story.ready == "copper_pickaxe", "bars, and the pickaxe")
+	check(told.areas[0].items.copper_bar == 20 and told.areas[0].story.ready == ["copper_pickaxe"], "bars, and the pickaxe")
 	check_equal(AwayReport.ores_in(told), 0, "bars are no ore")
 	var later := AwayReport.merge(JSON.parse_string(JSON.stringify(told)), {"seconds": 9.0, "counted": 9.0, "areas": [
 		{"id": "workshop", "title": "", "items": {"copper_bar": 1}, "story": {"ready": "bronze_gear"}}]})
-	check(int(later.areas[0].items.copper_bar) == 21 and later.areas[0].story.ready == "bronze_gear", "two times away in one")
-	check_equal(shop.take(), "copper_pickaxe", "still on the anvil")
+	check(int(later.areas[0].items.copper_bar) == 21 and later.areas[0].story.ready == ["copper_pickaxe", "bronze_gear"], "two times away in one, also from an older version")
+	check_equal(shop.anvil.take(), "copper_pickaxe", "still on the anvil")
 
 
 func test_only_gear_is_told_too() -> void:
 	var game := _game()
 	game.bag.add("copper_bar", 8)
-	_shop(game).forge("copper_pickaxe")
+	_shop(game).anvil.make("copper_pickaxe")
 	game.seen = 1000.0
 	check_equal(game.play_until(2000.0).areas.size(), 1, "also without bars")
 
@@ -132,16 +132,16 @@ func test_saved() -> void:
 	game.bag.add("coal", 20)
 	game.bag.add("copper_bar", 8)
 	shop.furnace.fill("copper_bar", 4)
-	shop.forge("copper_pickaxe")
+	shop.anvil.make("copper_pickaxe")
 	Clock.advance(game.areas, 30.0)
 	var loaded := _game(false)
 	loaded.from_data(JSON.parse_string(JSON.stringify(game.to_data())))
 	var other := _shop(loaded)
-	check(other.is_open() and other.furnace.left() == 3 and is_equal_approx(other.forges_for(), 60.0), "everything goes on")
+	check(other.is_open() and other.furnace.left() == 3 and is_equal_approx(other.anvil.ready_in(), 60.0), "everything goes on")
 	Clock.advance(loaded.areas, 100.0)
-	check(other.take() == "copper_pickaxe" and loaded.bag.amount("copper_bar") == 4, "and gets done")
+	check(other.anvil.take() == "copper_pickaxe" and loaded.bag.amount("copper_bar") == 4, "and gets done")
 	other.from_data({})
-	check(not other.furnace.is_busy() and other.forging() == "", "an old save")
+	check(not other.furnace.is_busy() and other.anvil.making() == "", "an old save")
 
 
 func test_all_that_can_be_made() -> void:

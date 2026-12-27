@@ -12,11 +12,11 @@ var _sharpen := Button.new()
 
 
 func _init(rules: ForestRules, pixel_size: int) -> void:
-	super("Your axe", pixel_size, "Close")
+	super(rules.axe.metal_data().name, pixel_size, "Close")
 	_rules = rules
 	var picture := TextureRect.new()
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	picture.texture = PixelTheme.enlarged(Art.picture("axe"), LARGE * pixel)
+	picture.texture = PixelTheme.enlarged(rules.axe.picture(), LARGE * pixel)
 	lines.add_child(picture)
 	_sharpen.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_sharpen.custom_minimum_size.x = 120 * pixel
@@ -27,6 +27,8 @@ func _init(rules: ForestRules, pixel_size: int) -> void:
 	lines.add_child(_sharpen)
 	add_head("Woodcutting level %d" % rules.skills.level(ForestRules.SKILL))
 	_add_progress(rules.skills.progress(ForestRules.SKILL))
+	if rules.axe.next_name() != "":
+		add_text("Next: the %s, at the workbench" % rules.axe.next_name().to_lower())
 	add_text("Tap while the axe flashes. Five good hits in a row make a big swing.")
 	_refresh()
 

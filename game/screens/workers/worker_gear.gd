@@ -40,7 +40,7 @@ func _refresh() -> void:
 		return
 	var all := Crew.gear_for(_open, Session.game.gear)
 	if all.is_empty():
-		WorkersList.add_text(self, "Forge one on the Anvil first", WorkersList.SOFT_COLOR)
+		WorkersList.add_text(self, "Make one at the workbench first" if _open == "axe" else "Forge one on the Anvil first", WorkersList.SOFT_COLOR)
 	for id: String in all:
 		if _worker.wears[_open] != id or (_open == "axe" and Session.game.crew.free_gear(id, Session.game.gear) > 0):
 			add_child(_offer(id))
@@ -81,7 +81,7 @@ func _slot(piece: String) -> Button:
 
 func _offer(id: String) -> Button:
 	if _open == "axe" and Session.game.crew.free_gear(id, Session.game.gear) <= 0:
-		var none := _button("%s\nSomebody else has it. Make another one on the Anvil" % Gear.data(id).name, GearPicture.of(id), func() -> void: pass)
+		var none := _button("%s\nSomebody else has it. Make another one at the workbench" % Gear.data(id).name, GearPicture.of(id), func() -> void: pass)
 		none.disabled = true
 		return none
 	var other := Session.game.crew.wearer(id, _worker) if Session.game.crew.free_gear(id, Session.game.gear) <= 0 else null

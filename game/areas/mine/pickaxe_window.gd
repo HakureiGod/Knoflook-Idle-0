@@ -100,7 +100,7 @@ func _on_use() -> void:
 func _refresh() -> void:
 	var pickaxe := _rules.pickaxe
 	_picture.texture = PixelTheme.enlarged(MinePickaxePicture.make(pickaxe.worn(MinePickaxe.HEAD),
-		pickaxe.worn(MinePickaxe.HANDLE), pickaxe.worn(MinePickaxe.GEM), pickaxe.metal()), LARGE * pixel)
+		pickaxe.worn(MinePickaxe.HANDLE), pickaxe.worn(MinePickaxe.GEM), pickaxe.metal(), pickaxe.wood()), LARGE * pixel)
 	var next := "+%d for %s gold" % [pickaxe.next_power(), NumberText.short(pickaxe.sharpen_cost())]
 	if not pickaxe.can_sharpen():
 		next = "Fully sharp"
@@ -169,7 +169,7 @@ func _choose(slot: String, id: String) -> void:
 
 func _make_cell(slot: String, id: String, word: String, chosen: bool) -> TabButton:
 	var cell := TabButton.new(word, "")
-	cell.set_picture(MinePickaxePicture.of_part(slot, id, _rules.pickaxe.metal()))
+	cell.set_picture(MinePickaxePicture.of_part(slot, id, _rules.pickaxe.metal(), _rules.pickaxe.wood(id) if slot == MinePickaxe.HANDLE else ""))
 	cell.fit(pixel)
 	cell.show_chosen(chosen)
 	cell.size_flags_vertical = Control.SIZE_FILL

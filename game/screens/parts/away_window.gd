@@ -27,8 +27,8 @@ func _init(report: Dictionary, crew: Crew, pixel_size: int) -> void:
 				_add_worker(crew.workers[int(told.number)], int(told.was))
 				if told.trouble != "":
 					add_text(told.trouble).add_theme_color_override("font_color", WorkerPage.WARN_COLOR)
-			if area.story.has("ready"):
-				add_text("%s is ready!" % AreaList.content(area.id).gear[area.story.ready].name).add_theme_color_override("font_color", GOOD_COLOR)
+			for made: String in AwayReport.ready_in(area.story):
+				add_text("%s is ready!" % AreaList.content(area.id).gear[made].name).add_theme_color_override("font_color", GOOD_COLOR)
 		else:
 			_tell(area, crew)
 	if report.seconds > report.counted + 60.0 and _strips.is_empty():
