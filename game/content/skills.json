@@ -4,6 +4,7 @@
   "growth": 1.12,
   "skills": {
     "mining": {"name": "Mining"},
-    "woodcutting": {"name": "Woodcutting"}
+    "woodcutting": {"name": "Woodcutting"},
+    "crafting": {"name": "Crafting"}
   }
 }

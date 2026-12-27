@@ -45,5 +45,9 @@ func take(delta: float) -> Vector2:
 	return rest + _speed * delta
 
 
+func is_held() -> bool:
+	return _held
+
+
 func stop() -> void:
 	_speed = Vector2.ZERO

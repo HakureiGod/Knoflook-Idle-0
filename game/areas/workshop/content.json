@@ -3,6 +3,14 @@
   "picture": "prof_smelting",
   "own_tab": true,
   "most_bars": 20,
+  "sawmill": {"cost": {"gold": 500, "oak_log": 40}, "building_for": 6, "most": 40, "faster": 0.02, "faster_text": "Sawing goes 2% faster with every Crafting level",
+    "makes": {
+      "oak_plank": {"needs": {"oak_log": 2}, "seconds": 15, "experience": 4},
+      "oak_beam": {"needs": {"oak_plank": 4}, "seconds": 45, "experience": 14, "level": 3},
+      "blue_oak_plank": {"needs": {"blue_oak_log": 2}, "seconds": 30, "experience": 10, "level": 5},
+      "blue_oak_beam": {"needs": {"blue_oak_plank": 4}, "seconds": 90, "experience": 32, "level": 8}
+    }
+  },
   "bars": {
     "copper_bar": {"needs": {"copper_ore": 2, "coal": 1}, "seconds": 20},
     "bronze_bar": {"needs": {"copper_ore": 2, "tin_ore": 1, "coal": 2}, "seconds": 40,
@@ -90,6 +98,10 @@
       "needs": {"bronze_bar": 15, "copper_bar": 10}, "seconds": 900, "text": "The gate at 250 m needs it"}
   },
   "items": {
+    "oak_plank": {"name": "Oak plank", "picture": "oak_plank", "sells_for": 10, "locked": true},
+    "oak_beam": {"name": "Oak beam", "picture": "oak_beam", "sells_for": 45, "locked": true},
+    "blue_oak_plank": {"name": "Blue oak plank", "picture": "blue_oak_plank", "sells_for": 26, "locked": true},
+    "blue_oak_beam": {"name": "Blue oak beam", "picture": "blue_oak_beam", "sells_for": 115, "locked": true},
     "copper_bar": {"name": "Copper bar", "picture": "bar_copper", "sells_for": 18, "locked": true},
     "bronze_bar": {"name": "Bronze bar", "picture": "bar_bronze", "sells_for": 36, "locked": true},
     "iron_bar": {"name": "Iron bar", "picture": "bar_iron", "sells_for": 70, "locked": true},

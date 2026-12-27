@@ -617,6 +617,23 @@
         "golem_iris": {"at": [123, 324, 9, 9], "from": "placeholder"},
         "golem_mouth": {"at": [0, 341, 45, 8], "from": "placeholder"}
       }
+    },
+    {
+      "id": "sawmill",
+      "title": "Sawmill",
+      "pictures": {
+        "saw_sign": {"at": [0, 0, 34, 40], "from": "placeholder"},
+        "saw_table": {"at": [35, 0, 66, 30], "from": "placeholder"},
+        "saw_blade_1": {"at": [102, 0, 27, 27], "from": "placeholder"},
+        "saw_blade_2": {"at": [0, 41, 27, 27], "from": "placeholder"},
+        "saw_blade_3": {"at": [28, 41, 27, 27], "from": "placeholder"},
+        "saw_wheel_1": {"at": [56, 41, 15, 15], "from": "placeholder"},
+        "saw_wheel_2": {"at": [72, 41, 15, 15], "from": "placeholder"},
+        "oak_beam": {"at": [88, 41, 20, 13], "from": "placeholder"},
+        "blue_oak_beam": {"at": [109, 41, 20, 13], "from": "placeholder"},
+        "oak_plank": {"at": [0, 69, 18, 9], "from": "placeholder"},
+        "blue_oak_plank": {"at": [19, 69, 18, 9], "from": "placeholder"}
+      }
     }
   ]
 }

@@ -14,10 +14,10 @@ var _words: Array[Dictionary] = []
 
 
 ## Sparks that jump up from here.
-func burst(at: Vector2, count: int, speed: float) -> void:
+func burst(at: Vector2, count: int, speed: float, colors := HOT) -> void:
 	for number: int in count:
 		var way := Vector2.from_angle(randf_range(-PI * 0.95, -PI * 0.05))
-		_sparks.append({"at": at, "speed": way * randf_range(0.35, 1.0) * speed, "age": 0.0, "life": randf_range(0.25, 0.6)})
+		_sparks.append({"at": at, "speed": way * randf_range(0.35, 1.0) * speed, "age": 0.0, "life": randf_range(0.25, 0.6), "colors": colors})
 
 
 ## picture: shown before the text, or null.
@@ -39,7 +39,7 @@ func pass_time(delta: float) -> void:
 func draw(on: CanvasItem) -> void:
 	for spark: Dictionary in _sparks:
 		var share: float = spark.age / spark.life
-		on.draw_rect(Rect2(spark.at.round(), Vector2.ONE * (2.0 if share < 0.4 else 1.0)), HOT[mini(int(share * HOT.size()), HOT.size() - 1)])
+		on.draw_rect(Rect2(spark.at.round(), Vector2.ONE * (2.0 if share < 0.4 else 1.0)), spark.colors[mini(int(share * spark.colors.size()), spark.colors.size() - 1)])
 	for word: Dictionary in _words:
 		var rise := roundf(24.0 * (1.0 - pow(1.0 - word.age / WORD_FOR, 2.0)))
 		var width: float = width_of(word.text) + (word.picture.get_width() + 2.0 if word.picture else 0.0)

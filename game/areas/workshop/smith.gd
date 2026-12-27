@@ -46,11 +46,12 @@ func is_there() -> bool:
 	return feet.x == _goal
 
 
-func pass_time(delta: float) -> void:
+## speed: how many times as fast you walk.
+func pass_time(delta: float, speed := 1.0) -> void:
 	_time = fmod(_time + delta, 60.0)
 	if not is_there():
 		_faces_right = _goal > feet.x
-		feet.x = move_toward(feet.x, _goal, SPEED * delta)
+		feet.x = move_toward(feet.x, _goal, SPEED * speed * delta)
 		_swing = 0.0
 		return
 	_faces_right = _looks_right

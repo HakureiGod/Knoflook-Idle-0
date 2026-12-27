@@ -98,6 +98,11 @@ func _ready() -> void:
 		boss.is_dark = true
 		boss.health = 300
 		_message.text = "A few hits left. Go back now")
+	%Logs.pressed.connect(func() -> void:
+		Session.game.bag.add("oak_log", 100)
+		Session.game.bag.add("blue_oak_log", 40)
+		Session.game.bag.add(Bag.GOLD, 500)
+		_message.text = "Logs and gold for the Sawmill")
 	%Axe.pressed.connect(func() -> void:
 		if Session.game.crew.workers.is_empty():
 			_message.text = "Free a Worker first"

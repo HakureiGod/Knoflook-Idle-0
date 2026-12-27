@@ -97,7 +97,7 @@ func _on_make() -> void:
 
 
 func _refresh() -> void:
-	FurnaceWindow.clear(_tabs)
+	StationWindow.clear(_tabs)
 	for kind: Dictionary in _rules.kinds():
 		var tab := TabButton.new(kind.name, "")
 		tab.show_chosen(kind.id == _kind)
@@ -108,7 +108,7 @@ func _refresh() -> void:
 			_open(kind.id)
 			_refresh.call_deferred())
 		_tabs.add_child(tab)
-	FurnaceWindow.clear(_things)
+	StationWindow.clear(_things)
 	for id: String in _rules.shown(_kind):
 		var cell := TabButton.new(_word(id), "")
 		cell.set_picture(GearPicture.of(id))
@@ -127,13 +127,13 @@ func _refresh() -> void:
 	_name.text = data.name
 	_about.text = data.text
 	if is_done or is_busy:
-		FurnaceWindow.clear(_cost)
+		StationWindow.clear(_cost)
 	else:
-		FurnaceWindow.show_needs(_cost, data.needs, _rules.bag, pixel)
+		StationWindow.show_needs(_cost, data.needs, _rules.bag, pixel)
 	_time.text = "" if is_busy else "One lies ready on the Workers tab" if is_done and data.get("piece", "") == "axe" else "Every Worker has one" if is_done and data.kind == "workers" else "" if is_done \
 		else "The Anvil is busy" if _rules.forging() != "" else "Takes %s" % NumberText.clock(float(data.seconds))
 	_make.text = "Busy" if is_busy else "Yours" if is_done else "Make"
-	FurnaceWindow.switch(_make, _rules.can_forge(_chosen))
+	StationWindow.switch(_make, _rules.can_forge(_chosen))
 	_process(0.0)
 
 

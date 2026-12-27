@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 	_lasts.text = "Digs for %s\nYou have %s coal" % [NumberText.time(_drill.lasts()), NumberText.short(_rules.bag.amount(MineDrill.COAL))] \
 		if _drill.has_coal() else "It needs coal to dig\nYou have %s coal" % NumberText.short(_rules.bag.amount(MineDrill.COAL))
 	for button: Button in [_add, _fill]:
-		FurnaceWindow.switch(button, _drill.room() > 0)
+		StationWindow.switch(button, _drill.room() > 0)
 
 
 func _on_fill(count: int) -> void:
@@ -54,7 +54,7 @@ func _on_fill(count: int) -> void:
 
 
 func _show_riders() -> void:
-	FurnaceWindow.clear(_riders)
+	StationWindow.clear(_riders)
 	var crew := _rules.crew
 	var rider := _drill.rider()
 	var head := WorkersList.add_text(_riders, "%s rides it" % rider.name if rider else "Who rides it?", HEAD_COLOR)

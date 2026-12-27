@@ -26,19 +26,19 @@ func test_it_opens_with_the_old_anvil() -> void:
 func test_bars_from_ore() -> void:
 	var game := _game()
 	var shop := _shop(game)
-	check_equal(shop.fill("copper_bar", 5), 0, "nothing without ore")
+	check_equal(shop.furnace.fill("copper_bar", 5), 0, "nothing without ore")
 	game.bag.add("copper_ore", 7)
 	game.bag.add("coal", 50)
-	check_equal(shop.fill("copper_bar", 5), 3, "as many as there is ore for")
+	check_equal(shop.furnace.fill("copper_bar", 5), 3, "as many as there is ore for")
 	check(game.bag.amount("copper_ore") == 1 and game.bag.amount("coal") == 47, "paid at once")
 	var made: Array[String] = []
-	shop.bar_made.connect(func(bar: String) -> void: made.append(bar))
+	shop.furnace.made.connect(func(bar: String) -> void: made.append(bar))
 	Clock.advance(game.areas, 19.0)
 	check_equal(made.size(), 0, "not yet")
 	Clock.advance(game.areas, 21.5)
 	check_equal(game.bag.amount("copper_bar"), 2, "one in 20 seconds")
 	Clock.advance(game.areas, 100.0)
-	check(game.bag.amount("copper_bar") == 3 and not shop.is_burning(), "then it is empty")
+	check(game.bag.amount("copper_bar") == 3 and not shop.furnace.is_busy(), "then it is empty")
 
 
 func test_never_too_full_and_one_kind() -> void:
@@ -46,13 +46,13 @@ func test_never_too_full_and_one_kind() -> void:
 	var shop := _shop(game)
 	for ore: String in ["copper_ore", "coal", "tin_ore"]:
 		game.bag.add(ore, 500)
-	check_equal(shop.fill("copper_bar", 15), 15, "fits")
-	check_equal(shop.fill("copper_bar", 15), 5, "full")
-	check_equal(shop.fill("bronze_bar", 1), 0, "not two kinds")
+	check_equal(shop.furnace.fill("copper_bar", 15), 15, "fits")
+	check_equal(shop.furnace.fill("copper_bar", 15), 5, "full")
+	check_equal(shop.furnace.fill("bronze_bar", 1), 0, "not two kinds")
 	Clock.advance(game.areas, 45.0)
-	shop.empty()
+	shop.furnace.empty()
 	check(game.bag.amount("copper_ore") == 496 and game.bag.amount("coal") == 498, "the ore of the other 18 comes back")
-	check_equal(shop.fill("bronze_bar", 1), 1, "now it can")
+	check_equal(shop.furnace.fill("bronze_bar", 1), 1, "now it can")
 
 
 func test_forging() -> void:
@@ -104,7 +104,7 @@ func test_while_you_are_away() -> void:
 	game.bag.add("copper_ore", 40)
 	game.bag.add("coal", 20)
 	game.bag.add("copper_bar", 8)
-	shop.fill("copper_bar", 20)
+	shop.furnace.fill("copper_bar", 20)
 	shop.forge("copper_pickaxe")
 	game.seen = 1000.0
 	var told := game.play_until(1000.0 + 3600.0)
@@ -131,22 +131,22 @@ func test_saved() -> void:
 	game.bag.add("copper_ore", 40)
 	game.bag.add("coal", 20)
 	game.bag.add("copper_bar", 8)
-	shop.fill("copper_bar", 4)
+	shop.furnace.fill("copper_bar", 4)
 	shop.forge("copper_pickaxe")
 	Clock.advance(game.areas, 30.0)
 	var loaded := _game(false)
 	loaded.from_data(JSON.parse_string(JSON.stringify(game.to_data())))
 	var other := _shop(loaded)
-	check(other.is_open() and other.bars_left() == 3 and is_equal_approx(other.forges_for(), 60.0), "everything goes on")
+	check(other.is_open() and other.furnace.left() == 3 and is_equal_approx(other.forges_for(), 60.0), "everything goes on")
 	Clock.advance(loaded.areas, 100.0)
 	check(other.take() == "copper_pickaxe" and loaded.bag.amount("copper_bar") == 4, "and gets done")
 	other.from_data({})
-	check(not other.is_burning() and other.forging() == "", "an old save")
+	check(not other.furnace.is_busy() and other.forging() == "", "an old save")
 
 
 func test_all_that_can_be_made() -> void:
 	var shop := _shop(_game())
-	for id: String in shop.bars():
+	for id: String in shop.furnace.makes():
 		check(Content.file("items").has(id), "%s is an item" % id)
 	for id: String in shop.gears():
 		check(GearPicture.of(id) != null, "%s has a picture" % id)

@@ -25,7 +25,7 @@ static func is_needed(gear: Gear) -> bool:
 
 
 func _refresh() -> void:
-	FurnaceWindow.clear(self)
+	StationWindow.clear(self)
 	WorkersList.add_text(self, "Gear", WorkersList.NAME_COLOR)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 2 * _pixel)

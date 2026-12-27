@@ -198,3 +198,16 @@ Their bodies and faces are yours. Made in code or borrowed for now:
 | A thrown rock (`game/areas/mine/helper_show.gd`), now a piece of a block with an outline | 9 x 9 |
 | The crew axes in copper, bronze and iron: your axe, recoloured (`game/screens/workers/axe_picture.gd`) | 14 x 17 |
 | The small sign above a Worker in the Forest who stopped or has a worn axe (`game/areas/forest/crew_show.gd`) | 20 x 23 |
+
+## Sawmill (Milestone 3)
+
+The small saw on the sign and the button is yours. Made by Claude on `game/assets/art/sawmill.png`:
+
+| Picture | Size now |
+| --- | --- |
+| Sawmill: the table | 66 x 30 |
+| Round saw blade, in 3 turns | 27 x 27 |
+| Drive wheel, in 2 turns | 15 x 15 |
+| Sign on a post, for a place to build | 34 x 40 |
+| Oak plank and blue oak plank | 18 x 9 |
+| Oak beam and blue oak beam | 20 x 13 |

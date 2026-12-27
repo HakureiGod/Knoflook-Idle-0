@@ -23,6 +23,8 @@ const BEAM := Color("733e39")
 const BEAM_LIGHT := Color("b86f50")
 
 var middle := 0.0
+## How much of the room lies to the right of the first screen: the side for wood.
+var extra := 0.0
 var floor_y := 0.0
 ## The Furnace burns: 0 is out, 1 is on.
 var heat := 0.0
@@ -64,7 +66,7 @@ func draw_back(on: CanvasItem) -> void:
 	var first := floori((middle - _size.x / 2.0) / BLOCK) - 1
 	var left := middle - ceilf(_size.x / 2.0 / BLOCK) * BLOCK
 	for row: int in range(-ceili(floor_y / BLOCK), ceili((_size.y - floor_y) / BLOCK)):
-		for column: int in ceili(float(_size.x) / BLOCK) + 1:
+		for column: int in ceili((_size.x + extra) / BLOCK) + 1:
 			var cell := Vector2i(column + first, row)
 			var at := Vector2(left + column * BLOCK, floor_y + row * BLOCK)
 			var kind := MineWall.kind(cell)
@@ -115,9 +117,11 @@ func draw_drill(on: CanvasItem, drill: MineDrill, time: float) -> void:
 func _draw_beams(on: CanvasItem) -> void:
 	var top := floor_y - HIGH * BLOCK
 	var wide := minf(_size.x / 2.0 - 4.0, 104.0)
-	for beam: Rect2 in [
-			Rect2(middle - wide, top, 9.0, HIGH * BLOCK), Rect2(middle + wide - 9.0, top, 9.0, HIGH * BLOCK),
-			Rect2(middle - wide - 4.0, top, wide * 2.0 + 8.0, 9.0)]:
+	var beams: Array[Rect2] = [Rect2(middle - wide, top, 9.0, HIGH * BLOCK), Rect2(middle + wide - 9.0, top, 9.0, HIGH * BLOCK),
+		Rect2(middle - wide - 4.0, top, wide * 2.0 + 8.0 + extra, 9.0)]
+	if extra > 0.0:
+		beams.append(Rect2(middle + extra + wide - 9.0, top, 9.0, HIGH * BLOCK))
+	for beam: Rect2 in beams:
 		on.draw_rect(beam, Color.BLACK)
 		on.draw_rect(beam.grow(-1.0), BEAM)
 		if beam.size.x > beam.size.y:
@@ -127,8 +131,13 @@ func _draw_beams(on: CanvasItem) -> void:
 
 
 func _draw_lantern(on: CanvasItem) -> void:
+	_draw_one_lantern(on, lantern())
+	if extra > 0.0:
+		_draw_one_lantern(on, lantern() + Vector2(extra, 0.0))
+
+
+func _draw_one_lantern(on: CanvasItem, at: Vector2) -> void:
 	var picture := Art.picture("old_lantern")
-	var at := lantern()
 	var top := floor_y - HIGH * BLOCK + 9.0
 	on.draw_rect(Rect2(at.x, top, 1.0, at.y - top), Color.BLACK)
 	on.draw_texture(picture, Vector2(at.x - floorf(picture.get_width() / 2.0), at.y))
@@ -166,7 +175,7 @@ func _draw_fire(on: CanvasItem, time: float) -> void:
 ## Your bars in a pile: more of them, more to see.
 func _draw_bars(on: CanvasItem) -> void:
 	var pile: Array[String] = []
-	for id: String in _rules.bars():
+	for id: String in _rules.furnace.makes():
 		for number: int in mini(_rules.bag.amount(id), MOST_BARS_SHOWN - pile.size()):
 			pile.append(id)
 	var in_row := 4

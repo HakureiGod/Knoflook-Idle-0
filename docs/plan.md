@@ -620,6 +620,9 @@ Chosen by Dennis on 27 December 2026:
   - **Sled:** it follows you through the Forest and fills up with logs. Each tree you chop gives one extra log.
   - **Oak** is for the first things, buildings and the gate. **Blue oak** is for iron tools and the best handles.
   - A Worker at the Sawmill comes later, with the Base.
+  - **Part 1, built (0.3.3-alpha).** The Sawmill costs 40 oak logs and 500 gold. Two logs make a plank and four planks make
+    a beam. Oak beams open at Crafting level 3, blue oak planks at 5 and blue oak beams at 8. Every level makes sawing 2%
+    faster. 160 oak logs are enough for the 20 beams of the gate, which takes them in step 9.
 - **The Base:** the first clearing is your own place. You build the Storehouse (more room for waiting events and wood) and
   the Barracks (a third Worker) from planks, and see them stand there.
 - **Worker tickets and the reel, chosen by Dennis on 27 December 2026,** for step 5, the Base. The examples are
