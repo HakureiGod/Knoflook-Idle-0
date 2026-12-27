@@ -606,6 +606,15 @@ Chosen by Dennis on 27 December 2026:
 - **Sawmill:** beside the Furnace in the Workshop, and it works like the Furnace.
 - **The Base:** the first clearing is your own place. You build the Storehouse (more room for waiting events and wood) and
   the Barracks (a third Worker) from planks, and see them stand there.
+- **Worker tickets and the reel, chosen by Dennis on 27 December 2026,** for step 5, the Base. The examples are
+  `docs/examples/ticket_reel.gif` and `docs/examples/chest_reel.gif`.
+  - **Ticket:** used at the Barracks. It tears in two, a reel of Workers spins and stops on yours, who jumps out with rays in
+    the colour of their rarity, and then their name and trait. A rarer Worker gets a bigger show.
+  - **Big chests,** such as those of bosses: the same reel, with prizes. The main prize gets the show, and the rest flies
+    out after it. Small chests in the side caves open quickly, without a reel.
+  - **Fair:** a tap skips it. The prize is known before the reel spins, and it never pretends that you almost won something
+    better. The chances are shown beside the button. Tickets are only earned by playing, never bought with real money.
+  - Still to ask: where tickets come from, the chances, what the rarities do, and what happens when the Barracks is full.
 - **Boss:** the biggest oak wakes up. Roots come out of the ground and branches sweep; you walk around it and chop its
   roots.
 
@@ -866,7 +875,7 @@ Dennis' answers of 27 December 2026 are under The areas, Forest. Each step start
 | 2. Walk and chop | One clearing: tap where to go, swing on the beat, logs, Woodcutting, the Surface tab after the Golem. Then paths, three clearings and the blue oak | Chopping feels good without any reward; 60 fps on his phone |
 | 3. Workers in the Forest | The job Forest, which trees and how many logs, time away | After a night away the logs are there |
 | 4. Sawmill and Crafting | Planks and beams by itself, axes, and what wood is for | You know why you want each kind of wood |
-| 5. The Base | The first clearing as your own place, with the Storehouse and Barracks | You are proud of your clearing |
+| 5. The Base | The first clearing as your own place, with the Storehouse and Barracks; Worker tickets and the reel for tickets and big chests | You are proud of your clearing, and opening a ticket or a chest is exciting |
 | 6. More to find | Plants, animals, ruins, shrines, the merchant, day and night | You find something every few minutes |
 | 7. Willow marsh | The second region, with its own trees | It feels like another place |
 | 8. The old tree | The boss of the Forest | You lose once, know why, and win later |
