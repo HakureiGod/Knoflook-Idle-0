@@ -3,6 +3,8 @@ extends RefCounted
 ## Your collection book: sets of things you find only once. A full set gives a lasting bonus.
 
 signal found(find: String)
+## You beat this boss.
+signal won(boss: String)
 
 const GOLD := "gold"
 const EXPERIENCE := "experience"
@@ -128,6 +130,7 @@ func is_best(boss: String, seconds: float) -> bool:
 func add_trophy(boss: String, seconds: float) -> void:
 	_trophies[boss] = {"best": seconds if is_best(boss, seconds) else _trophies[boss].best,
 		"wins": int(trophy(boss).get("wins", 0)) + 1}
+	won.emit(boss)
 
 
 func to_data() -> Dictionary:

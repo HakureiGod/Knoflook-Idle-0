@@ -27,6 +27,7 @@ var _unknown_areas: Dictionary = {}
 func _init() -> void:
 	bag.book = book
 	unlocks.gear = gear
+	unlocks.book = book
 
 
 func add_area(area: AreaRules) -> void:

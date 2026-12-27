@@ -1,5 +1,5 @@
 extends TestCase
-## The shared pixel size, the forest clearing of the look test.
+## The shared pixel size, and how a finger drags the view.
 
 
 func test_pixels_are_whole_and_six_blocks_fit() -> void:
@@ -8,22 +8,6 @@ func test_pixels_are_whole_and_six_blocks_fit() -> void:
 		var pixel := PixelSize.on(screen)
 		check(PixelSize.MINE_WIDTH * pixel <= screen.x, "6 blocks fit on %s" % screen)
 	check(PixelSize.on(Vector2i(1080, 2340)) == 5, "a 1080 wide phone gets 5 by 5, as in the old game")
-
-
-func test_clearing_is_whole_and_workers_stay_on_land() -> void:
-	var data: Dictionary = LookScreen.content().clearing
-	var map := GroundMap.new(data)
-	check(map.errors.is_empty(), "map: %s" % [map.errors])
-	var luck := RandomNumberGenerator.new()
-	luck.seed = 1
-	for worker: Dictionary in data.workers:
-		var wanderer := Wanderer.new(map, Vector2i(int(worker.at[0]), int(worker.at[1])), luck)
-		var wrong := 0
-		for step: int in 1200:
-			wanderer.step(0.05)
-			if not map.can_walk(floori(wanderer.foot.x), floori(wanderer.foot.z)):
-				wrong += 1
-		check(wrong == 0, "the %s Worker left the land" % worker.color)
 
 
 func test_finger_glide_stops() -> void:
@@ -42,15 +26,3 @@ func test_finger_glide_stops() -> void:
 	for step: int in 600:
 		drag.take(0.016)
 	check(drag.take(0.016) == Vector2.ZERO, "and stops")
-
-
-func test_lit_trees_keep_their_shape() -> void:
-	for picture: String in TreeLight.LEAVES:
-		var plain := Art.picture(picture).get_image()
-		var lit := TreeLight.lit(picture).get_image()
-		var changed := 0
-		for y: int in plain.get_height():
-			for x: int in plain.get_width():
-				check((plain.get_pixel(x, y).a > 0.5) == (lit.get_pixel(x, y).a > 0.5), "%s keeps its edge" % picture)
-				changed += int(not plain.get_pixel(x, y).is_equal_approx(lit.get_pixel(x, y)))
-		check(changed > 20, "%s has light on it" % picture)

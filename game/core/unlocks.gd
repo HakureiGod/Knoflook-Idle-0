@@ -1,7 +1,7 @@
 class_name Unlocks
 extends RefCounted
 ## What is open: areas, tabs, gates. Each opens once all its needs are met, and then never closes again.
-## The needs are in content/unlocks.json: skill levels, items you have, gear, and other unlocks.
+## The needs are in content/unlocks.json: skill levels, items you have, gear, trophies, and other unlocks.
 
 signal opened(id: String)
 
@@ -10,6 +10,12 @@ var gear: Gear:
 	set(value):
 		gear = value
 		gear.changed.connect(check)
+
+## The bosses you beat.
+var book: Book:
+	set(value):
+		book = value
+		book.won.connect(func(_boss: String) -> void: check())
 
 var _open: Dictionary[String, bool] = {}
 ## Opened, but not looked at yet.
@@ -57,6 +63,8 @@ func needs(id: String) -> Array[Dictionary]:
 		list.append({"kind": "item", "id": item, "have": _bag.amount(item), "needs": int(wanted.items[item])})
 	for thing: String in wanted.get("gear", []):
 		list.append({"kind": "gear", "id": thing, "have": int(gear != null and gear.has(thing)), "needs": 1})
+	for boss: String in wanted.get("trophies", []):
+		list.append({"kind": "trophy", "id": boss, "have": int(book != null and book.has_trophy(boss)), "needs": 1})
 	for other: String in wanted.get("unlocks", []):
 		list.append({"kind": "unlock", "id": other, "have": int(is_open(other)), "needs": 1})
 	return list

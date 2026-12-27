@@ -5,7 +5,7 @@ extends RefCounted
 const PIXELS_PER_METRE := 16.0
 ## Half the width of each thing's shadow, in art pixels.
 const WIDTHS: Dictionary[String, int] = {
-	"oak_tree": 17, "bush": 8, "forest_rock": 8, "forest_rock_cracked": 8, "oak_stump": 7, "small_rock": 4,
+	"oak_tree": 18, "oak_tree_young": 9, "oak_tree_stump": 9, "bush": 8, "forest_rock": 8, "forest_rock_cracked": 8, "oak_stump": 7, "small_rock": 4,
 }
 const FLATNESS := 0.5
 const TO_THE_RIGHT := 0.35

@@ -1,0 +1,157 @@
+class_name ForestEffects
+extends RefCounted
+## What moves over the clearing: beams of sun, dust in the light, chips, leaves, logs that slide to you, and words.
+
+const FONT := preload("res://assets/fonts/clear_font.woff2")
+const FONT_SIZE := 9
+const GRAVITY := 260.0  # art pixels per second, twice
+const SUN := Color(1.0, 0.96, 0.7, 0.13)
+const MOTE := Color("fff6c8")
+const MOTES := 22
+const BEAM_LEANS := 74.0
+const BEAM_HIGH := 330.0
+const CHIP := Color("c98c58")
+const CHIP_DARK := Color("743f39")
+const TEXT_FOR := 0.8
+const LOG_LIES := 0.45  # seconds before it comes to you
+const LOG_SLIDES := 0.4
+const GO_FOR := 0.5
+const MOST := 90
+
+var _world: ForestWorld
+var _you: ForestYou
+var _look: Dictionary = AreaList.content("forest").look
+var _leaves: Array[Color] = []
+var _time := 0.0
+## {at, speed, floor, color, size, age, lives, floats}. All in art pixels, seen from a place on the ground.
+var _pieces: Array[Dictionary] = []
+var _logs: Array[Dictionary] = []
+var _words: Array[Dictionary] = []
+var _goal := Vector2.ZERO
+var _goal_for := 9.0
+
+## A log arrived in your bag.
+signal log_came
+
+
+func _init(world: ForestWorld, you: ForestYou) -> void:
+	_world = world
+	_you = you
+	for green: String in _look.yours.slice(0, 3):
+		_leaves.append(Color(green))
+
+
+func show_goal(place: Vector2) -> void:
+	_goal = place
+	_goal_for = 0.0
+
+
+## A new word takes the place of the one that was there.
+func say(place: Vector2, high: float, text: String, color: Color) -> void:
+	_words = _words.filter(func(word: Dictionary) -> bool: return word.place != place)
+	_words.append({"place": place, "high": high, "text": text, "color": color, "age": 0.0})
+
+
+## Chips of wood from where the axe hits. way: to which side they fly.
+func chips(place: Vector2, way: int, count: int) -> void:
+	for number: int in count:
+		_add(place, Vector2(-way * 6.0, -9.0), Vector2(-way * randf_range(15.0, 70.0), randf_range(-95.0, -35.0)),
+			CHIP if number % 3 else CHIP_DARK, randi_range(1, 3), 0.7, false)
+
+
+## Leaves that whirl down. high: how high they start.
+func leaves(place: Vector2, high: float, wide: float, count: int) -> void:
+	for number: int in count:
+		_add(place, Vector2(randf_range(-wide, wide), -high + randf_range(-9.0, 9.0)), Vector2(randf_range(-26.0, 26.0), randf_range(-34.0, 6.0)),
+			_leaves[randi() % _leaves.size()], randi_range(2, 3), randf_range(0.9, 1.7), true)
+
+
+## The tree lies here and breaks into logs.
+func drop_logs(place: Vector2, side: int, count: int) -> void:
+	for number: int in count:
+		_logs.append({"place": place + Vector2(side * (0.7 + number * 0.75), randf_range(-0.2, 0.3)), "age": -0.07 * number, "high": randf_range(12.0, 20.0)})
+
+
+func pass_time(delta: float) -> void:
+	_time = fmod(_time + delta, 600.0)
+	_goal_for += delta
+	for piece: Dictionary in _pieces:
+		piece.age += delta
+		piece.speed.y += (GRAVITY * 0.18 if piece.floats else GRAVITY) * delta
+		if piece.floats:
+			piece.speed.y = minf(piece.speed.y, 24.0)
+			piece.at.x += sin(piece.age * 7.0 + piece.floor) * 14.0 * delta
+		piece.at += piece.speed * delta
+		if piece.at.y >= piece.floor:
+			piece.at.y = piece.floor
+			piece.speed = Vector2.ZERO
+	_pieces = _pieces.filter(func(piece: Dictionary) -> bool: return piece.age < piece.lives)
+	for one: Dictionary in _logs:
+		one.age += delta
+		if one.age >= LOG_LIES + LOG_SLIDES:
+			log_came.emit()
+	_logs = _logs.filter(func(one: Dictionary) -> bool: return one.age < LOG_LIES + LOG_SLIDES)
+	for word: Dictionary in _words:
+		word.age += delta
+	_words = _words.filter(func(word: Dictionary) -> bool: return word.age < TEXT_FOR)
+
+
+func draw(on: CanvasItem) -> void:
+	_draw_sun(on)
+	if _goal_for < GO_FOR:
+		var at := _world.on_screen(_goal).round()
+		var wide := roundf(7.0 * (1.0 - _goal_for / GO_FOR)) + 2.0
+		for side: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -0.7), Vector2(0, 0.7)]:
+			on.draw_rect(Rect2((at + side * wide).round() - Vector2(1, 1), Vector2(2, 2)), Color.WHITE)
+	for piece: Dictionary in _pieces:
+		var at: Vector2 = (_world.on_screen(piece.place) + piece.at).round()
+		on.draw_rect(Rect2(at, Vector2(piece.size, piece.size if not piece.floats else maxi(1, piece.size - 1))), piece.color)
+	for one: Dictionary in _logs:
+		_draw_log(on, one)
+	for word: Dictionary in _words:
+		_draw_word(on, word)
+
+
+func _add(place: Vector2, at: Vector2, speed: Vector2, color: Color, size: int, lives: float, floats: bool) -> void:
+	if _pieces.size() < MOST:
+		_pieces.append({"place": place, "at": at, "speed": speed, "floor": randf_range(-3.0, 5.0), "color": color, "size": size,
+			"age": 0.0, "lives": lives, "floats": floats})
+
+
+func _draw_sun(on: CanvasItem) -> void:
+	for beam: Array in _look.beams:
+		var foot := _world.on_screen(Vector2(beam[0], beam[1])).round()
+		var wide := roundf(beam[2] * 10.0)
+		var top := foot + Vector2(BEAM_LEANS, -BEAM_HIGH)
+		var color := SUN
+		color.a *= 0.8 + 0.2 * sin(_time * 0.5 + beam[0])
+		on.draw_colored_polygon(PackedVector2Array([top, top + Vector2(wide * 0.6, 0.0), foot + Vector2(wide, 0.0), foot - Vector2(wide * 0.2, 0.0)]), color)
+	for number: int in MOTES:
+		var place := Vector2(7.0 + fmod(number * 5.3 + _time * 0.12, 16.0), 9.0 + fmod(number * 7.7, 23.0))
+		var high := 10.0 + fmod(number * 13.0 + _time * 3.0, 46.0)
+		if sin(_time * 1.1 + number * 2.0) > -0.3:
+			on.draw_rect(Rect2((_world.on_screen(place) - Vector2(4.0 * sin(_time * 0.6 + number), high)).round(), Vector2.ONE), MOTE)
+
+
+## It hops out of the tree, lies there a moment, and slides to you.
+func _draw_log(on: CanvasItem, one: Dictionary) -> void:
+	if one.age < 0.0:
+		return
+	var picture := Art.picture("oak_log")
+	var at := _world.on_screen(one.place)
+	var hop := maxf(0.0, 1.0 - one.age / LOG_LIES * 1.3)
+	at.y -= roundf(one.high * sin(hop * PI))
+	var share := clampf((one.age - LOG_LIES) / LOG_SLIDES, 0.0, 1.0)
+	at = at.lerp(_world.on_screen(_you.at) - Vector2(0.0, 9.0), share * share)
+	on.draw_texture(picture, (at - Vector2(picture.get_width() / 2.0, picture.get_height())).round())
+
+
+func _draw_word(on: CanvasItem, word: Dictionary) -> void:
+	var wide := FONT.get_string_size(word.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	var at := (_world.on_screen(word.place) - Vector2(wide / 2.0, word.high + 14.0 * minf(1.0, word.age / 0.3))).round()
+	at.x = clampf(at.x, 3.0, on.get_viewport_rect().size.x - wide - 3.0)
+	if word.age > TEXT_FOR - 0.2 and fmod(word.age, 0.08) < 0.04:
+		return
+	for side: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(1, 1)]:
+		on.draw_string(FONT, at + side, word.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
+	on.draw_string(FONT, at, word.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, word.color)

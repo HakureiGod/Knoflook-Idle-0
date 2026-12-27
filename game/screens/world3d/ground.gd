@@ -20,10 +20,15 @@ var _map: GroundMap
 var _picture: GroundPicture
 var _tool := SurfaceTool.new()
 
+## Every look of it, for the light.
+var looks: Array[ShaderMaterial] = [_land_look]
 
-func _init(map: GroundMap) -> void:
+
+## colors: other greens for this place, {from: to} as hex.
+func _init(map: GroundMap, colors := {}) -> void:
 	_map = map
 	_picture = GroundPicture.new(map)
+	_picture.recolor(colors)
 	_add_land()
 	_add_water()
 
@@ -97,6 +102,7 @@ func _add_water() -> void:
 	var look := ShaderMaterial.new()
 	look.shader = WATER_SHADER
 	look.set_shader_parameter("depth_map", ImageTexture.create_from_image(depth))
+	looks.append(look)
 	look.set_shader_parameter("map_size", Vector2(_map.columns, _map.rows))
 	_show(_tool.commit(), look, -WATER_DEPTH)
 

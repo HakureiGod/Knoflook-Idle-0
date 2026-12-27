@@ -565,8 +565,14 @@ Chosen by Dennis on 27 December 2026:
   beams of sunlight and glowcaps at night. The Willow marsh is an open, sunny meadow with water. The Maple hills are an
   autumn forest with a brown path, the ruin and the shrine.
 - **Walking:** tap the ground and you walk there. Tap a tree and you walk to it and start chopping.
-- **Chopping:** you swing by yourself. A tap when the axe is at its highest is a strong hit, and good ones in a row hit
-  harder. Doing nothing also works, only slower.
+- **Chopping:** you swing by yourself, about 8 swings for an oak. The axe flashes white at its highest: a tap then is a
+  strong hit, and good ones in a row hit harder. The fifth is one big swing that also hits the trees beside it. A miss
+  only starts the row again. Doing nothing also works, only slower.
+- **A tree falls** over, breaks into logs that slide to you, and leaves a stump. A young tree grows from it, and after
+  three minutes it is big again.
+- **Your axe** is in your hand, with its own sharpness for gold. Later it also comes in copper, bronze and iron.
+- **His own tree:** Dennis drew a new, bigger oak on 27 December 2026. The Forest uses it everywhere.
+- **Regions:** the Greenwood and the Willow marsh in Milestone 3, the Maple hills in a later one.
 - **Opens:** when the Mirror Golem is beaten and the gate asks for oak beams. Then the Surface tab appears.
 - **Workers:** a Worker gets the job Forest. You choose which trees they chop and how many logs to stop at. They go on
   while you are away.
@@ -832,7 +838,7 @@ Dennis' answers of 27 December 2026 are under The areas, Forest. Each step start
 | Step | What it delivers | How we test it |
 | --- | --- | --- |
 | 1. The look | Three looks for a clearing, with his trees and grass, and the one he chooses in the game | It looks like Knoflook Idle at first sight |
-| 2. Walk and chop | One clearing: tap where to go, swing on the beat, logs, Woodcutting, the Surface tab after the Golem | Chopping feels good without any reward; 60 fps on his phone |
+| 2. Walk and chop | One clearing: tap where to go, swing on the beat, logs, Woodcutting, the Surface tab after the Golem. After his verdict: paths to other clearings | Chopping feels good without any reward; 60 fps on his phone |
 | 3. Workers in the Forest | The job Forest, which trees and how many logs, time away | After a night away the logs are there |
 | 4. Sawmill and Crafting | Planks and beams by itself, axes, and what wood is for | You know why you want each kind of wood |
 | 5. The Base | The first clearing as your own place, with the Storehouse and Barracks | You are proud of your clearing |

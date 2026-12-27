@@ -3,6 +3,7 @@
   "first_level_experience": 60,
   "growth": 1.12,
   "skills": {
-    "mining": {"name": "Mining"}
+    "mining": {"name": "Mining"},
+    "woodcutting": {"name": "Woodcutting"}
   }
 }

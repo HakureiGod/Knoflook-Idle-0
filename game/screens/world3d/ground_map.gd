@@ -10,10 +10,12 @@ const WATER := "~"
 ## What each letter in "things" stands for: the pictures it can use.
 const THINGS: Dictionary[String, String] = {
 	"o": "oak_tree", "u": "bush", "g": "grass", "r": "forest_rock", "c": "forest_rock_cracked",
-	"s": "oak_stump", "k": "small_rock",
+	"s": "oak_stump", "k": "small_rock", "T": "oak_tree",
 }
+## A tree you can chop. The others are the edge of the forest.
+const CHOPPED := "T"
 ## You can't walk through these.
-const SOLID: Array[String] = ["o", "u", "r", "c", "s"]
+const SOLID: Array[String] = ["o", "u", "r", "c", "s", "T"]
 
 var columns: int = 0
 var rows: int = 0

@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 // The ground and the banks: one picture, with the shadows of what stands on it. From Knoflook Nights.
 
+#include "res://assets/shaders/place_light.gdshaderinc"
+
 const int MOST_WORKERS = 16;
 
 uniform sampler2D picture : filter_nearest, repeat_disable;
@@ -32,5 +34,5 @@ void fragment() {
 			color *= SHADE;
 		}
 	}
-	ALBEDO = color;
+	ALBEDO = lit(color, place.xz);
 }

@@ -5,7 +5,6 @@ extends GameScreen
 ## What the buttons open, in order.
 const PAGES: Dictionary[String, String] = {
 	"Play": "res://screens/play/play_screen.tscn",
-	"The forest": "res://screens/look/forest_look.tscn",
 	"Your art": "res://screens/art/art_overview.tscn",
 	"Test menu": "res://screens/test_menu/test_menu.tscn",
 }

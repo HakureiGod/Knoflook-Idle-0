@@ -94,6 +94,8 @@ func _process(delta: float) -> void:
 		if absf(_shown_gold - gold) < 0.6:
 			_shown_gold = gold
 	_mine.is_covered = is_instance_valid(_area_window)
+	if _area:
+		_area.is_covered = _mine.is_covered
 	_gold.show_number(NumberText.short(roundi(_shown_gold)))
 	%Status.text = (_area if _area else _workshop if _workshop.visible else _mine).rules.status()
 	_workshop_tab.show_dot(_workshop.rules.has_news() or Session.game.unlocks.is_new("workshop"))
@@ -158,6 +160,8 @@ func _show_workers() -> void:
 
 func _show_surface() -> void:
 	_leave_area()
+	_note_left = 0.0
+	%NoteBox.visible = false
 	for area: AreaRules in Session.game.areas:
 		Session.game.unlocks.mark_seen(area.id)
 	_surface.refresh()

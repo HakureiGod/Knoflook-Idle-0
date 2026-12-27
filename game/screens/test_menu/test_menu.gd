@@ -98,6 +98,11 @@ func _ready() -> void:
 		boss.is_dark = true
 		boss.health = 300
 		_message.text = "A few hits left. Go back now")
+	%Forest.pressed.connect(func() -> void:
+		for boss: String in [MineGate.TROPHY, MineDeepGate.DEEP_TROPHY]:
+			if not Session.game.book.has_trophy(boss):
+				Session.game.book.add_trophy(boss, 90.0)
+		_message.text = "Go back, and tap Surface")
 	%Slime.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")
 		mine.slimes.come(randi_range(0, MineRules.COLUMNS - 1))

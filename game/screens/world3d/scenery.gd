@@ -1,6 +1,6 @@
 class_name Scenery
 extends RefCounted
-## Decides which pictures stand where: the things drawn on the map, and thick forest all round it.
+## Decides which pictures stand where: the things drawn on the map without the trees you can chop, and thick forest all round it.
 ## From Knoflook Nights.
 
 const FOREST_WIDTH := 20.0
@@ -22,7 +22,7 @@ func _init(map: GroundMap) -> void:
 	for row: int in map.rows:
 		for column: int in map.columns:
 			var letter := map.thing_at(column, row)
-			if not letter.is_empty():
+			if not letter.is_empty() and letter != GroundMap.CHOPPED:
 				_add(GroundMap.THINGS[letter], column + 0.5, row + 0.6, 0.15)
 	_add_forest(map)
 

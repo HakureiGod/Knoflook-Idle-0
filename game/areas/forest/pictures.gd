@@ -1,0 +1,123 @@
+class_name ForestPictures
+extends RefCounted
+## The pictures of the Forest, in the colours of its place: trees with a light and a dark side, a tree that falls in
+## steps, and you with your axe.
+
+## How far a falling tree has tilted in each picture, in degrees.
+const FALLS: Array[float] = [3.0, 9.0, 20.0, 35.0, 52.0, 70.0, 84.0]
+const FALL_SIZE := Vector2i(124, 64)
+const LEAVES: Dictionary[String, float] = {"oak_tree": 0.6, "oak_tree_young": 0.6, "bush": 1.0}
+const LIT_MIDDLE := Vector2(0.4, 0.36)
+const LIT_SIZE := 0.36
+const PLAIN: Array[String] = ["oak_tree_stump", "oak_stump", "forest_rock", "forest_rock_cracked", "small_rock", "grass"]
+## Where the hand is, from the middle of the feet.
+const HAND := Vector2(11.0, -8.0)
+const YOU_SIZE := Vector2i(58, 44)
+const AXE_GRIP := Vector2(2.0, 15.0)
+## The handle in the picture points this way, in degrees from straight up.
+const AXE_LEANS := 45.0
+## How the axe is held, in degrees from straight up to the side you look at.
+const POSES: Dictionary[String, float] = {"rest": 38.0, "up_1": 14.0, "up_2": -4.0, "up_3": -18.0, "top": -24.0, "flash": -24.0,
+	"big": -24.0, "down_1": 45.0, "down_2": 98.0}
+const FLASH := Color.WHITE
+const FLASH_BIG := Color("ffd23f")
+
+
+## Everything that stands in this place. look: see "look" in content.json.
+static func scenery(look: Dictionary) -> Dictionary:
+	var pictures: Dictionary = {}
+	for number: int in look.leaves.size():
+		pictures[StringName("oak_tree_%d" % number)] = colored("oak_tree", look.leaves[number])
+		pictures[StringName("bush_%d" % number)] = Outline.around(colored("bush", look.leaves[number]), Color.BLACK)
+	for id: String in PLAIN:
+		pictures[StringName(id)] = Art.picture(id)
+	return pictures
+
+
+## The trees you can chop: whole, young, a stump, and falling to both sides.
+static func trees(look: Dictionary) -> Dictionary:
+	var whole := colored("oak_tree", look.yours)
+	var pictures: Dictionary = {&"big": whole, &"young": colored("oak_tree_young", look.yours), &"stump": Art.picture("oak_tree_stump")}
+	var image := whole.get_image()
+	var foot := Vector2(image.get_width() / 2.0, image.get_height() - 2.0)
+	for number: int in FALLS.size():
+		for side: int in [-1, 1]:
+			pictures[falling(number, side)] = turned(image, foot, deg_to_rad(FALLS[number] * side), FALL_SIZE,
+				Vector2(FALL_SIZE.x / 2.0, FALL_SIZE.y - 2.0))
+	return pictures
+
+
+static func falling(number: int, side: int) -> StringName:
+	return StringName("falls_%d_%s" % [number, "right" if side > 0 else "left"])
+
+
+## You in every pose, to both sides.
+static func you(gear: Gear) -> Dictionary:
+	var pictures: Dictionary = {}
+	var axe := Art.picture("axe").get_image()
+	axe.convert(Image.FORMAT_RGBA8)
+	for pose: String in POSES:
+		var held: Image = axe
+		if pose in ["flash", "big"]:
+			held = _filled(axe, FLASH if pose == "flash" else FLASH_BIG)
+		var feet := Vector2(YOU_SIZE.x / 2.0, YOU_SIZE.y - 2.0)
+		for right: bool in [false, true]:
+			var body := WorkerPicture.you("right" if right else "left", gear).get_image()
+			var all := Image.create_empty(YOU_SIZE.x, YOU_SIZE.y, false, Image.FORMAT_RGBA8)
+			all.blit_rect(body, Rect2i(Vector2i.ZERO, body.get_size()), Vector2i(feet) - Vector2i(body.get_width() / 2, body.get_height()))
+			# Drawn for the left, where the blade goes first, and mirrored for the right.
+			var arm := turned(held, AXE_GRIP, -deg_to_rad(POSES[pose] + AXE_LEANS), YOU_SIZE, feet + Vector2(-HAND.x, HAND.y)).get_image()
+			if right:
+				arm.flip_x()
+			all.blend_rect(arm, Rect2i(Vector2i.ZERO, arm.get_size()), Vector2i.ZERO)
+			pictures[pose_name(pose, right)] = _with_edge(all)
+	return pictures
+
+
+static func pose_name(pose: String, right: bool) -> StringName:
+	return StringName("%s_%s" % [pose, "right" if right else "left"])
+
+
+## Gives leaves four greens, from light to dark: the light side, the middle, the dark lines and the darkest.
+static func colored(id: String, greens: Array) -> Texture2D:
+	var image := Art.picture(id).get_image()
+	image.convert(Image.FORMAT_RGBA8)
+	var leaves := Vector2(image.get_width(), image.get_height() * LEAVES[id])
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			var color := image.get_pixel(x, y)
+			if color.a < 0.5 or color.v < 0.1 or color.g <= color.r:
+				continue
+			var shade := 1 if color.v > 0.33 else 2 if color.v > 0.2 else 3
+			if shade == 1:
+				var away := ((Vector2(x, y) / leaves - LIT_MIDDLE) * 1.25).length() + (x * 3 + y * 5) % 4 * 0.018
+				shade = 0 if away < LIT_SIZE else 1
+			image.set_pixel(x, y, Color(greens[shade]))
+	return ImageTexture.create_from_image(image)
+
+
+## The picture turned around a point, in whole pixels. to: where that point comes in the new picture.
+static func turned(image: Image, around: Vector2, angle: float, size: Vector2i, to: Vector2) -> ImageTexture:
+	var found := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var whole := Rect2i(Vector2i.ZERO, image.get_size())
+	for y: int in size.y:
+		for x: int in size.x:
+			var from := Vector2i(((Vector2(x, y) + Vector2(0.5, 0.5) - to).rotated(-angle) + around).floor())
+			if whole.has_point(from) and image.get_pixelv(from).a > 0.5:
+				found.set_pixel(x, y, image.get_pixelv(from))
+	return ImageTexture.create_from_image(found)
+
+
+static func _filled(image: Image, color: Color) -> Image:
+	var found: Image = image.duplicate()
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			if image.get_pixel(x, y).a > 0.5 and image.get_pixel(x, y).v > 0.1:
+				found.set_pixel(x, y, color)
+	return found
+
+
+## One black pixel around it. The picture stays as big as it was.
+static func _with_edge(image: Image) -> ImageTexture:
+	var edged := Outline.around(ImageTexture.create_from_image(image), Color.BLACK).get_image()
+	return ImageTexture.create_from_image(edged.get_region(Rect2i(Vector2i(1, 0), image.get_size())))

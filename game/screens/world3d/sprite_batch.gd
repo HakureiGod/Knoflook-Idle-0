@@ -40,6 +40,10 @@ func add(picture: StringName, foot: Vector3) -> int:
 	return number
 
 
+func look() -> ShaderMaterial:
+	return (multimesh.mesh as QuadMesh).material
+
+
 func move(number: int, foot: Vector3) -> void:
 	multimesh.set_instance_transform(number, Transform3D(Basis.IDENTITY, foot))
 

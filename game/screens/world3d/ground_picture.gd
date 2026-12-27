@@ -5,6 +5,7 @@ extends RefCounted
 
 const TILE := 16
 const HALF := 8
+const SAME := 0.06
 const BANK_HEIGHT := 8  # how far the water lies below the ground, in pixels
 ## The first 6 tiles of the decor sheet are flowers, blades and pebbles.
 const DECOR_TILES := 6
@@ -42,6 +43,23 @@ func _init(map: GroundMap) -> void:
 			else:
 				_paint_tile(_grass, Vector2i.ZERO, at)
 	_paint_bank(height)
+
+
+## Gives the greens of this place, {from: to} as hex. A color that is almost the same changes too.
+func recolor(colors: Dictionary) -> void:
+	if colors.is_empty():
+		return
+	var changed: Dictionary[Color, Color] = {}
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			var color := image.get_pixel(x, y)
+			if not changed.has(color):
+				changed[color] = color
+				for from: String in colors:
+					var other := Color(from)
+					if absf(color.r - other.r) + absf(color.g - other.g) + absf(color.b - other.b) < SAME:
+						changed[color] = Color(colors[from])
+			image.set_pixel(x, y, changed[color])
 
 
 ## The part of the picture (0 to 1) for a square of the map.

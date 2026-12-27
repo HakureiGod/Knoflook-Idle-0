@@ -35,8 +35,8 @@ func _show_deep(rules: MineRules) -> void:
 	add_head("To the %s" % content.name)
 	_add_depth(rules.depth(), gate.depth())
 	if gate.is_beaten():
-		_add_need(MineGatePicture.deep_need(MineDeepGate.BEAMS), "%d oak beams" % content.beams, "They come with the Forest", false)
-		_add_need(MineGatePicture.deep_need(MineDeepGate.WOODCUTTING), "Woodcutting level %d" % content.woodcutting, "It comes with the Forest", false)
+		_add_need(MineGatePicture.deep_need(MineDeepGate.BEAMS), "%d oak beams" % content.beams, "Saw them from oak logs. The Sawmill comes soon", false)
+		_add_need(MineGatePicture.deep_need(MineDeepGate.WOODCUTTING), "Woodcutting level %d" % content.woodcutting, "You have it" if gate.has(MineDeepGate.WOODCUTTING) else "You are level %d. Chop trees in the Forest" % rules.skills.level(MineDeepGate.WOODCUTTING), gate.has(MineDeepGate.WOODCUTTING))
 		add_text("Its boss is beaten. You can fight it again from your book, in your bag.")
 		return
 	var has_gear := gate.has(MineDeepGate.GEAR)

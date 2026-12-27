@@ -37,8 +37,10 @@ func needs() -> Array[String]:
 func has(need: String) -> bool:
 	if need == GEAR:
 		return _rules.gear != null and _rules.gear.has(_content.gear)
-	if need in LAST_NEEDS:
-		return false  # there is no Forest yet
+	if need == WOODCUTTING:
+		return _rules.skills.level(WOODCUTTING) >= int(_content.woodcutting)
+	if need == BEAMS:
+		return false  # there is no Sawmill yet
 	return workers_ready() >= int(_content.workers)
 
 
@@ -66,7 +68,7 @@ func gives_shield() -> bool:
 	return is_beaten()
 
 
-## Also when its boss is beaten, because the Forest is not there yet.
+## Also when its boss is beaten, because the Sawmill is not there yet.
 func is_closed() -> bool:
 	return true
 
