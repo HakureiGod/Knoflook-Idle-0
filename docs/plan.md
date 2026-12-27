@@ -576,6 +576,11 @@ Chosen by Dennis on 27 December 2026:
 - **Opens:** when the Mirror Golem is beaten and the gate asks for oak beams. Then the Surface tab appears.
 - **Workers:** a Worker gets the job Forest. You choose which trees they chop and how many logs to stop at. They go on
   while you are away.
+- **Workers in the Forest, chosen by Dennis on 27 December 2026:**
+  - At your log limit they stop. They don't go back to the mine by themselves.
+  - Their traits also help with trees, such as Strong arms.
+  - Each needs an axe of their own, and it wears out with use.
+  - They can chop in the same clearing as you, or in another one.
 - **To find:** plants and mushrooms, animals (with a golden deer now and then), ruins and shrines, a travelling merchant.
 - **Day and night:** slowly from one to the other, with your lantern and glowing mushrooms in the dark. No weather yet.
 - **Sawmill:** beside the Furnace in the Workshop, and it works like the Furnace.
