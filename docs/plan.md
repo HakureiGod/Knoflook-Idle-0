@@ -614,7 +614,11 @@ Chosen by Dennis on 27 December 2026:
     out after it. Small chests in the side caves open quickly, without a reel.
   - **Fair:** a tap skips it. The prize is known before the reel spins, and it never pretends that you almost won something
     better. The chances are shown beside the button. Tickets are only earned by playing, never bought with real money.
-  - Still to ask: where tickets come from, the chances, what the rarities do, and what happens when the Barracks is full.
+  - **Where tickets come from:** a random drop from blocks, and a reward in different places. They are rare.
+  - **Rarity:** a higher one has higher base stats and better traits.
+  - **Barracks full:** a warning, and you have to fire a Worker before someone new can join.
+  - Still to ask at step 5: the exact chances, which places give tickets, the traits of each rarity, and what happens with
+    the gear and levels of a Worker you fire.
 - **Boss:** the biggest oak wakes up. Roots come out of the ground and branches sweep; you walk around it and chop its
   roots.
 
