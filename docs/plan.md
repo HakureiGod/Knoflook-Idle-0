@@ -561,6 +561,9 @@ Chosen by Dennis on 27 December 2026:
 
 - **Feeling:** a calm walk. A quiet, green place after the dark mine, without any hurry. Only the boss is exciting.
 - **World:** small clearings of about two screens, joined by paths. A small 3D world with flat sprites.
+- **Looks:** every region gets its own, chosen from three pictures on 27 December 2026. The Greenwood is a deep forest with
+  beams of sunlight and glowcaps at night. The Willow marsh is an open, sunny meadow with water. The Maple hills are an
+  autumn forest with a brown path, the ruin and the shrine.
 - **Walking:** tap the ground and you walk there. Tap a tree and you walk to it and start chopping.
 - **Chopping:** you swing by yourself. A tap when the axe is at its highest is a strong hit, and good ones in a row hit
   harder. Doing nothing also works, only slower.
