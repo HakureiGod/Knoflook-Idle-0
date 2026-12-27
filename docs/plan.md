@@ -800,6 +800,8 @@ The first gate only asks for the handle and Mining 10. Dennis chose on 25 Decemb
 | 6. The Caverns | Its own ores and looks, down to 250 m | You want to see what is deeper |
 | 7. Its gate and boss | The second gate, with what it needs | You always know what to do next |
 
+All seven steps are built. Dennis said on 27 December 2026 that the gate is met.
+
 ## Risks
 
 | Risk | What goes wrong | What we do |
