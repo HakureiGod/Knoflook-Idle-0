@@ -39,16 +39,5 @@ static func at(name: String, row: int) -> Texture2D:
 	if not is_cold(row) or not ROCK.any(func(start: String) -> bool: return name.begins_with(start)):
 		return Art.picture(name)
 	if not _made.has(name):
-		_made[name] = recolored(Art.picture(name), COLD)
+		_made[name] = Recolor.made(Art.picture(name), COLD)
 	return _made[name]
-
-
-static func recolored(picture: Texture2D, colors: Dictionary[Color, Color]) -> Texture2D:
-	var image := picture.get_image()
-	image.convert(Image.FORMAT_RGBA8)
-	for y: int in image.get_height():
-		for x: int in image.get_width():
-			var color := image.get_pixel(x, y)
-			if color.a > 0.0 and colors.has(color):
-				image.set_pixel(x, y, colors[color])
-	return ImageTexture.create_from_image(image)

@@ -8,6 +8,7 @@ const GRAVITY := 260.0  # art pixels per second, twice
 const SUN := Color(1.0, 0.96, 0.7, 0.13)
 const MOTE := Color("fff6c8")
 const MOTES := 22
+const MOTES_IN := Vector2(17.0, 24.0)  # metres
 const BEAM_LEANS := 74.0
 const BEAM_HIGH := 330.0
 const CHIP := Color("c98c58")
@@ -21,7 +22,6 @@ const MOST := 90
 var _world: ForestWorld
 var _you: ForestYou
 var _look: Dictionary = AreaList.content("forest").look
-var _leaves: Array[Color] = []
 var _time := 0.0
 ## {at, speed, floor, color, size, age, lives, floats}. All in art pixels, seen from a place on the ground.
 var _pieces: Array[Dictionary] = []
@@ -37,8 +37,6 @@ signal log_came
 func _init(world: ForestWorld, you: ForestYou) -> void:
 	_world = world
 	_you = you
-	for green: String in _look.yours.slice(0, 3):
-		_leaves.append(Color(green))
 
 
 func show_goal(place: Vector2) -> void:
@@ -59,17 +57,18 @@ func chips(place: Vector2, way: int, count: int) -> void:
 			CHIP if number % 3 else CHIP_DARK, randi_range(1, 3), 0.7, false)
 
 
-## Leaves that whirl down. high: how high they start.
-func leaves(place: Vector2, high: float, wide: float, count: int) -> void:
+## Leaves that whirl down. kind: of which tree. high: how high they start.
+func leaves(kind: Dictionary, place: Vector2, high: float, wide: float, count: int) -> void:
 	for number: int in count:
 		_add(place, Vector2(randf_range(-wide, wide), -high + randf_range(-9.0, 9.0)), Vector2(randf_range(-26.0, 26.0), randf_range(-34.0, 6.0)),
-			_leaves[randi() % _leaves.size()], randi_range(2, 3), randf_range(0.9, 1.7), true)
+			Color(kind.leaves[randi() % 3]), randi_range(2, 3), randf_range(0.9, 1.7), true)
 
 
 ## The tree lies here and breaks into logs.
-func drop_logs(place: Vector2, side: int, count: int) -> void:
+func drop_logs(picture: String, place: Vector2, side: int, count: int) -> void:
 	for number: int in count:
-		_logs.append({"place": place + Vector2(side * (0.7 + number * 0.75), randf_range(-0.2, 0.3)), "age": -0.07 * number, "high": randf_range(12.0, 20.0)})
+		var along := side * (0.7 + number * 0.75) if side else (number - (count - 1) / 2.0) * 0.6
+		_logs.append({"picture": picture, "place": place + Vector2(along, randf_range(-0.2, 0.3)), "age": -0.07 * number, "high": randf_range(12.0, 20.0)})
 
 
 func pass_time(delta: float) -> void:
@@ -119,15 +118,20 @@ func _add(place: Vector2, at: Vector2, speed: Vector2, color: Color, size: int, 
 
 
 func _draw_sun(on: CanvasItem) -> void:
+	var near := Rect2(Vector2.ZERO, on.get_viewport_rect().size).grow(BEAM_HIGH)
 	for beam: Array in _look.beams:
 		var foot := _world.on_screen(Vector2(beam[0], beam[1])).round()
+		if not near.has_point(foot):
+			continue
 		var wide := roundf(beam[2] * 10.0)
 		var top := foot + Vector2(BEAM_LEANS, -BEAM_HIGH)
 		var color := SUN
 		color.a *= 0.8 + 0.2 * sin(_time * 0.5 + beam[0])
 		on.draw_colored_polygon(PackedVector2Array([top, top + Vector2(wide * 0.6, 0.0), foot + Vector2(wide, 0.0), foot - Vector2(wide * 0.2, 0.0)]), color)
 	for number: int in MOTES:
-		var place := Vector2(7.0 + fmod(number * 5.3 + _time * 0.12, 16.0), 9.0 + fmod(number * 7.7, 23.0))
+		# They stay where they are, but there are always some where you look.
+		var from := _world.middle() - MOTES_IN / 2.0
+		var place := from + (Vector2(number * 5.3 + _time * 0.12, number * 7.7) - from).posmodv(MOTES_IN)
 		var high := 10.0 + fmod(number * 13.0 + _time * 3.0, 46.0)
 		if sin(_time * 1.1 + number * 2.0) > -0.3:
 			on.draw_rect(Rect2((_world.on_screen(place) - Vector2(4.0 * sin(_time * 0.6 + number), high)).round(), Vector2.ONE), MOTE)
@@ -137,7 +141,7 @@ func _draw_sun(on: CanvasItem) -> void:
 func _draw_log(on: CanvasItem, one: Dictionary) -> void:
 	if one.age < 0.0:
 		return
-	var picture := Art.picture("oak_log")
+	var picture := Art.picture(one.picture)
 	var at := _world.on_screen(one.place)
 	var hop := maxf(0.0, 1.0 - one.age / LOG_LIES * 1.3)
 	at.y -= roundf(one.high * sin(hop * PI))
@@ -146,12 +150,18 @@ func _draw_log(on: CanvasItem, one: Dictionary) -> void:
 	on.draw_texture(picture, (at - Vector2(picture.get_width() / 2.0, picture.get_height())).round())
 
 
+## A small text with a dark edge. at: its middle, below.
+func draw_text(on: CanvasItem, at: Vector2, text: String, color: Color) -> void:
+	at = (at - Vector2(FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x / 2.0, 0.0)).round()
+	for side: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(1, 1)]:
+		on.draw_string(FONT, at + side, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
+	on.draw_string(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+
+
 func _draw_word(on: CanvasItem, word: Dictionary) -> void:
-	var wide := FONT.get_string_size(word.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	var at := (_world.on_screen(word.place) - Vector2(wide / 2.0, word.high + 14.0 * minf(1.0, word.age / 0.3))).round()
-	at.x = clampf(at.x, 3.0, on.get_viewport_rect().size.x - wide - 3.0)
 	if word.age > TEXT_FOR - 0.2 and fmod(word.age, 0.08) < 0.04:
 		return
-	for side: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(1, 1)]:
-		on.draw_string(FONT, at + side, word.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
-	on.draw_string(FONT, at, word.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, word.color)
+	var wide := FONT.get_string_size(word.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x / 2.0 + 3.0
+	var at := _world.on_screen(word.place) - Vector2(0.0, word.high + 14.0 * minf(1.0, word.age / 0.3))
+	at.x = clampf(at.x, wide, on.get_viewport_rect().size.x - wide)
+	draw_text(on, at, word.text, word.color)

@@ -98,6 +98,11 @@ func _ready() -> void:
 		boss.is_dark = true
 		boss.health = 300
 		_message.text = "A few hits left. Go back now")
+	%Wood.pressed.connect(func() -> void:
+		var skills := Session.game.skills
+		var level := mini(skills.level(ForestRules.SKILL) + 3, Skills.highest_level())
+		skills.add(ForestRules.SKILL, Skills.total_for(level) - skills.experience(ForestRules.SKILL))
+		_message.text = "Woodcutting level %d" % level)
 	%Forest.pressed.connect(func() -> void:
 		for boss: String in [MineGate.TROPHY, MineDeepGate.DEEP_TROPHY]:
 			if not Session.game.book.has_trophy(boss):

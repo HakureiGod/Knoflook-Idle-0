@@ -9,9 +9,11 @@ const LIGHT_GRASS := ","
 const NEAREST := 14  # steps to look around for a free place
 
 var _grid := AStarGrid2D.new()
+var _closed: Dictionary[Vector2i, bool] = {}
 
 
-func _init(map: GroundMap) -> void:
+## start: a place you can surely stand. Whatever you can't reach from there is closed.
+func _init(map: GroundMap, start: Vector2) -> void:
 	var size := Vector2i(roundi(map.columns / STEP), roundi(map.rows / STEP))
 	_grid.region = Rect2i(Vector2i.ZERO, size)
 	_grid.cell_size = Vector2(STEP, STEP)
@@ -21,17 +23,30 @@ func _init(map: GroundMap) -> void:
 	for y: int in size.y:
 		for x: int in size.x:
 			_grid.set_point_solid(Vector2i(x, y), not _is_free(map, (Vector2(x, y) + Vector2(0.5, 0.5)) * STEP))
-	_keep_connected(Vector2(map.columns, map.rows) / 2.0)
+	_keep_connected(start)
+
+
+## Something lies over the path here, or it is gone again.
+func close(area: Rect2, is_closed: bool) -> void:
+	var from := _cell(area.position)
+	for y: int in range(from.y, _cell(area.end).y + 1):
+		for x: int in range(from.x, _cell(area.end).x + 1):
+			var cell := Vector2i(x, y)
+			if is_closed and not _grid.is_point_solid(cell):
+				_closed[cell] = true
+				_grid.set_point_solid(cell)
+			elif not is_closed and _closed.erase(cell):
+				_grid.set_point_solid(cell, false)
 
 
 ## The places to walk past, from here to there or as near to it as you can get. The last one is where you end.
 func way(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var start := _nearest_free(from)
 	var end := _nearest_free(to)
-	var full := _grid.get_point_path(start, end)
+	var full := _grid.get_point_path(start, end, true)
 	if full.is_empty():
 		return full
-	if _cell(to) == end:
+	if _cell(to) == _cell(full[-1]):
 		full[-1] = to
 	# Straight on where nothing is in between.
 	var short := PackedVector2Array()
@@ -48,7 +63,7 @@ func way(from: Vector2, to: Vector2) -> PackedVector2Array:
 
 
 func is_clear(from: Vector2, to: Vector2) -> bool:
-	var steps := ceili(from.distance_to(to) / (STEP * 0.4))
+	var steps := ceili(from.distance_to(to) / (STEP * 0.1))
 	for step: int in range(1, steps + 1):
 		if not can_stand(from.lerp(to, float(step) / steps)):
 			return false

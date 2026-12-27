@@ -27,8 +27,7 @@ var looks: Array[ShaderMaterial] = [_land_look]
 ## colors: other greens for this place, {from: to} as hex.
 func _init(map: GroundMap, colors := {}) -> void:
 	_map = map
-	_picture = GroundPicture.new(map)
-	_picture.recolor(colors)
+	_picture = GroundPicture.new(map, colors)
 	_add_land()
 	_add_water()
 

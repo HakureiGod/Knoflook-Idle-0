@@ -218,5 +218,5 @@ func _end() -> void:
 ## A block of its crystal.
 static func glass() -> Texture2D:
 	if _glass == null:
-		_glass = MineLook.recolored(Art.picture("boss_block"), GLASS_COLORS)
+		_glass = Recolor.made(Art.picture("boss_block"), GLASS_COLORS)
 	return _glass

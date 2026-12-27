@@ -1,6 +1,6 @@
 class_name ForestWorld
 extends Node3D
-## The clearing in 3D: the ground, the forest around it, the trees you can chop, and you.
+## The Forest in 3D: the ground, the forest around it, the trees you can chop, and you.
 
 const SWAY := 1.6
 ## How close to the edge of the map the view can go, in metres.
@@ -11,6 +11,7 @@ const SHAKE_FOR := 0.22
 const POP_FOR := 0.3
 const PIXEL := 1.0 / 16.0
 const HAZE := Vector3(0.2, 0.36, 0.36)
+const OUT_OF_SIGHT := Vector3(-500.0, 0.0, -500.0)
 const VIEW_SPEED := 5.0
 
 ## A falling tree reached the ground, or broke into logs.
@@ -26,6 +27,7 @@ var _ground: Ground
 var _trees: SpriteBatch
 var _people: SpriteBatch
 var _still: Array[Dictionary]
+var _shadows: GroundShadows
 var _focus := Vector2.ZERO
 ## For each tree: {falls_for, side, shakes_for, pops_for}. A tree that doesn't fall has a falls_for of -1.
 var _moves: Array[Dictionary] = []
@@ -38,15 +40,17 @@ func _init(rules: ForestRules, you: ForestYou) -> void:
 	add_child(_ground)
 	_still = Scenery.new(rules.map).items
 	_add_scenery()
-	_trees = SpriteBatch.new(SpriteSheet.new(ForestPictures.trees(_look)), rules.trees.size(), SWAY)
+	_trees = SpriteBatch.new(ForestPictures.trees(), rules.trees.size(), SWAY)
 	for tree: Dictionary in rules.trees:
-		_trees.add(&"big", Vector3(tree.foot.x, 0.0, tree.foot.y))
+		_trees.add(ForestPictures.of(tree.kind, "big"), Vector3(tree.foot.x, 0.0, tree.foot.y))
 		_moves.append({"falls_for": -1.0, "side": 1, "shakes_for": 9.0, "pops_for": 9.0})
 	add_child(_trees)
 	dress()
 	add_child(camera)
 	_focus = _kept_inside(you.at)
+	_shadows = GroundShadows.new(_still)
 	_show_shadows()
+	_ground.set_shadows(_shadows)
 	rules.felled.connect(_on_felled)
 	rules.grown.connect(_on_grown)
 	rules.hit.connect(_on_hit)
@@ -94,6 +98,11 @@ func is_falling(tree: int) -> bool:
 	return _moves[tree].falls_for >= 0.0
 
 
+## Where you look at, in metres.
+func middle() -> Vector2:
+	return _focus
+
+
 func _kept_inside(place: Vector2) -> Vector2:
 	return place.clamp(VIEW_EDGE, Vector2(_rules.map.columns, _rules.map.rows) - VIEW_EDGE)
 
@@ -114,8 +123,11 @@ func _show_tree(number: int, delta: float) -> void:
 	var move := _moves[number]
 	move.shakes_for += delta
 	move.pops_for += delta
-	var picture: StringName = [&"big", &"stump", &"young"][tree.stage]
+	var picture: String = ["big", "stump", "young", "big"][tree.stage]
 	var place := Vector3(tree.foot.x, 0.0, tree.foot.y)
+	if tree.stage == ForestRules.Stage.GONE:
+		_trees.move(number, OUT_OF_SIGHT)
+		return
 	if move.falls_for >= 0.0:
 		var before: float = move.falls_for
 		move.falls_for += delta
@@ -132,12 +144,12 @@ func _show_tree(number: int, delta: float) -> void:
 	elif move.shakes_for < SHAKE_FOR and tree.stage == ForestRules.Stage.BIG:
 		var share: float = move.shakes_for / SHAKE_FOR
 		place.x += roundf(sin(share * PI * 3.0) * 2.0 * (1.0 - share)) * PIXEL
-		if share < 0.45:
+		if share < 0.45 and not _rules.is_fallen(number):
 			picture = ForestPictures.falling(0, move.side)
 	if move.pops_for < POP_FOR:
 		place.y = sin(move.pops_for / POP_FOR * PI) * 0.18
 	_trees.move(number, place)
-	_trees.show_picture(number, picture)
+	_trees.show_picture(number, ForestPictures.of(tree.kind, picture))
 
 
 ## The tree leans away from you.
@@ -151,6 +163,10 @@ func _on_hit(what: Dictionary) -> void:
 
 
 func _on_felled(tree: int, _logs: int) -> void:
+	if _rules.is_fallen(tree):
+		_show_shadows()
+		broke.emit(tree, 0)
+		return
 	_moves[tree].falls_for = 0.0
 	_moves[tree].side = _side_of(tree)
 
@@ -162,16 +178,18 @@ func _on_grown(tree: int) -> void:
 
 
 func _show_shadows() -> void:
-	var items := _still.duplicate()
+	var items: Array[Dictionary] = []
 	for number: int in _rules.trees.size():
 		var tree := _rules.trees[number]
+		if tree.stage == ForestRules.Stage.GONE or _rules.is_fallen(number):
+			continue
 		var stage: int = ForestRules.Stage.BIG if is_falling(number) else tree.stage
 		items.append({"picture": ["oak_tree", "oak_tree_stump", "oak_tree_young"][stage], "foot": Vector3(tree.foot.x, 0.0, tree.foot.y)})
-	_ground.set_shadows(GroundShadows.new(items))
+	_shadows.show_also(items)
 
 
 func _add_scenery() -> void:
-	var sheet := SpriteSheet.new(ForestPictures.scenery(_look))
+	var sheet := ForestPictures.scenery(_look)
 	var luck := RandomNumberGenerator.new()
 	luck.seed = 4
 	for bends: bool in [true, false]:

@@ -6,6 +6,11 @@ extends RefCounted
 ## How far a falling tree has tilted in each picture, in degrees.
 const FALLS: Array[float] = [3.0, 9.0, 20.0, 35.0, 52.0, 70.0, 84.0]
 const FALL_SIZE := Vector2i(124, 64)
+const LYING_SIZE := Vector2i(80, 38)
+## This part of the trunk comes again a few times in a fallen tree, so it is long enough to close a path.
+const TRUNK_FROM := 40
+const TRUNK_ROWS := 6
+const TRUNK_TIMES := 4
 const LEAVES: Dictionary[String, float] = {"oak_tree": 0.6, "oak_tree_young": 0.6, "bush": 1.0}
 const LIT_MIDDLE := Vector2(0.4, 0.36)
 const LIT_SIZE := 0.36
@@ -22,33 +27,73 @@ const POSES: Dictionary[String, float] = {"rest": 38.0, "up_1": 14.0, "up_2": -4
 const FLASH := Color.WHITE
 const FLASH_BIG := Color("ffd23f")
 
+static var _trees: SpriteSheet
+static var _scenery: SpriteSheet
+
 
 ## Everything that stands in this place. look: see "look" in content.json.
-static func scenery(look: Dictionary) -> Dictionary:
+static func scenery(look: Dictionary) -> SpriteSheet:
+	if _scenery:
+		return _scenery
 	var pictures: Dictionary = {}
 	for number: int in look.leaves.size():
 		pictures[StringName("oak_tree_%d" % number)] = colored("oak_tree", look.leaves[number])
 		pictures[StringName("bush_%d" % number)] = Outline.around(colored("bush", look.leaves[number]), Color.BLACK)
 	for id: String in PLAIN:
 		pictures[StringName(id)] = Art.picture(id)
-	return pictures
+	_scenery = SpriteSheet.new(pictures)
+	return _scenery
 
 
-## The trees you can chop: whole, young, a stump, and falling to both sides.
-static func trees(look: Dictionary) -> Dictionary:
-	var whole := colored("oak_tree", look.yours)
-	var pictures: Dictionary = {&"big": whole, &"young": colored("oak_tree_young", look.yours), &"stump": Art.picture("oak_tree_stump")}
-	var image := whole.get_image()
-	var foot := Vector2(image.get_width() / 2.0, image.get_height() - 2.0)
-	for number: int in FALLS.size():
-		for side: int in [-1, 1]:
-			pictures[falling(number, side)] = turned(image, foot, deg_to_rad(FALLS[number] * side), FALL_SIZE,
-				Vector2(FALL_SIZE.x / 2.0, FALL_SIZE.y - 2.0))
-	return pictures
+## The trees of every kind you can chop: whole, young, a stump, and falling to both sides. Made once, as it takes a while.
+static func trees() -> SpriteSheet:
+	if _trees:
+		return _trees
+	var kinds: Dictionary = AreaList.content("forest").trees
+	var pictures: Dictionary = {}
+	for kind: String in kinds:
+		var whole := with_wood(colored("oak_tree", kinds[kind].leaves), kinds[kind].wood)
+		var image := whole.get_image()
+		var foot := Vector2(image.get_width() / 2.0, image.get_height() - 2.0)
+		if kind == ForestRules.FALLEN:
+			image = _longer(image)
+			pictures[of(kind, "big")] = turned(image, image.get_size() / 2.0, PI / 2.0, LYING_SIZE, LYING_SIZE / 2.0)
+			continue
+		pictures[of(kind, "big")] = whole
+		pictures[of(kind, "young")] = with_wood(colored("oak_tree_young", kinds[kind].leaves), kinds[kind].wood)
+		pictures[of(kind, "stump")] = with_wood(Art.picture("oak_tree_stump"), kinds[kind].wood)
+		for number: int in FALLS.size():
+			for side: int in [-1, 1]:
+				pictures[of(kind, falling(number, side))] = turned(image, foot, deg_to_rad(FALLS[number] * side), FALL_SIZE,
+					Vector2(FALL_SIZE.x / 2.0, FALL_SIZE.y - 2.0))
+	_trees = SpriteSheet.new(pictures)
+	return _trees
 
 
-static func falling(number: int, side: int) -> StringName:
-	return StringName("falls_%d_%s" % [number, "right" if side > 0 else "left"])
+static func _longer(image: Image) -> Image:
+	var more := TRUNK_ROWS * TRUNK_TIMES
+	var long := Image.create_empty(image.get_width(), image.get_height() + more, false, Image.FORMAT_RGBA8)
+	long.blit_rect(image, Rect2i(0, 0, image.get_width(), TRUNK_FROM), Vector2i.ZERO)
+	for time: int in TRUNK_TIMES:
+		long.blit_rect(image, Rect2i(0, TRUNK_FROM, image.get_width(), TRUNK_ROWS), Vector2i(0, TRUNK_FROM + time * TRUNK_ROWS))
+	long.blit_rect(image, Rect2i(0, TRUNK_FROM, image.get_width(), image.get_height() - TRUNK_FROM), Vector2i(0, TRUNK_FROM + more))
+	return long
+
+
+static func of(kind: String, picture: String) -> StringName:
+	return StringName("%s_%s" % [kind, picture])
+
+
+## Other colours for the wood, {from: to} as hex.
+static func with_wood(picture: Texture2D, wood: Dictionary) -> Texture2D:
+	var colors: Dictionary[Color, Color] = {}
+	for from: String in wood:
+		colors[Color(from)] = Color(wood[from])
+	return picture if colors.is_empty() else Recolor.made(picture, colors)
+
+
+static func falling(number: int, side: int) -> String:
+	return "falls_%d_%s" % [number, "right" if side > 0 else "left"]
 
 
 ## You in every pose, to both sides.

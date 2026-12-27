@@ -25,8 +25,12 @@ var _grass := _art("grass_thick")
 var _decor := _art("grass_decor")
 
 
-func _init(map: GroundMap) -> void:
+## colors: other greens for this place, {from: to} as hex.
+func _init(map: GroundMap, colors := {}) -> void:
 	_map = map
+	if not colors.is_empty():
+		for picture: Image in [_light, _corners, _grass, _decor]:
+			_recolor(picture, colors)
 	var luck := RandomNumberGenerator.new()
 	luck.seed = 7
 	var height := map.rows * TILE
@@ -45,21 +49,16 @@ func _init(map: GroundMap) -> void:
 	_paint_bank(height)
 
 
-## Gives the greens of this place, {from: to} as hex. A color that is almost the same changes too.
-func recolor(colors: Dictionary) -> void:
-	if colors.is_empty():
-		return
-	var changed: Dictionary[Color, Color] = {}
-	for y: int in image.get_height():
-		for x: int in image.get_width():
-			var color := image.get_pixel(x, y)
-			if not changed.has(color):
-				changed[color] = color
-				for from: String in colors:
-					var other := Color(from)
-					if absf(color.r - other.r) + absf(color.g - other.g) + absf(color.b - other.b) < SAME:
-						changed[color] = Color(colors[from])
-			image.set_pixel(x, y, changed[color])
+## Gives the greens of this place to a picture. A color that is almost the same changes too.
+func _recolor(picture: Image, colors: Dictionary) -> void:
+	for y: int in picture.get_height():
+		for x: int in picture.get_width():
+			var color := picture.get_pixel(x, y)
+			for from: String in colors:
+				var other := Color(from)
+				if color.a > 0.5 and absf(color.r - other.r) + absf(color.g - other.g) + absf(color.b - other.b) < SAME:
+					picture.set_pixel(x, y, Color(colors[from]))
+					break
 
 
 ## The part of the picture (0 to 1) for a square of the map.

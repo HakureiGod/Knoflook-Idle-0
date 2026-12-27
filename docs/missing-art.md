@@ -48,6 +48,8 @@ In the game: **Your art** on the start screen.
 | Willow marsh: its own tree | The oak, recoloured |
 | Logs, planks and beams | A placeholder; the oak log is 15 x 9 (sheet `forest.png`) |
 | Stump and young tree of the new oak | Made from his new oak by a script (sheet `forest.png`) |
+| The blue oak and its log | His oak in other colours, made by the game; the log is a placeholder |
+| The big fallen tree over a path | His oak, turned by the game |
 | The falling oak, and you swinging the axe | His oak and his axe, turned in steps by the game |
 | Region bosses | Only a placeholder |
 | Sawmill and Crafting buttons | Only the small saw (`prof_sawmill`) |

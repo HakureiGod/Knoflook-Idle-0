@@ -572,6 +572,10 @@ Chosen by Dennis on 27 December 2026:
   three minutes it is big again.
 - **Your axe** is in your hand, with its own sharpness for gold. Later it also comes in copper, bronze and iron.
 - **His own tree:** Dennis drew a new, bigger oak on 27 December 2026. The Forest uses it everywhere.
+- **Paths (chosen by Dennis on 27 December 2026):** one forest without loading. You walk along a path and the next
+  clearing comes into view. The Greenwood has three clearings: your camp, which becomes the Base; the oaks, with more
+  trees; and the deep clearing, which is darker and has the tougher blue oaks with better logs.
+- **A closed path** has a big fallen tree over it. You chop it once, from Woodcutting level 3 and level 7.
 - **Regions:** the Greenwood and the Willow marsh in Milestone 3, the Maple hills in a later one.
 - **Opens:** when the Mirror Golem is beaten and the gate asks for oak beams. Then the Surface tab appears.
 - **Workers:** a Worker gets the job Forest. You choose which trees they chop and how many logs to stop at. They go on
@@ -579,7 +583,10 @@ Chosen by Dennis on 27 December 2026:
 - **Workers in the Forest, chosen by Dennis on 27 December 2026:**
   - At your log limit they stop. They don't go back to the mine by themselves.
   - Their traits also help with trees, such as Strong arms.
-  - Each needs an axe of their own, and it wears out with use.
+  - Each needs an axe of their own, and it wears out with use. The first one lasts about one night (8 hours). A worn
+    axe is blunt: they go on at half speed.
+  - A worn axe is sharpened for gold. Each time it lasts a bit shorter, until you make a new one at the Anvil. Better
+    metal lasts longer.
   - They can chop in the same clearing as you, or in another one.
 - **To find:** plants and mushrooms, animals (with a golden deer now and then), ruins and shrines, a travelling merchant.
 - **Day and night:** slowly from one to the other, with your lantern and glowing mushrooms in the dark. No weather yet.
@@ -843,7 +850,7 @@ Dennis' answers of 27 December 2026 are under The areas, Forest. Each step start
 | Step | What it delivers | How we test it |
 | --- | --- | --- |
 | 1. The look | Three looks for a clearing, with his trees and grass, and the one he chooses in the game | It looks like Knoflook Idle at first sight |
-| 2. Walk and chop | One clearing: tap where to go, swing on the beat, logs, Woodcutting, the Surface tab after the Golem. After his verdict: paths to other clearings | Chopping feels good without any reward; 60 fps on his phone |
+| 2. Walk and chop | One clearing: tap where to go, swing on the beat, logs, Woodcutting, the Surface tab after the Golem. Then paths, three clearings and the blue oak | Chopping feels good without any reward; 60 fps on his phone |
 | 3. Workers in the Forest | The job Forest, which trees and how many logs, time away | After a night away the logs are there |
 | 4. Sawmill and Crafting | Planks and beams by itself, axes, and what wood is for | You know why you want each kind of wood |
 | 5. The Base | The first clearing as your own place, with the Storehouse and Barracks | You are proud of your clearing |

@@ -8,6 +8,10 @@ signal arrived(tree: int)
 const NONE := -1
 const BESIDE := 1.15  # metres from the middle of the tree
 const IN_FRONT := 0.12
+## Where you stand for a fallen tree over the path: in front of it.
+const BEFORE_FALLEN := Vector2(0.7, 1.3)
+## How much of the path a fallen tree closes, in metres.
+const FALLEN_SIZE := Vector2(6.0, 1.0)
 const HOPS := 3.2  # per second
 const HOP := 0.13  # metres
 const STRIKES_FOR := 0.16
@@ -33,7 +37,11 @@ func _init(rules: ForestRules, paths: ForestPaths) -> void:
 	var content := AreaList.content("forest")
 	swing = ForestSwing.new(content.swing)
 	swing.struck.connect(_on_struck)
-	at = Vector2(content.clearing.start[0], content.clearing.start[1])
+	for number: int in rules.trees.size():
+		if rules.is_fallen(number):
+			_paths.close(_fallen_area(number), rules.is_standing(number))
+	rules.path_opened.connect(func(number: int) -> void: _paths.close(_fallen_area(number), false))
+	at = rules.you_at if paths.can_stand(rules.you_at) else rules.start()
 
 
 func walk_to(place: Vector2) -> void:
@@ -48,16 +56,21 @@ func go_chop(number: int) -> void:
 	_stop()
 	var foot: Vector2 = _rules.trees[number].foot
 	var best := INF
+	var away := BEFORE_FALLEN if _rules.is_fallen(number) else Vector2(BESIDE, IN_FRONT)
 	for side: float in [-1.0, 1.0]:
-		var place := foot + Vector2(side * BESIDE, IN_FRONT)
+		var place := foot + Vector2(side * away.x, away.y)
 		if not _paths.can_stand(place):
 			continue
 		var way := _paths.way(at, place)
+		if way.is_empty() or not way[-1].is_equal_approx(place):
+			continue  # something lies in between
 		var far := _length(way)
 		if far < best:
 			best = far
 			_way = way
 	tree = number if best < INF else NONE
+	if tree == NONE:
+		_way = _paths.way(at, foot)
 	if tree != NONE and at.distance_to(_way[-1]) < 0.05:
 		_way.clear()
 		_start_chopping()
@@ -89,6 +102,10 @@ func pass_time(delta: float) -> void:
 			swing.pass_time(delta)
 
 
+func _fallen_area(number: int) -> Rect2:
+	return Rect2(_rules.trees[number].foot - FALLEN_SIZE / 2.0, FALLEN_SIZE)
+
+
 func _walk(far: float) -> void:
 	while far > 0.0 and is_walking():
 		var next := _way[0]
@@ -99,6 +116,7 @@ func _walk(far: float) -> void:
 		far -= left
 		if at.is_equal_approx(next):
 			_way.remove_at(0)
+	_rules.you_at = at
 	if not is_walking():
 		_walked_for = 0.0
 		if tree != NONE:
@@ -106,7 +124,7 @@ func _walk(far: float) -> void:
 
 
 func _start_chopping() -> void:
-	if not _rules.is_standing(tree):
+	if not _rules.can_chop(tree):
 		_stop()
 		return
 	faces_right = _rules.trees[tree].foot.x > at.x

@@ -42,7 +42,7 @@ func is_awake() -> bool:
 ## His floor of the first gate, in cold blue.
 static func stone() -> Texture2D:
 	if _stone == null:
-		_stone = MineLook.recolored(Art.picture("boss_block"), COLD)
+		_stone = Recolor.made(Art.picture("boss_block"), COLD)
 	return _stone
 
 

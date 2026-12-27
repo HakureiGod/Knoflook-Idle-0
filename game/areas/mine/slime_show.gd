@@ -199,5 +199,5 @@ func _play(sound: String, loud := 0.8) -> void:
 
 static func picture(look: String) -> Texture2D:
 	if not _pictures.has(look):
-		_pictures[look] = MineLook.recolored(Art.picture("slime_" + look), GREEN)
+		_pictures[look] = Recolor.made(Art.picture("slime_" + look), GREEN)
 	return _pictures[look]

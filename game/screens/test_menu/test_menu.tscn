@@ -166,10 +166,20 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Weak"
 
-[node name="Forest" type="Button" parent="Middle/Lines"]
+[node name="ForestRow" type="HBoxContainer" parent="Middle/Lines"]
+layout_mode = 2
+
+[node name="Forest" type="Button" parent="Middle/Lines/ForestRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Open the Forest"
+size_flags_horizontal = 3
+text = "Forest"
+
+[node name="Wood" type="Button" parent="Middle/Lines/ForestRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+3 Wood level"
 
 [node name="Speed" type="Button" parent="Middle/Lines"]
 unique_name_in_owner = true

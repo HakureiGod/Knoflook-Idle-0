@@ -1,6 +1,6 @@
 class_name GroundShadows
 extends RefCounted
-## One picture of the ground with the shadows of everything that stands still, 16 pixels per metre.
+## One picture of the ground with the shadows of everything that stands on it, 16 pixels per metre.
 
 const PIXELS_PER_METRE := 16.0
 ## Half the width of each thing's shadow, in art pixels.
@@ -14,6 +14,8 @@ const ROOM := 2.0
 var texture: ImageTexture
 var area := Rect2()
 
+var _still: Image
+
 
 ## items: {picture, foot} of everything that stands on the ground.
 func _init(items: Array[Dictionary]) -> void:
@@ -24,12 +26,23 @@ func _init(items: Array[Dictionary]) -> void:
 	area = area.grow(ROOM)
 	var pixels := Vector2i((area.size * PIXELS_PER_METRE).ceil())
 	area.size = Vector2(pixels) / PIXELS_PER_METRE
-	var image := Image.create_empty(pixels.x, pixels.y, false, Image.FORMAT_R8)
+	_still = Image.create_empty(pixels.x, pixels.y, false, Image.FORMAT_R8)
+	_add(_still, items)
+	texture = ImageTexture.create_from_image(_still)
+
+
+## Shows these as well, in place of the ones from the last time. The rest stays as it is, so this is quick.
+func show_also(items: Array[Dictionary]) -> void:
+	var image: Image = _still.duplicate()
+	_add(image, items)
+	texture.update(image)
+
+
+func _add(image: Image, items: Array[Dictionary]) -> void:
 	for item: Dictionary in items:
 		if WIDTHS.has(item.picture):
 			var middle := Vector2i((_on_ground(item.foot) - area.position) * PIXELS_PER_METRE)
 			_add_shadow(image, middle, WIDTHS[item.picture])
-	texture = ImageTexture.create_from_image(image)
 
 
 func area_for_shader() -> Vector4:

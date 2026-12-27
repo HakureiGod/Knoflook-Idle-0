@@ -296,6 +296,7 @@
         "oak_tree_stump": {"at": [37, 99, 20, 17], "from": "changed"},
         "oak_tree_young": {"at": [58, 99, 18, 26], "from": "changed"},
         "oak_log": {"at": [77, 99, 15, 9], "from": "placeholder"},
+        "blue_oak_log": {"at": [93, 99, 15, 9], "from": "placeholder"},
         "oak_tree_old": {"at": [153, 0, 32, 43], "from": "yours", "old": "oakTree"},
         "oak_stump": {"at": [71, 85, 12, 10], "from": "yours", "old": "oakStump"},
         "pit_wall": {"at": [113, 85, 16, 8], "from": "yours", "old": "pitWall"},
