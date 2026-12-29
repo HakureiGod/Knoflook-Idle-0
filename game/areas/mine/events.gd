@@ -33,6 +33,8 @@ var count := 0
 var deep_count := 0
 var bats := MineBats.new()
 var trail: MineTrail
+## The Storehouse makes room for more to wait. Null in some tests.
+var base: Base
 ## The ones that wait for you to start them.
 var waiting: Array[String] = []
 
@@ -123,9 +125,14 @@ func check(waits := false) -> void:
 			warn(next)
 
 
+## How many can wait for you.
+func most_waiting() -> int:
+	return base.of(Base.STOREHOUSE, "waiting", int(_content.most_waiting)) if base else int(_content.most_waiting)
+
+
 func _keep(which: String) -> void:
 	_done_room = _ground.room
-	if waiting.size() >= int(_content.most_waiting):
+	if waiting.size() >= most_waiting():
 		saved.emit("")
 		return
 	_count_one()

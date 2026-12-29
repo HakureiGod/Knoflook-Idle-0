@@ -16,6 +16,7 @@ var book: Book
 var unlocks: Unlocks
 var crew: Crew
 var gear: Gear
+var base: Base
 
 
 ## Called once, when the bag and everything else above is there.

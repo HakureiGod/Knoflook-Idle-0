@@ -618,6 +618,7 @@
         "golem_mouth": {"at": [0, 341, 45, 8], "from": "placeholder"}
       }
     },
+    {"id": "base", "title": "Base", "pictures": {"storehouse_1": {"at": [0, 0, 62, 50], "from": "placeholder"}, "barracks_1": {"at": [63, 0, 64, 50], "from": "placeholder"}, "storehouse_2": {"at": [128, 0, 72, 62], "from": "placeholder"}, "barracks_2": {"at": [0, 63, 76, 62], "from": "placeholder"}, "storehouse_3": {"at": [77, 63, 80, 76], "from": "placeholder"}, "barracks_3": {"at": [158, 63, 84, 78], "from": "placeholder"}, "storehouse_sign": {"at": [0, 142, 34, 40], "from": "placeholder"}, "barracks_sign": {"at": [35, 142, 34, 40], "from": "placeholder"}}},
     {"id": "workbench", "title": "Sawmill", "pictures": {"workbench": {"from": "placeholder", "at": [0, 0, 52, 30]}, "sled": {"from": "placeholder", "at": [54, 0, 34, 16]}}},
     {
       "id": "sawmill",

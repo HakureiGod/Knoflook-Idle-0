@@ -16,6 +16,7 @@ const BAR := Vector2(24, 3)
 const BAR_FOR := 2.5
 const FOLLOWS_EACH := 0.2  # seconds between looking where your finger is
 const EDGE := 4  # art pixels
+const HAMMERS_EACH := 0.45  # seconds
 
 var _you: ForestYou
 var _world: ForestWorld
@@ -34,6 +35,9 @@ var _last_by: Array[Worker] = []
 var _is_held := false
 var _finger := Vector2.ZERO
 var _follows_in := 0.0
+## The building you walk to, to look at it, or "".
+var _visits := ""
+var _hammers_in := 0.0
 
 
 func set_rules(area_rules: AreaRules) -> void:
@@ -52,6 +56,7 @@ func set_rules(area_rules: AreaRules) -> void:
 	rules.hit.connect(_on_hit)
 	rules.felled.connect(_on_felled)
 	rules.path_opened.connect(_on_path_opened)
+	rules.built.connect(_on_built)
 	rules.gear.changed.connect(func() -> void:
 		_world.dress()
 		_world.take_sled()
@@ -97,8 +102,14 @@ func _gui_input(event: InputEvent) -> void:
 
 func _touch(at: Vector2) -> void:
 	var tree := _tree_at(at)
+	var building := _building_at(at)
+	_visits = ""
 	if _you.is_chopping and (tree == _you.tree or (tree == ForestYou.NONE and at.distance_to(_world.on_screen(_you.at) - Vector2(0.0, 10.0)) < BEAT_ROOM)):
 		_you.swing.tap()
+	elif building != "" and (tree == ForestYou.NONE or rules.trees[tree].foot.y < ForestCamp.place(building).y):
+		_visits = building
+		_you.walk_to(ForestCamp.door(building))
+		_effects.show_goal(ForestCamp.door(building))
 	elif tree != ForestYou.NONE:
 		_you.go_chop(tree)
 		_effects.show_goal(rules.trees[tree].foot)
@@ -126,6 +137,48 @@ func _tree_at(at: Vector2) -> int:
 	return found
 
 
+func _building_at(at: Vector2) -> String:
+	for id: String in Base.ids():
+		var box := _world.camp.box(id)
+		if Rect2(box.position + _world.on_screen(ForestCamp.place(id)), box.size).grow(ROOM).has_point(at):
+			return id
+	return ""
+
+
+## Its window opens once you are there.
+func _visit() -> void:
+	if _visits != "" and not _you.is_walking():
+		var id := _visits
+		_visits = ""
+		if not rules.base.is_building(id):
+			window_wanted.emit(BaseWindow.new(rules, id, pixel))
+
+
+## Dust and hammering while something is built.
+func _hammer(delta: float) -> void:
+	_hammers_in -= delta
+	if _hammers_in > 0.0:
+		return
+	_hammers_in = HAMMERS_EACH
+	for id: String in Base.ids():
+		if rules.base.is_building(id):
+			var foot := ForestCamp.place(id) + Vector2(randf_range(-1.8, 1.8), 0.1)
+			_effects.chips(foot, -1 if randf() < 0.5 else 1, 5)
+			_play("chop", foot, 0.6)
+
+
+func _on_built(id: String) -> void:
+	if not is_visible_in_tree():
+		return
+	var foot := ForestCamp.place(id)
+	Sounds.play("bonus")
+	Input.vibrate_handheld(120)
+	_shake(2.0)
+	for side: int in [-1, 1]:
+		_effects.chips(foot + Vector2(side * 1.4, 0.2), side, 12)
+	_effects.say(foot, _world.camp.high(id) + 8.0, "%s, level %d!" % [Base.data(id).name, rules.base.level(id)], GOOD)
+
+
 ## Nobody has to leave a tree to you any more.
 func _exit_tree() -> void:
 	rules.your_tree = ForestYou.NONE
@@ -136,6 +189,8 @@ func _process(delta: float) -> void:
 		return
 	_follow_finger(delta)
 	_you.pass_time(delta)
+	_visit()
+	_hammer(delta)
 	_world.pass_time(delta)
 	_effects.pass_time(delta)
 	for number: int in _hit_for.size():
@@ -163,10 +218,26 @@ func _draw_over() -> void:
 			var at := (_world.on_screen(rules.trees[number].foot) - Vector2(BAR.x / 2.0, 44.0 if rules.is_fallen(number) else 62.0)).round()
 			_over.draw_rect(Rect2(at - Vector2.ONE, BAR + Vector2(2, 2)), Color.BLACK)
 			_over.draw_rect(Rect2(at, Vector2(ceilf(BAR.x * rules.health_share(number)), BAR.y)), GOOD)
+	_draw_camp()
 	_effects.draw(_over)
 	_world.crew.draw_signs(_over, _world)
 	if _you.is_chopping:
 		_draw_row()
+
+
+## Over a sign, a building in the making, and one you can make bigger.
+func _draw_camp() -> void:
+	for id: String in Base.ids():
+		var at := _world.on_screen(ForestCamp.place(id)) - Vector2(0.0, _world.camp.high(id) + 4.0)
+		if rules.base.is_building(id):
+			var bar := Rect2((at - Vector2(BAR.x / 2.0, 0.0)).round(), BAR)
+			_over.draw_rect(bar.grow(1.0), Color.BLACK)
+			_over.draw_rect(Rect2(bar.position, Vector2(ceilf(BAR.x * rules.base.built_share(id)), BAR.y)), GOOD)
+		elif rules.base.level(id) == 0:
+			_effects.draw_text(_over, at, Base.data(id).name, GOOD if rules.base.can_build(id) else PLAIN)
+		elif rules.base.can_build(id) or (id == Base.BARRACKS and rules.can_ask()):
+			_over.draw_rect(Rect2(at.round() - Vector2(3, 3), Vector2(6, 6)), Color.BLACK)
+			_over.draw_rect(Rect2(at.round() - Vector2(2, 2), Vector2(4, 4)), Color("e43b44"))
 
 
 ## One dot over your head for every good hit in a row.

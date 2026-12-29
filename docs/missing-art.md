@@ -53,7 +53,7 @@ In the game: **Your art** on the start screen.
 | The falling oak, and you swinging the axe | His oak and his axe, turned in steps by the game |
 | Region bosses | Only a placeholder |
 | Sawmill and Crafting buttons | Only the small saw (`prof_sawmill`) |
-| Storehouse and Barracks | Nothing |
+| Storehouse and Barracks | Only placeholders, see "Sawmill" below |
 | Crystal Caves: blocks and the mirror boss | Nothing |
 
 ## Milestone 4: Fishing
@@ -218,6 +218,14 @@ Made by Claude on `game/assets/art/workbench.png`:
 | --- | --- |
 | Workbench | 52 x 30 |
 | Sled for logs, pulled to the right | 34 x 16 |
+
+Made by Claude on `game/assets/art/base.png`:
+
+| Picture | Size now |
+| --- | --- |
+| Storehouse, 3 levels | 62 x 50, 72 x 62, 80 x 76 |
+| Barracks, 3 levels | 64 x 50, 76 x 62, 84 x 78 |
+| Sign for each of them | 34 x 40 |
 
 Your copper, bronze and iron axes are your own axe with other colours. The oak and blue oak handles are the handles from
 before with other colours.

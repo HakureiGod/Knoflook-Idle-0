@@ -74,8 +74,8 @@ func _add_orders() -> void:
 	var log_name := Content.item_name(AreaList.content(FOREST).trees[order.tree].log).to_lower()
 	WorkersList.add_text(self, "Stop when you have this many %ss" % log_name, WorkersList.NAME_COLOR)
 	var limits := _row()
-	for limit: float in AreaList.content(FOREST).workers.limits:
-		_choice(limits, str(int(limit)) if limit > 0.0 else "Never", int(order.limit) == int(limit), _tell.bind("limit", int(limit)))
+	for limit: int in _forest.log_limits():
+		_choice(limits, str(limit) if limit > 0 else "Never", int(order.limit) == limit, _tell.bind("limit", limit))
 
 
 func _tell(part: String, value: Variant) -> void:
@@ -84,14 +84,15 @@ func _tell(part: String, value: Variant) -> void:
 	changed.emit()
 
 
-func _row() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 2 * _pixel)
+func _row() -> HFlowContainer:
+	var row := HFlowContainer.new()
+	for way: String in ["h_separation", "v_separation"]:
+		row.add_theme_constant_override(way, 2 * _pixel)
 	add_child(row)
 	return row
 
 
-func _choice(row: HBoxContainer, word: String, is_chosen: bool, does: Callable) -> Button:
+func _choice(row: HFlowContainer, word: String, is_chosen: bool, does: Callable) -> Button:
 	var button := TabButton.new(word, "")
 	button.fit(_pixel)
 	button.make_narrow(_pixel, 3)

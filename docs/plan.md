@@ -659,6 +659,10 @@ Chosen by Dennis on 27 December 2026:
   - **Barracks full:** a warning, and you fire a Worker before the ticket opens. The game asks if you are sure.
   - **Firing:** the pickaxe, helmet and axe come back to you. The new Worker starts with half of the experience.
   - **Reel for chests:** every boss chest, also when you beat the boss again. Gold, ores, gems and now and then a ticket.
+  - **Part 1, built (0.3.5-alpha).** Storehouse: 8, 10 and 12 waiting events, 10, 12 and 14 hours away, and log limits up to
+    2500, 5000 and 10000. Barracks: 3, 4 and 5 beds. The first extra bed is for the friend who went home after the side
+    cave; the others wait for the tickets. Prices are in `game/content/base.json`. The buildings belong to the core, as they
+    change more than one area.
 - **Boss:** the biggest oak wakes up. Roots come out of the ground and branches sweep; you walk around it and chop its
   roots.
 

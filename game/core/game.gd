@@ -11,6 +11,7 @@ var skills := Skills.new()
 var book := Book.new()
 var crew := Crew.new()
 var gear := Gear.new()
+var base := Base.new()
 var unlocks := Unlocks.new(bag, skills)
 var areas: Array[AreaRules] = []
 
@@ -26,6 +27,7 @@ var _unknown_areas: Dictionary = {}
 
 func _init() -> void:
 	bag.book = book
+	base.bag = bag
 	unlocks.gear = gear
 	unlocks.book = book
 
@@ -37,6 +39,7 @@ func add_area(area: AreaRules) -> void:
 	area.crew = crew
 	area.unlocks = unlocks
 	area.gear = gear
+	area.base = base
 	area.set_up()
 	areas.append(area)
 
@@ -62,7 +65,7 @@ func play_until(now: float) -> Dictionary:
 
 
 func away_limit() -> float:
-	return float(Content.file("time").away_hours) * 3600.0
+	return base.away_hours() * 3600.0
 
 
 func to_data() -> Dictionary:
@@ -78,6 +81,7 @@ func to_data() -> Dictionary:
 		"book": book.to_data(),
 		"crew": crew.to_data(),
 		"gear": gear.to_data(),
+		"base": base.to_data(),
 		"unlocks": unlocks.to_data(),
 		"new": unlocks.new_to_data(),
 		"report": report,
@@ -94,6 +98,7 @@ func from_data(data: Dictionary) -> void:
 	book.from_data(data.get("book", {}))
 	crew.from_data(data.get("crew", {}))
 	gear.from_data(data.get("gear", []))
+	base.from_data(data.get("base", {}))
 	report = data.get("report", {})
 	unlocks.from_data(data.get("unlocks", []), data.get("new", []))
 	_unknown_areas = data.get("areas", {}).duplicate(true)

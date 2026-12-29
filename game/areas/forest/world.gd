@@ -32,6 +32,7 @@ var crew: ForestCrewShow
 var _focus := Vector2.ZERO
 ## Null before you made it.
 var sled: ForestSled
+var camp: ForestCamp
 ## For each tree: {falls_for, side, shakes_for, pops_for}. A tree that doesn't fall has a falls_for of -1.
 var _moves: Array[Dictionary] = []
 
@@ -51,6 +52,8 @@ func _init(rules: ForestRules, you: ForestYou) -> void:
 	dress()
 	crew = ForestCrewShow.new(rules, _light)
 	add_child(crew)
+	camp = ForestCamp.new(rules.base, rules.bag, _light)
+	add_child(camp)
 	take_sled()
 	add_child(camera)
 	_focus = _kept_inside(you.at)
@@ -87,6 +90,7 @@ func pass_time(delta: float) -> void:
 	_people.move(0, Vector3(_you.at.x, _you.hop(), _you.at.y))
 	_people.show_picture(0, ForestPictures.pose_name(_pose(), _you.faces_right))
 	crew.pass_time(delta)
+	camp.pass_time(delta)
 	var feet := PackedVector2Array([_you.at])
 	if sled:
 		sled.follow(_you.at)

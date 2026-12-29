@@ -1,0 +1,29 @@
+{
+  "rooms_without": 2,
+  "buildings": {
+    "storehouse": {
+      "name": "Storehouse",
+      "text": "Keeps your things dry, so everybody can work on for longer.",
+      "place": [14.8, 98.4],
+      "size": [6.4, 1.6],
+      "building_for": 8,
+      "levels": [
+        {"cost": {"oak_plank": 30, "gold": 500}, "waiting": 8, "hours": 10, "limit": 2500},
+        {"cost": {"oak_plank": 40, "oak_beam": 20, "gold": 3000}, "waiting": 10, "hours": 12, "limit": 5000},
+        {"cost": {"blue_oak_plank": 40, "blue_oak_beam": 10, "gold": 10000}, "waiting": 12, "hours": 14, "limit": 10000}
+      ]
+    },
+    "barracks": {
+      "name": "Barracks",
+      "text": "Beds for your Workers. More beds, more Workers.",
+      "place": [22.6, 97.2],
+      "size": [4.6, 1.6],
+      "building_for": 8,
+      "levels": [
+        {"cost": {"oak_plank": 40, "gold": 800}, "rooms": 3},
+        {"cost": {"oak_plank": 40, "oak_beam": 30, "gold": 5000}, "rooms": 4},
+        {"cost": {"blue_oak_plank": 50, "blue_oak_beam": 15, "gold": 15000}, "rooms": 5}
+      ]
+    }
+  }
+}

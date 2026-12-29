@@ -11,6 +11,8 @@ signal felled(tree: int, logs: int)
 signal grown(tree: int)
 ## You chopped the way free to the next clearing.
 signal path_opened(tree: int)
+## A building on your camp is ready.
+signal built(id: String)
 
 enum Stage { BIG, STUMP, YOUNG, GONE }
 
@@ -54,6 +56,8 @@ func set_up() -> void:
 	you_at = start()
 	helpers = ForestHelpers.new(self)
 	axe.gear = gear
+	if base:
+		base.built.connect(_on_built)
 
 
 ## Where you come into the Forest.
@@ -76,6 +80,8 @@ func paths() -> ForestPaths:
 		for number: int in trees.size():
 			if is_fallen(number):
 				_paths.close(_fallen_area(number), is_standing(number))
+		for id: String in Base.ids():
+			_paths.close(ForestCamp.area(id), true)
 	return _paths
 
 
@@ -190,6 +196,31 @@ func grow_now(tree: int) -> void:
 		trees[tree].grows_in = 0.0
 
 
+## Someone at home can come and work for you.
+func can_ask() -> bool:
+	return base.level(Base.BARRACKS) > 0 and crew.workers.size() < base.rooms() and not crew.at_home.is_empty()
+
+
+## They join you, and start here in the Forest.
+func ask(number: int) -> bool:
+	if not can_ask():
+		return false
+	crew.call_back(number, ForestHelpers.AREA)
+	return true
+
+
+## How many logs a Worker can go on to. 0 is without an end.
+func log_limits() -> Array[int]:
+	var found: Array[int] = []
+	found.assign(_content.workers.limits)
+	found.erase(0)
+	return found + base.log_limits() + ([0] as Array[int])
+
+
+func _on_built(id: String) -> void:
+	built.emit(id)
+
+
 func _fallen_area(tree: int) -> Rect2:
 	return Rect2(trees[tree].foot - FALLEN_SIZE / 2.0, FALLEN_SIZE)
 
@@ -230,7 +261,7 @@ func stop_counting() -> Dictionary:
 
 
 func seconds_to_next() -> float:
-	var next := helpers.seconds_to_next()
+	var next := minf(helpers.seconds_to_next(), base.seconds_to_next())
 	for tree: Dictionary in trees:
 		if tree.stage in [Stage.STUMP, Stage.YOUNG]:
 			next = minf(next, maxf(0.0, tree.grows_in))
@@ -238,6 +269,7 @@ func seconds_to_next() -> float:
 
 
 func run(seconds: float) -> void:
+	base.run(seconds)
 	helpers.run(seconds)
 	for number: int in trees.size():
 		var tree := trees[number]

@@ -21,13 +21,13 @@ func _ready() -> void:
 		mine.skip_rooms(ROOMS)
 		_message.text = "You are at %d m" % mine.depth())
 	%Away.pressed.connect(func() -> void:
-		var hours := float(Content.file("time").away_hours)
+		var hours := Session.game.base.away_hours()
 		if Session.game.crew.workers.is_empty() and Session.game.area("mine").arm.level == 0 \
 				and Session.game.area("workshop").seconds_to_next() == INF:
 			_message.text = "Nobody works yet"
 			return
 		Session.game.seen -= hours * 3600.0
-		_message.text = "8 hours later. Go back now")
+		_message.text = "%d hours later. Go back now" % hours)
 	%Learn.pressed.connect(func() -> void:
 		Session.game.skills.add(MineRules.SKILL, 50)
 		_message.text = "Mining level %d" % Session.game.skills.level(MineRules.SKILL))

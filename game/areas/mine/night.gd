@@ -31,9 +31,9 @@ func _init(rules: MineRules) -> void:
 	_rules = rules
 
 
-## How much of the longest time away this is, up to 1.
+## How much of a whole night this is: 1 is the longest time away without a Storehouse.
 static func share_of(seconds: float) -> float:
-	return clampf(seconds / (float(Content.file("time").away_hours) * LIMIT_IN), 0.0, 1.0)
+	return clampf(seconds / (float(Content.file("time").away_hours) * LIMIT_IN), 0.0, 2.0)
 
 
 ## How many rooms deeper they go in this time.

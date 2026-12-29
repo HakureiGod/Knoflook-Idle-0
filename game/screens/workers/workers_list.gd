@@ -41,7 +41,7 @@ func refresh() -> void:
 	var home := Session.game.crew.at_home
 	if not home.is_empty():
 		var names := " and ".join(home.map(func(worker: Worker) -> String: return worker.name))
-		add_text(_cards, "%s went home. Later you can hire them." % names, SOFT_COLOR)
+		add_text(_cards, ("%s went home. Ask them in your Barracks." if Session.game.base.level(Base.BARRACKS) > 0 else "%s went home. Later you can hire them.") % names, SOFT_COLOR)
 
 
 func show_page(worker: Worker) -> void:

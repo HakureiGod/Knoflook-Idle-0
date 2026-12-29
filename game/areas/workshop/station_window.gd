@@ -124,7 +124,7 @@ func _show_skill() -> void:
 
 
 ## What something needs, as have/need. Red for what is short.
-static func show_needs(row: HBoxContainer, needs: Dictionary, bag: Bag, pixel: int) -> void:
+static func show_needs(row: Container, needs: Dictionary, bag: Bag, pixel: int) -> void:
 	clear(row)
 	for item: String in needs:
 		var line := ItemLine.new(item, false)

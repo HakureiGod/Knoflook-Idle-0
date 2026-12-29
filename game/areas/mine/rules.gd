@@ -68,6 +68,7 @@ func _init() -> void:
 
 func set_up() -> void:
 	pickaxe.gear = gear
+	events.base = base
 	gear.changed.connect(pickaxe.changed.emit)
 
 
