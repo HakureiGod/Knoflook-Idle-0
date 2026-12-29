@@ -642,8 +642,23 @@ Chosen by Dennis on 27 December 2026:
   - **Where tickets come from:** a random drop from blocks, and a reward in different places. They are rare.
   - **Rarity:** a higher one has higher base stats and better traits.
   - **Barracks full:** a warning, and you have to fire a Worker before someone new can join.
-  - Still to ask at step 5: the exact chances, which places give tickets, the traits of each rarity, and what happens with
-    the gear and levels of a Worker you fire.
+- **The Base in detail, chosen by Dennis on 29 December 2026.** Built in three parts: first the two buildings, then the
+  tickets with the rarities, then the reel for boss chests.
+  - **Buildings:** fixed spots with a sign on your camp. Three levels each, and each level looks different: oak planks, then
+    beams, then blue oak.
+  - **Storehouse:** more waiting events (8, and more with each level), longer time away (10 and then 12 hours), higher
+    limits for the logs of your Workers, and you see your piles grow beside it.
+  - **Barracks:** room for 3, 4 and 5 Workers. Tickets are opened there.
+  - **Tickets come from:** blocks, trees and side caves, about 1 a day in all with normal playing. The first win from each
+    boss always gives one, also for bosses beaten before the Barracks was there. Beating a boss again gives one about 1 in 10
+    times. Every 10th level of Mining, Woodcutting and Crafting gives one.
+  - **Chances:** Common 55%, Uncommon 27%, Rare 12%, Epic 5%, Legendary 1%.
+  - **Stronger at the same level:** speed and damage +8% for Uncommon, +18% Rare, +30% Epic, +50% Legendary.
+  - **Traits:** Uncommon and Rare have the three traits of now, but stronger. Epic and Legendary also have their own, such as
+    an axe that never gets blunt, or finding gems.
+  - **Barracks full:** a warning, and you fire a Worker before the ticket opens. The game asks if you are sure.
+  - **Firing:** the pickaxe, helmet and axe come back to you. The new Worker starts with half of the experience.
+  - **Reel for chests:** every boss chest, also when you beat the boss again. Gold, ores, gems and now and then a ticket.
 - **Boss:** the biggest oak wakes up. Roots come out of the ground and branches sweep; you walk around it and chop its
   roots.
 
