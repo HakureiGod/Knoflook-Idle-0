@@ -60,8 +60,12 @@ func to_data() -> Dictionary:
 
 
 func level() -> int:
+	return level_for(experience)
+
+
+static func level_for(count: int) -> int:
 	total_for(1)  # fills the list
-	return maxi(1, _totals.bsearch(experience, false) - 1)
+	return maxi(1, _totals.bsearch(count, false) - 1)
 
 
 ## How far they are in this level: {have, needs}. At the highest level both are 0.
@@ -93,7 +97,7 @@ static func is_speed_level(level_number: int) -> bool:
 
 ## How fast they work, with their level and their trait. 1 is a new Worker without one.
 func speed() -> float:
-	return strength("speed") * (1.0 + (level() / 2) * float(Content.file("workers").level_speed))
+	return rarity_times() * strength("speed") * (1.0 + (level() / 2) * float(Content.file("workers").level_speed))
 
 
 ## How hard they hit, with their level and their pickaxe.
@@ -103,7 +107,12 @@ func damage() -> float:
 
 ## The same without their pickaxe, for on a machine.
 func own_damage() -> float:
-	return 1.0 + ((level() - 1) / 2) * float(Content.file("workers").level_damage)
+	return rarity_times() * (1.0 + ((level() - 1) / 2) * float(Content.file("workers").level_damage))
+
+
+## How much better their rarity makes them, at the same level.
+func rarity_times() -> float:
+	return float(rarity_data().times)
 
 
 ## How many times better their gear makes them at this.
@@ -114,6 +123,16 @@ func gear_times(of: String) -> float:
 	return times
 
 
+## They used their axe for this many seconds.
+func use_axe(seconds: float) -> void:
+	if not keeps_sharp():
+		axe_used += seconds
+
+
+func keeps_sharp() -> bool:
+	return strength("never_blunt", 0.0) > 0.0
+
+
 ## Seconds their axe stays sharp. Each time you sharpen it a bit shorter.
 func axe_lasts() -> float:
 	var axe := Gear.data(wears.axe)
@@ -122,7 +141,7 @@ func axe_lasts() -> float:
 
 ## 1 is sharp and 0 is worn.
 func axe_share() -> float:
-	return 0.0 if wears.axe == "" else clampf(1.0 - axe_used / axe_lasts(), 0.0, 1.0)
+	return 0.0 if wears.axe == "" else 1.0 if keeps_sharp() else clampf(1.0 - axe_used / axe_lasts(), 0.0, 1.0)
 
 
 func is_axe_worn() -> bool:
@@ -204,9 +223,10 @@ func choose_talent(step: int, id: String, bag: Bag) -> bool:
 	return true
 
 
-## {name, text, and what it does}.
+## {name, text, and what it does}. A higher rarity has a stronger one.
 func trait_data() -> Dictionary:
-	return Content.file("workers").traits.get(trait_id, {})
+	var data: Dictionary = Content.file("workers").traits.get(trait_id, {})
+	return data.merged(data.get("better", {}).get(rarity, {}), true)
 
 
 ## What their trait does where they work.
@@ -226,4 +246,11 @@ func rarity_data() -> Dictionary:
 
 ## One number of their trait, or otherwise when it does something else.
 func strength(of: String, otherwise := 1.0) -> float:
-	return float(trait_data().get(of, otherwise))
+	var data: Dictionary = Content.file("workers").traits.get(trait_id, {})
+	return float(data.get("better", {}).get(rarity, {}).get(of, data.get(of, otherwise)))
+
+
+## If their trait finds a gem in this block or tree. of: "gem_every" or "gem_every_trees". count: how many they did.
+func finds_gem(of: String, count: int) -> bool:
+	var every := int(strength(of, 0.0))
+	return every > 0 and count % every == 0

@@ -1,0 +1,7 @@
+{
+  "play_hours": 4,
+  "away_hours": 20,
+  "counts_for": 20,
+  "chances": {"chest": 0.007, "cave": 0.0035, "boss_again": 0.1},
+  "every_level": 10
+}

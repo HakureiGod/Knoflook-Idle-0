@@ -31,6 +31,9 @@ func _init(report: Dictionary, crew: Crew, pixel_size: int) -> void:
 				add_text("%s is ready!" % AreaList.content(area.id).gear[made].name).add_theme_color_override("font_color", GOOD_COLOR)
 		else:
 			_tell(area, crew)
+	var tickets := int(report.get("tickets", 0))
+	if tickets > 0:
+		add_text("%s Worker ticket%s! Open it in your Barracks" % ["A" if tickets == 1 else str(tickets), "" if tickets == 1 else "s"]).add_theme_color_override("font_color", GOOD_COLOR)
 	if report.seconds > report.counted + 60.0 and _strips.is_empty():
 		_add_soft("Work stopped after %s" % NumberText.time(report.counted))
 	elif report.seconds > report.counted + 60.0:
@@ -50,7 +53,7 @@ func _tell(area: Dictionary, crew: Crew) -> void:
 	var story: Dictionary = area.story
 	var items: Dictionary = area.items.duplicate()
 	if not story.find.is_empty():
-		add_head("%s found something!" % (crew.workers[int(story.workers[0].number)].name))
+		add_head("%s found something!" % ("They" if story.workers.is_empty() else crew.workers[int(story.workers[0].number)].name))
 		_add_items(lines, {story.find.item: story.find.count})
 		items[story.find.item] = int(items[story.find.item]) - int(story.find.count)
 	_who = "You" if story.workers.is_empty() else "They"

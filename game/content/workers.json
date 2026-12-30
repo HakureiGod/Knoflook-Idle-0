@@ -11,15 +11,42 @@
     "Niels", "Fleur", "Job", "Isa", "Luuk", "Merel", "Sem", "Evi", "Mats", "Zoe", "Otto", "Puck"],
   "colors": ["green", "light_green", "red", "pink", "orange", "yellow"],
   "rarities": {
-    "common": {"name": "Common", "color": "c0cbdc"}
+    "common": {"name": "Common", "color": "c0cbdc", "chance": 55, "times": 1.0},
+    "uncommon": {"name": "Uncommon", "color": "63c74d", "chance": 27, "times": 1.08},
+    "rare": {"name": "Rare", "color": "2ce8f5", "chance": 12, "times": 1.18},
+    "epic": {"name": "Epic", "color": "c57be0", "chance": 5, "times": 1.3},
+    "legendary": {"name": "Legendary", "color": "feae34", "chance": 1, "times": 1.5}
   },
   "traits": {
     "quick_hands": {"name": "Quick hands", "text": "Digs a quarter faster", "tree_text": "Chops a quarter faster", "speed": 1.25,
-      "talents": ["double_tap", "quick_feet", "rhythm", "whirlwind"]},
+      "talents": ["double_tap", "quick_feet", "rhythm", "whirlwind"], "better": {
+        "uncommon": {"text": "Digs 30% faster", "tree_text": "Chops 30% faster", "speed": 1.3},
+        "rare": {"text": "Digs 36% faster", "tree_text": "Chops 36% faster", "speed": 1.36},
+        "epic": {"text": "Digs 45% faster", "tree_text": "Chops 45% faster", "speed": 1.45},
+        "legendary": {"text": "Digs 60% faster", "tree_text": "Chops 60% faster", "speed": 1.6}}},
     "strong_arms": {"name": "Strong arms", "text": "Hits ore twice as hard", "tree_text": "Hits trees a third harder", "tree_damage": 1.33, "ore_damage": 2,
-      "talents": ["crushing_blow", "shatter", "follow_through", "quake"]},
+      "talents": ["crushing_blow", "shatter", "follow_through", "quake"], "better": {
+        "uncommon": {"text": "Hits ore 2.3 times as hard", "tree_text": "Hits trees 40% harder", "tree_damage": 1.4, "ore_damage": 2.3},
+        "rare": {"text": "Hits ore 2.7 times as hard", "tree_text": "Hits trees 50% harder", "tree_damage": 1.5, "ore_damage": 2.7},
+        "epic": {"text": "Hits ore 3.2 times as hard", "tree_text": "Hits trees 65% harder", "tree_damage": 1.65, "ore_damage": 3.2},
+        "legendary": {"text": "Hits ore 4 times as hard", "tree_text": "Hits trees 90% harder", "tree_damage": 1.9, "ore_damage": 4}}},
     "golden_touch": {"name": "Golden touch", "text": "1 in 4 ores gives one more", "tree_text": "1 in 4 trees gives twice the logs", "extra_ore": 0.25,
-      "talents": ["nose_for_ore", "gold_dust", "lucky_vein", "treasure"]}
+      "talents": ["nose_for_ore", "gold_dust", "lucky_vein", "treasure"], "better": {
+        "uncommon": {"text": "30% of ores give one more", "tree_text": "30% of trees give twice the logs", "extra_ore": 0.3},
+        "rare": {"text": "36% of ores give one more", "tree_text": "36% of trees give twice the logs", "extra_ore": 0.36},
+        "epic": {"text": "45% of ores give one more", "tree_text": "45% of trees give twice the logs", "extra_ore": 0.45},
+        "legendary": {"text": "60% of ores give one more", "tree_text": "60% of trees give twice the logs", "extra_ore": 0.6}}},
+    "sharp_edge": {"name": "Sharp edge", "only": ["epic", "legendary"], "text": "Hits ore 2.5 times as hard. Their axe never gets blunt",
+      "tree_text": "Their axe never gets blunt, and hits 40% harder", "never_blunt": 1, "tree_damage": 1.4, "ore_damage": 2.5,
+      "talents": ["crushing_blow", "quick_feet", "rhythm", "quake"], "better": {
+        "legendary": {"text": "Hits ore 3 times as hard. Their axe never gets blunt", "tree_text": "Their axe never gets blunt, and hits 70% harder", "tree_damage": 1.7, "ore_damage": 3}}},
+    "gem_finder": {"name": "Gem finder", "only": ["epic", "legendary"], "text": "Finds a gem in every 150 blocks",
+      "tree_text": "Finds amber in every 15 trees", "gem_every": 150, "gem_every_trees": 15,
+      "talents": ["nose_for_ore", "gold_dust", "lucky_vein", "treasure"], "better": {
+        "legendary": {"text": "Finds a gem in every 90 blocks", "tree_text": "Finds amber in every 10 trees", "gem_every": 90, "gem_every_trees": 10}}},
+    "born_hero": {"name": "Born hero", "only": ["legendary"], "text": "Digs 30% faster, hits ore twice as hard, and 30% of ores give one more",
+      "tree_text": "Chops 30% faster and 40% harder, and 30% of trees give twice the logs", "speed": 1.3, "ore_damage": 2, "tree_damage": 1.4, "extra_ore": 0.3,
+      "talents": ["double_tap", "shatter", "lucky_vein", "whirlwind"]}
   },
   "talent_levels": [10, 20, 30, 40],
   "talent_costs": [50, 150, 400, 1000],

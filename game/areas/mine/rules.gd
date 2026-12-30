@@ -363,6 +363,8 @@ func _open_floor() -> void:
 ## Counts a broken block, and gives you what was in it and the experience.
 func break_open(tough: int, ore: String, ore_count: int, is_yours := true) -> void:
 	broken += 1
+	if tickets:
+		tickets.worked()
 	if not ore.is_empty():
 		earn(ore, book.more(Book.ORE, ore_count))
 	_learn(experience_for(tough) if is_yours else helper.half(experience_for(tough)))

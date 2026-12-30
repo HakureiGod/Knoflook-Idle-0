@@ -19,6 +19,7 @@ var _dot_in := 0.0
 var _note_left := 0.0
 var _coins := CoinFlight.new()
 var _star := Button.new()
+var _ticket := TicketNews.new()
 var _shown_gold := 0.0
 
 @onready var _gold: ItemLine = ItemLine.new(Bag.GOLD, false)
@@ -49,6 +50,11 @@ func _ready() -> void:
 		_put_in_middle(part)
 	for tab: TabButton in [_mine_tab, _workers_tab, _workshop_tab, _surface_tab]:
 		_tabs.add_child(tab)
+	add_child(_ticket)
+	Session.game.tickets.gained.connect(func() -> void:
+		_ticket.tell()
+		_show_news())
+	Session.game.tickets.changed.connect(_show_news)
 	add_child(_coins)
 	_shown_gold = Session.game.bag.amount(Bag.GOLD)
 	_mine_tab.pressed.connect(_show_mine)
@@ -82,6 +88,7 @@ func _fit() -> void:
 	_gold.fit(pixel)
 	LevelsWindow.fit_button(_star, pixel)
 	_coins.pixel = pixel
+	_ticket.fit(pixel)
 	_mine.fit(pixel)
 	_workshop.fit(pixel)
 	_surface.fit(pixel)
@@ -115,6 +122,7 @@ func _process(delta: float) -> void:
 		if absf(_shown_gold - gold) < 0.6:
 			_shown_gold = gold
 	_mine.is_covered = is_instance_valid(_area_window)
+	_ticket.pass_time(delta, _mine.is_covered, %TopBox.size.y + %NoteBox.size.y + 4.0 * pixel)
 	if _area:
 		_area.is_covered = _mine.is_covered
 	if _workers.visible:
@@ -276,7 +284,7 @@ func _show_news() -> void:
 	_show_crew_dot()
 	_workshop_tab.visible = _workshop.rules.is_open()
 	%TabBox.visible = any_open or has_crew or _workshop_tab.visible  # with only the mine there is nothing to choose
-	_surface_tab.show_dot(not new_titles.is_empty())
+	_surface_tab.show_dot(not new_titles.is_empty() or Session.game.tickets.has_new())
 	if not new_titles.is_empty():
 		_show_note("New: %s" % ", ".join(new_titles))
 

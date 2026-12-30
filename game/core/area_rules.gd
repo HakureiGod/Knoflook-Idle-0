@@ -17,6 +17,8 @@ var unlocks: Unlocks
 var crew: Crew
 var gear: Gear
 var base: Base
+## Null in a test without a whole game.
+var tickets: Tickets
 
 
 ## Called once, when the bag and everything else above is there.

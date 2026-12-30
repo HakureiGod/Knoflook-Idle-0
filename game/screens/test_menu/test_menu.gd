@@ -171,6 +171,9 @@ func _ready() -> void:
 		mine.boss.skip_to_second_half()
 		mine.boss.health = 40
 		_message.text = "A few hits left. Go back now")
+	%Ticket.pressed.connect(func() -> void:
+		Session.game.tickets.gain()
+		_message.text = "%d tickets, for your Barracks" % Session.game.tickets.count)
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed
 		_message.text = "The speed is %s" % ("shown" if PlayScreen.shows_speed else "hidden"))

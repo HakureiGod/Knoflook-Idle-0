@@ -235,6 +235,9 @@ func _draw_camp() -> void:
 			_over.draw_rect(Rect2(bar.position, Vector2(ceilf(BAR.x * rules.base.built_share(id)), BAR.y)), GOOD)
 		elif rules.base.level(id) == 0:
 			_effects.draw_text(_over, at, Base.data(id).name, GOOD if rules.base.can_build(id) else PLAIN)
+		elif id == Base.BARRACKS and rules.tickets.count > 0:
+			var count: int = rules.tickets.count
+			_effects.draw_text(_over, at, "%d ticket%s" % [count, "" if count == 1 else "s"], GOOD)
 		elif rules.base.can_build(id) or (id == Base.BARRACKS and rules.can_ask()):
 			_over.draw_rect(Rect2(at.round() - Vector2(3, 3), Vector2(6, 6)), Color.BLACK)
 			_over.draw_rect(Rect2(at.round() - Vector2(2, 2), Vector2(4, 4)), Color("e43b44"))

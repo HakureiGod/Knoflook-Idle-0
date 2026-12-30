@@ -50,6 +50,9 @@ func _refresh() -> void:
 
 ## How sharp it is, and making it sharp again.
 func _add_axe() -> void:
+	if _worker.keeps_sharp():
+		WorkersList.add_text(self, "Their axe never gets blunt", WorkerPage.DONE_COLOR)
+		return
 	WorkersList.add_text(self, "The axe is worn: half speed" if _worker.is_axe_worn() else "Axe: %d%% sharp" % ceili(_worker.axe_share() * 100.0),
 		WorkerPage.WARN_COLOR if _worker.is_axe_worn() else PixelTheme.TEXT_COLOR)
 	var cost := _worker.sharpen_cost()

@@ -188,6 +188,8 @@ func _break(digger: Dictionary) -> void:
 		who.blocks += 1
 		who.experience += _rules.experience_for(tough)
 		who.ores += count if digger.ore != "" else 0
+		if who.finds_gem("gem_every", who.blocks):
+			_rules.earn(MineOres.pick(_luck, MineOres.GEMS, ground.top()), 1)
 	_rules.break_open(tough, digger.ore, count, who == null)
 
 

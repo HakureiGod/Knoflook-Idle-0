@@ -156,7 +156,9 @@ func _strike(block: Vector2i, times: float, talent: String) -> Dictionary:
 		who.ores += hit.ore_count if has_ore else 0
 		hit.gold += talents.gold_for(hit)
 	struck.emit(hit)
-	if hit.broke and talents.finds_gem():
+	for finds: bool in [hit.broke and talents.finds_gem(), hit.broke and who.finds_gem("gem_every", who.blocks)]:
+		if not finds:
+			continue
 		var gem := MineOres.pick(_luck, MineOres.GEMS)
 		_rules.earn(gem, 1)
 		found_gem.emit(gem, block)

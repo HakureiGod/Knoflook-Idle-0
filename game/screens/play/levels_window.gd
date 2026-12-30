@@ -41,7 +41,7 @@ func _init(game: Game, pixel_size: int) -> void:
 		var head := WorkersList.add_text(_rows, "Your Workers", HEAD_COLOR)
 		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for worker: Worker in game.crew.workers:
-		_add_row(worker, _face(worker), false)
+		_add_row(worker, WorkersList.face_of(worker, pixel), false)
 	_refresh()
 
 
@@ -89,13 +89,6 @@ func _add_row(of: Variant, picture: Texture2D, has_next: bool) -> void:
 			part.custom_minimum_size.y = AROUND_BAR * pixel
 		words.add_child(part)
 	_live.append({"of": of, "level": level, "bar": bar, "next": WorkersList.add_text(words, "", SOFT_COLOR) if has_next else null})
-
-
-func _face(worker: Worker) -> Texture2D:
-	var picture := WorkersList.picture_of(worker, pixel)
-	var face := picture.texture
-	picture.free()
-	return face
 
 
 func _add_unknown(data: Dictionary) -> void:

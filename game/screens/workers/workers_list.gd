@@ -125,9 +125,13 @@ static func _trouble(worker: Worker) -> String:
 	return (Session.game.area("forest") as ForestRules).helpers.trouble_text(worker) if worker.job == WorkerJob.FOREST else ""
 
 
+static func face_of(worker: Worker, pixel: int) -> Texture2D:
+	return PixelTheme.enlarged(Outline.around(WorkerPicture.make(worker.color, worker.face, "stand", worker.armour()), Color.BLACK), pixel)
+
+
 static func picture_of(worker: Worker, pixel: int) -> TextureRect:
 	var picture := TextureRect.new()
-	picture.texture = PixelTheme.enlarged(Outline.around(WorkerPicture.make(worker.color, worker.face, "stand", worker.armour()), Color.BLACK), pixel)
+	picture.texture = face_of(worker, pixel)
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	picture.custom_minimum_size.x = PLACE * pixel
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE

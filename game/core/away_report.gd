@@ -11,6 +11,7 @@ static func merge(old: Dictionary, new: Dictionary) -> Dictionary:
 	var both := new.duplicate(true)
 	both.seconds += old.seconds
 	both.counted += old.counted
+	both.tickets = int(old.get("tickets", 0)) + int(new.get("tickets", 0))
 	for before: Dictionary in old.areas:
 		var same: Array = both.areas.filter(func(area: Dictionary) -> bool: return area.id == before.id)
 		if same.is_empty():
@@ -21,6 +22,17 @@ static func merge(old: Dictionary, new: Dictionary) -> Dictionary:
 			area.items[item] = int(area.items.get(item, 0)) + int(before.items[item])
 		area.story = _merge_stories(before.story, area.story)
 	return both
+
+
+## Someone is no longer in your crew, so everyone after them moves up a place.
+static func forget_worker(report: Dictionary, number: int) -> void:
+	for area: Dictionary in report.get("areas", []):
+		for list: String in ["workers", "crew"]:
+			if not area.story.has(list):
+				continue
+			area.story[list] = area.story[list].filter(func(told: Dictionary) -> bool: return int(told.number) != number)
+			for told: Dictionary in area.story[list]:
+				told.number = int(told.number) - int(int(told.number) > number)
 
 
 ## Everything that was dug up, without the gold.

@@ -280,6 +280,8 @@ func do_next(rules: MineRules, choice := 0) -> Dictionary:
 			rules.drill.find()
 		FIND:
 			result.full = rules.book.add(spot.find)
+	if rules.tickets and (spot.kind == CHEST or _inside.spots.is_empty()):
+		rules.tickets.try("chest" if spot.kind == CHEST else "cave")
 	return result
 
 

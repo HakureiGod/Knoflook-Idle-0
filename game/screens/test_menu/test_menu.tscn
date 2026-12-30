@@ -193,10 +193,20 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Logs"
 
-[node name="Speed" type="Button" parent="Middle/Lines"]
+[node name="More" type="HBoxContainer" parent="Middle/Lines"]
+layout_mode = 2
+
+[node name="Speed" type="Button" parent="Middle/Lines/More"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Show the speed"
+size_flags_horizontal = 3
+text = "Speed"
+
+[node name="Ticket" type="Button" parent="Middle/Lines/More"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+1 ticket"
 
 [node name="StartOver" type="Button" parent="Middle/Lines"]
 unique_name_in_owner = true

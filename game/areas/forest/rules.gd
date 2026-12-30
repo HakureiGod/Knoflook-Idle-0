@@ -248,6 +248,8 @@ func _damage(tree: int, damage: float, is_big: bool, is_beside: bool, by: Worker
 	earn(data.log, logs)
 	helpers.share_felled(tree, by, logs)
 	felled.emit(tree, logs)
+	if tickets:
+		tickets.worked()
 	if is_fallen(tree):
 		paths().close(_fallen_area(tree), false)
 		path_opened.emit(tree)

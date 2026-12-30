@@ -666,6 +666,16 @@ Chosen by Dennis on 27 December 2026:
     2500, 5000 and 10000. Barracks: 3, 4 and 5 beds. The first extra bed is for the friend who went home after the side
     cave; the others wait for the tickets. Prices are in `game/content/base.json`. The buildings belong to the core, as they
     change more than one area.
+  - **Part 2, built (0.3.9-alpha).** Tickets, rarities, traits, firing and the reel. Numbers in `game/content/tickets.json`
+    and `game/content/workers.json`.
+    - Tickets exist from the moment you have a Barracks. Levels from before that give none; bosses from before do.
+    - Blocks and trees: one in about 4 hours of digging or chopping, by time and not by block, so a strong pickaxe doesn't
+      find more. Workers who work while you are away: one in about 2 nights. A chest in a side cave 1 in 140, another side
+      cave 1 in 280.
+    - Traits only for Epic and Legendary: Sharp edge (the axe never gets blunt, and hits harder) and Gem finder. Only for
+      Legendary: Born hero, a bit of all three normal traits.
+    - You can only fire someone when all beds are taken and you have a ticket. The new Worker gets the same job.
+    - No card near the prize in the reel is better than the prize.
 - **Boss:** the biggest oak wakes up. Roots come out of the ground and branches sweep; you walk around it and chop its
   roots.
 

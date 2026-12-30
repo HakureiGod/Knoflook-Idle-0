@@ -32,6 +32,16 @@ var _seen: Dictionary[Worker, String] = {}
 func _init(rules: ForestRules) -> void:
 	_rules = rules
 	talents = ForestTalents.new(rules)
+	if rules.crew:
+		rules.crew.moved.connect(_on_moved)
+
+
+## Who works somewhere else now leaves their tree to the others.
+func _on_moved() -> void:
+	var here := crew()
+	for who: Worker in _states.keys():
+		if who not in here:
+			_states.erase(who)
 
 
 func crew() -> Array[Worker]:
@@ -131,7 +141,7 @@ func run(seconds: float) -> void:
 		if not _rules.is_standing(state.tree):
 			_leave_tree(state)
 			continue
-		who.axe_used += seconds
+		who.use_axe(seconds)
 		if not state.way.is_empty():
 			_walk(state, _speed(who) * seconds)
 			if state.way.is_empty():
@@ -152,6 +162,8 @@ func share_felled(tree: int, by: Worker, logs: int) -> void:
 		if who == by:
 			who.trees += 1
 			who.logs += logs
+			if who.finds_gem("gem_every_trees", who.trees):
+				_rules.earn(ForestTalents.GEM, 1)
 		if who.level() > level and not is_away:
 			_rules.crew.leveled.emit(who)
 

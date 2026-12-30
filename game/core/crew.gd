@@ -6,8 +6,10 @@ signal joined(worker: Worker)
 signal leveled(worker: Worker)
 ## They wear something else now.
 signal dressed(worker: Worker)
-## Someone has another job now.
+## Someone has another job now, or left.
 signal moved
+## They are gone for good. number: where they were in your crew.
+signal fired(number: int)
 
 ## How many faces there are to choose from.
 const FACES := 48
@@ -46,6 +48,15 @@ func call_back(number: int, job: String) -> Worker:
 	add(worker)
 	moved.emit()
 	return worker
+
+
+## They leave for good, and everything they wore is free again.
+func fire(worker: Worker) -> void:
+	var number := workers.find(worker)
+	workers.remove_at(number)
+	_seen = mini(_seen, workers.size())
+	fired.emit(number)
+	moved.emit()
 
 
 ## Another job, next to whoever does it already.
@@ -132,7 +143,7 @@ static func make(count: int, number: int) -> Array[Worker]:
 	luck.seed = hash(Vector2i(number, 12))
 	var names := _shuffled(content.names, luck)
 	var colors := _shuffled(content.colors, luck)
-	var traits := _shuffled(content.traits.keys(), luck)
+	var traits := _shuffled(traits_for("common"), luck)
 	var faces := _shuffled(range(1, FACES + 1), luck)
 	var made: Array[Worker] = []
 	for index: int in count:
@@ -143,6 +154,27 @@ static func make(count: int, number: int) -> Array[Worker]:
 		worker.face = faces[index]
 		made.append(worker)
 	return made
+
+
+## The traits someone of this rarity can have.
+static func traits_for(rarity: String) -> Array:
+	var traits: Dictionary = Content.file("workers").traits
+	return traits.keys().filter(func(id: String) -> bool: return not traits[id].has("only") or rarity in traits[id].only)
+
+
+## Someone new of this rarity, with a name nobody else has.
+func make_one(rarity: String, luck: RandomNumberGenerator) -> Worker:
+	var content := Content.file("workers")
+	var known := workers + at_home
+	var names: Array = content.names.filter(func(name: String) -> bool: return known.all(func(other: Worker) -> bool: return other.name != name))
+	var worker := Worker.new()
+	worker.rarity = rarity
+	worker.name = names[luck.randi() % names.size()]
+	worker.color = content.colors[luck.randi() % content.colors.size()]
+	worker.face = luck.randi_range(1, FACES)
+	var traits := traits_for(rarity)
+	worker.trait_id = traits[luck.randi() % traits.size()]
+	return worker
 
 
 func to_data() -> Dictionary:

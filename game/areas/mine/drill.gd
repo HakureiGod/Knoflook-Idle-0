@@ -165,6 +165,8 @@ func _bite() -> void:
 			who.blocks += 1
 			who.experience += hit.experience
 			who.ores += hit.ore_count if has_ore else 0
+			if who.finds_gem("gem_every", who.blocks):
+				_rules.earn(MineOres.pick(_luck, MineOres.GEMS, block.y), 1)
 		struck.emit(hit)
 		if who.level() > level:
 			leveled.emit(who)
