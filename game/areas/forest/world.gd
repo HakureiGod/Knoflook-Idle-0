@@ -10,7 +10,6 @@ const LIES_FOR := 0.28
 const SHAKE_FOR := 0.22
 const POP_FOR := 0.3
 const PIXEL := 1.0 / 16.0
-const HAZE := Vector3(0.2, 0.36, 0.36)
 const OUT_OF_SIGHT := Vector3(-500.0, 0.0, -500.0)
 const VIEW_SPEED := 5.0
 
@@ -33,6 +32,9 @@ var _focus := Vector2.ZERO
 ## Null before you made it.
 var sled: ForestSled
 var camp: ForestCamp
+var fire: ForestFire
+var plants: ForestPlantShow
+var light: ForestLight
 ## For each tree: {falls_for, side, shakes_for, pops_for}. A tree that doesn't fall has a falls_for of -1.
 var _moves: Array[Dictionary] = []
 
@@ -40,6 +42,7 @@ var _moves: Array[Dictionary] = []
 func _init(rules: ForestRules, you: ForestYou) -> void:
 	_rules = rules
 	_you = you
+	light = ForestLight.new(rules)
 	_ground = Ground.new(rules.map, _look.ground)
 	add_child(_ground)
 	_still = Scenery.new(rules.map).items
@@ -50,10 +53,14 @@ func _init(rules: ForestRules, you: ForestYou) -> void:
 		_moves.append({"falls_for": -1.0, "side": 1, "shakes_for": 9.0, "pops_for": 9.0})
 	add_child(_trees)
 	dress()
-	crew = ForestCrewShow.new(rules, _light)
+	crew = ForestCrewShow.new(rules, light.add)
 	add_child(crew)
-	camp = ForestCamp.new(rules.base, rules.bag, _light)
+	camp = ForestCamp.new(rules.base, rules.bag, light.add)
 	add_child(camp)
+	fire = ForestFire.new(light.add)
+	add_child(fire)
+	plants = ForestPlantShow.new(rules, light.add)
+	add_child(plants)
 	take_sled()
 	add_child(camera)
 	_focus = _kept_inside(you.at)
@@ -64,7 +71,7 @@ func _init(rules: ForestRules, you: ForestYou) -> void:
 	rules.grown.connect(_on_grown)
 	rules.hit.connect(_on_hit)
 	for look: ShaderMaterial in _ground.looks + [_trees.look()]:
-		_light(look)
+		light.add(look)
 
 
 ## You, with what you wear now.
@@ -74,13 +81,13 @@ func dress() -> void:
 	_people = SpriteBatch.new(SpriteSheet.new(ForestPictures.you(_rules.gear, _rules.axe.picture())), 1, 0.0, true)
 	_people.add(ForestPictures.pose_name("rest", true), Vector3(_you.at.x, 0.0, _you.at.y))
 	add_child(_people)
-	_light(_people.look())
+	light.add(_people.look())
 
 
 ## Behind you, when you have one.
 func take_sled() -> void:
 	if sled == null and _rules.gear.has("sled"):
-		sled = ForestSled.new(_you.at, _light)
+		sled = ForestSled.new(_you.at, light.add)
 		add_child(sled)
 
 
@@ -91,11 +98,14 @@ func pass_time(delta: float) -> void:
 	_people.show_picture(0, ForestPictures.pose_name(_pose(), _you.faces_right))
 	crew.pass_time(delta)
 	camp.pass_time(delta)
+	fire.pass_time(delta)
+	plants.pass_time(delta)
 	var feet := PackedVector2Array([_you.at])
 	if sled:
 		sled.follow(_you.at)
 		feet.append(sled.at)
 	_ground.set_feet(feet + crew.feet())
+	light.pass_time(delta, _you.at, _focus)
 	_focus = _focus.lerp(_kept_inside(_you.at), 1.0 - exp(-VIEW_SPEED * delta))
 	# On whole art pixels, so the ground doesn't shimmer while it moves.
 	var place := _focus.snapped(FieldCamera.metres_per_pixel())
@@ -130,6 +140,8 @@ func _kept_inside(place: Vector2) -> Vector2:
 
 
 func _pose() -> String:
+	if _you.is_picking():
+		return "pick"
 	if not _you.is_chopping and _you.struck_for >= ForestYou.STRIKES_FOR:
 		return "rest"
 	if _you.struck_for < ForestYou.STRIKES_FOR:
@@ -218,20 +230,4 @@ func _add_scenery() -> void:
 				picture = StringName("%s_%d" % [item.picture, luck.randi() % _look.leaves.size()])
 			batch.add(picture, item.foot)
 		add_child(batch)
-		_light(batch.look())
-
-
-func _light(look: ShaderMaterial) -> void:
-	var lights := PackedVector4Array()
-	for light: Array in _look.lights:
-		lights.append(Vector4(light[0], light[1], light[2], light[3]))
-	look.set_shader_parameter("light_count", lights.size())
-	lights.resize(6)
-	look.set_shader_parameter("lights", lights)
-	look.set_shader_parameter("shade", _vector(_look.shade))
-	look.set_shader_parameter("sun", _vector(_look.sun))
-	look.set_shader_parameter("haze_color", HAZE)
-
-
-func _vector(numbers: Array) -> Vector3:
-	return Vector3(numbers[0], numbers[1], numbers[2])
+		light.add(batch.look())

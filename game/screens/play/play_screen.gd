@@ -20,6 +20,7 @@ var _note_left := 0.0
 var _coins := CoinFlight.new()
 var _star := Button.new()
 var _ticket := TicketNews.new()
+var _meal := MealChip.new(Session.game.meals)
 var _shown_gold := 0.0
 
 @onready var _gold: ItemLine = ItemLine.new(Bag.GOLD, false)
@@ -50,6 +51,9 @@ func _ready() -> void:
 		_put_in_middle(part)
 	for tab: TabButton in [_mine_tab, _workers_tab, _workshop_tab, _surface_tab]:
 		_tabs.add_child(tab)
+	add_child(_meal)
+	_meal.asked.connect(_show_note)
+	Session.game.meals.ended.connect(func(meal: String) -> void: _show_note("Your %s is finished" % Meals.data(meal).name.to_lower()))
 	add_child(_ticket)
 	Session.game.tickets.gained.connect(func() -> void:
 		_ticket.tell()
@@ -89,6 +93,7 @@ func _fit() -> void:
 	LevelsWindow.fit_button(_star, pixel)
 	_coins.pixel = pixel
 	_ticket.fit(pixel)
+	_meal.fit(pixel)
 	_mine.fit(pixel)
 	_workshop.fit(pixel)
 	_surface.fit(pixel)
@@ -122,6 +127,7 @@ func _process(delta: float) -> void:
 		if absf(_shown_gold - gold) < 0.6:
 			_shown_gold = gold
 	_mine.is_covered = is_instance_valid(_area_window)
+	_meal.position = Vector2(4.0, 22.0) * pixel + Vector2(0.0, _middle.get_global_rect().position.y)
 	_ticket.pass_time(delta, _mine.is_covered, %TopBox.size.y + %NoteBox.size.y + 4.0 * pixel)
 	if _area:
 		_area.is_covered = _mine.is_covered

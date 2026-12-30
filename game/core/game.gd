@@ -14,6 +14,7 @@ var gear := Gear.new()
 var base := Base.new()
 var unlocks := Unlocks.new(bag, skills)
 var tickets := Tickets.new(base, crew, book, skills)
+var meals := Meals.new(bag, crew)
 var areas: Array[AreaRules] = []
 
 ## The time on the phone up to which everything has been played, in seconds since 1970.
@@ -28,6 +29,7 @@ var _unknown_areas: Dictionary = {}
 
 func _init() -> void:
 	bag.book = book
+	book.meals = meals
 	base.bag = bag
 	unlocks.gear = gear
 	unlocks.book = book
@@ -43,6 +45,7 @@ func add_area(area: AreaRules) -> void:
 	area.gear = gear
 	area.base = base
 	area.tickets = tickets
+	area.meals = meals
 	area.set_up()
 	areas.append(area)
 
@@ -63,6 +66,7 @@ func play_until(now: float) -> Dictionary:
 		return {}
 	if gap < AWAY_FROM:
 		tickets.pass_time(gap)
+		meals.pass_time(gap)
 		Clock.advance(areas, gap)
 		return {}
 	return _catch_up(gap)
@@ -87,6 +91,7 @@ func to_data() -> Dictionary:
 		"gear": gear.to_data(),
 		"base": base.to_data(),
 		"tickets": tickets.to_data(),
+		"meals": meals.to_data(),
 		"unlocks": unlocks.to_data(),
 		"new": unlocks.new_to_data(),
 		"report": report,
@@ -106,6 +111,7 @@ func from_data(data: Dictionary) -> void:
 	base.from_data(data.get("base", {}))
 	report = data.get("report", {})
 	unlocks.from_data(data.get("unlocks", []), data.get("new", []))
+	meals.from_data(data.get("meals", {}))
 	tickets.from_data(data.get("tickets", {}))  # before the areas: a chest you left closed can have one
 	_unknown_areas = data.get("areas", {}).duplicate(true)
 	for area: AreaRules in areas:
@@ -119,6 +125,7 @@ func _catch_up(gap: float) -> Dictionary:
 	var counted := minf(gap, away_limit())
 	var had := tickets.count
 	var done := _work_done()
+	meals.is_away = true
 	for area: AreaRules in areas:
 		area.start_counting(counted)
 	Clock.advance(areas, counted)
@@ -127,6 +134,7 @@ func _catch_up(gap: float) -> Dictionary:
 		var story := area.stop_counting()
 		if not area.earned.is_empty() or not story.is_empty():
 			told.areas.append({"id": area.id, "title": area.title, "items": area.earned.duplicate(), "story": story})
+	meals.is_away = false
 	if _work_done() > done:
 		tickets.worked_away(counted)
 	told.tickets = tickets.count - had

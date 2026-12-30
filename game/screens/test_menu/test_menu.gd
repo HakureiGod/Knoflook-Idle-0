@@ -127,6 +127,18 @@ func _ready() -> void:
 			if not Session.game.book.has_trophy(boss):
 				Session.game.book.add_trophy(boss, 90.0)
 		_message.text = "Go back, and tap Surface")
+	%Night.pressed.connect(func() -> void:
+		var day: ForestDay = Session.game.area("forest").day
+		day.run(maxf(0.0, day.seconds_to_turn() - 65.0))
+		_message.text = "It gets %s in a minute" % ("light" if day.is_night() else "dark"))
+	%Plants.pressed.connect(func() -> void:
+		for kind: String in AreaList.content("forest").plants.kinds:
+			Session.game.bag.add(kind, 8)
+		_message.text = "8 of every plant. Go and cook")
+	%Rare.pressed.connect(func() -> void:
+		var forest: ForestRules = Session.game.area("forest")
+		forest.plants.grow("moonflower" if forest.day.is_night() else "goldleaf")
+		_message.text = "It sparkles in the Forest")
 	%Slime.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")
 		mine.slimes.come(randi_range(0, MineRules.COLUMNS - 1))

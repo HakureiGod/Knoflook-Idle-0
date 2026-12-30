@@ -14,6 +14,9 @@ const SLIMES := "slimes"
 ## New finds come from this many unfinished sets at a time, so a set gets full now and then.
 const SETS_AT_ONCE := 2
 
+## A meal gives you more, too. Null in a test without a whole game.
+var meals: Meals
+
 var _found: Array[String] = []
 var _seen := 0
 ## The bosses you beat: {best: your fastest fight in seconds, wins}.
@@ -83,9 +86,9 @@ func add(find: String) -> String:
 	return ""
 
 
-## How much you get more of this from your full sets, in percent.
+## How much you get more of this from your full sets and what you ate, in percent.
 func percent(bonus: String) -> int:
-	var total := 0
+	var total := meals.percent(bonus) if meals else 0
 	for id: String in sets():
 		if sets()[id].bonus == bonus and is_full(id):
 			total += int(sets()[id].percent)

@@ -7,6 +7,7 @@ const FONT_SIZE := 9
 const GRAVITY := 260.0  # art pixels per second, twice
 const SUN := Color(1.0, 0.96, 0.7, 0.13)
 const MOTE := Color("fff6c8")
+const FIREFLY := Color("d8ff6a")
 const MOTES := 22
 const MOTES_IN := Vector2(17.0, 24.0)  # metres
 const BEAM_LEANS := 74.0
@@ -21,6 +22,9 @@ const MOST := 90
 
 var _world: ForestWorld
 var _look: Dictionary = AreaList.content("forest").look
+## 0 by day, 1 at night.
+var dark := 0.0
+
 var _time := 0.0
 ## {at, speed, floor, color, size, age, lives, floats}. All in art pixels, seen from a place on the ground.
 var _pieces: Array[Dictionary] = []
@@ -124,15 +128,30 @@ func _draw_sun(on: CanvasItem) -> void:
 		var wide := roundf(beam[2] * 10.0)
 		var top := foot + Vector2(BEAM_LEANS, -BEAM_HIGH)
 		var color := SUN
-		color.a *= 0.8 + 0.2 * sin(_time * 0.5 + beam[0])
+		color.a *= (0.8 + 0.2 * sin(_time * 0.5 + beam[0])) * (1.0 - dark)
 		on.draw_colored_polygon(PackedVector2Array([top, top + Vector2(wide * 0.6, 0.0), foot + Vector2(wide, 0.0), foot - Vector2(wide * 0.2, 0.0)]), color)
 	for number: int in MOTES:
 		# They stay where they are, but there are always some where you look.
 		var from := _world.middle() - MOTES_IN / 2.0
 		var place := from + (Vector2(number * 5.3 + _time * 0.12, number * 7.7) - from).posmodv(MOTES_IN)
 		var high := 10.0 + fmod(number * 13.0 + _time * 3.0, 46.0)
-		if sin(_time * 1.1 + number * 2.0) > -0.3:
+		if dark > 0.5:
+			_draw_firefly(on, place, number)
+		elif sin(_time * 1.1 + number * 2.0) > -0.3:
 			on.draw_rect(Rect2((_world.on_screen(place) - Vector2(4.0 * sin(_time * 0.6 + number), high)).round(), Vector2.ONE), MOTE)
+
+
+## It wanders around, and lights up now and then.
+func _draw_firefly(on: CanvasItem, place: Vector2, number: int) -> void:
+	var glow := sin(_time * 1.6 + number * 1.7)
+	if glow < 0.1:
+		return
+	var at := _world.on_screen(place) - Vector2(9.0 * sin(_time * 0.7 + number), 9.0 + 6.0 * sin(_time * 0.9 + number * 3.0) + number % 5 * 4.0)
+	at = at.round()
+	if glow > 0.6:
+		on.draw_rect(Rect2(at - Vector2(1, 0), Vector2(4, 2)), Color(FIREFLY, 0.35))
+		on.draw_rect(Rect2(at - Vector2(0, 1), Vector2(2, 4)), Color(FIREFLY, 0.35))
+	on.draw_rect(Rect2(at, Vector2(2, 2)), FIREFLY)
 
 
 ## It hops out of the tree, lies there a moment, and slides to you.

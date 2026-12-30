@@ -691,6 +691,30 @@ Chosen by Dennis on 27 December 2026:
 - **Boss:** the biggest oak wakes up. Roots come out of the ground and branches sweep; you walk around it and chop its
   roots.
 
+**More to find** (step 6, Dennis' answers of 30 December 2026). Something every 2 or 3 minutes. It comes in three parts.
+
+- **Part 1, built (0.3.12-alpha): day and night, plants, and the campfire.**
+  - A full day takes 20 minutes, 13 of day and 7 of night, and one slowly turns into the other. It goes on while you are
+    away. A small bar at the top left shows how far the day is.
+  - At night your lantern shines, just like the fire, the houses and the Workers. Fireflies fly, and glowcaps open. The
+    trees stay the same.
+  - You tap a plant, walk there, bend down and pick it. By day and night: herbs and mushrooms. Only by day: berries. Only at
+    night: glowcaps. Rare, about one in half an hour of picking: the goldleaf by day and the moonflower at night. They sparkle, also at
+    the edge of the screen. A few plants always stand around, more when more clearings are open.
+  - At the campfire on your camp you cook meals: harder chopping, more experience, more ore, faster crystals, all together
+    for a goldleaf, or faster Workers for a moonflower. One meal at a time, for 10 or 15 minutes, only while you play. More
+    of the same makes it last longer, up to 30 minutes. A bowl at the top left shows it. Plants can also be sold.
+  - After a night each Worker in the Forest brings a common plant for every hour. The rest is only for you.
+- **Part 2: animals, the golden deer, ruins and shrines.**
+  - Animals: walk when it eats, stand still when it looks up. Then it leaves a gift, such as a feather or an antler. Nobody
+    gets hurt. One about every 5 minutes, and some only at night.
+  - The golden deer, about once in a few days: it runs ahead and waits for you, and ends at something special such as a chest.
+  - Ruins hide finds and old notes for your book. A shrine is broken: bring wood and stone once, and after that choose one
+    blessing a day.
+- **Part 3: the travelling merchant.** He comes to your camp with his cart every morning of the game, a bell rings, and he
+  leaves when it gets dark. Three swaps, such as 40 oak logs for 3 amber, and one special thing for gold, such as a find you
+  miss. Others each visit.
+
 ### Fishing
 
 The Workers’ boats are the point of this area, and your own fishing decides what they are allowed to catch.
@@ -949,7 +973,7 @@ Dennis' answers of 27 December 2026 are under The areas, Forest. Each step start
 | 3. Workers in the Forest | The job Forest, which trees and how many logs, time away | After a night away the logs are there |
 | 4. Sawmill and Crafting | Planks and beams by itself, axes, and what wood is for | You know why you want each kind of wood |
 | 5. The Base | The first clearing as your own place, with the Storehouse and Barracks; Worker tickets and the reel for tickets and big chests | You are proud of your clearing, and opening a ticket or a chest is exciting |
-| 6. More to find | Plants, animals, ruins, shrines, the merchant, day and night | You find something every few minutes |
+| 6. More to find | In three parts: day and night with plants and a campfire; animals, ruins and shrines; the merchant | You find something every few minutes |
 | 7. Willow marsh | The second region, with its own trees | It feels like another place |
 | 8. The old tree | The boss of the Forest | You lose once, know why, and win later |
 | 9. The gate opens (until then it says that the way down is not ready, 0.3.7) | The beams and Woodcutting 10 open the gate at 250 m, and the Crystal Caves start | You always know what to do next |

@@ -1,0 +1,17 @@
+{
+  "most_minutes": 30,
+  "meals": {
+    "herb_soup": {"name": "Herb soup", "picture": "meal_herb", "needs": {"herb": 4, "berries": 2}, "minutes": 10,
+      "gives": {"chop": 30}, "text": "You chop 30% harder"},
+    "berry_jam": {"name": "Berry jam", "picture": "meal_berry", "needs": {"berries": 6}, "minutes": 10,
+      "gives": {"experience": 20}, "text": "+20% experience for you"},
+    "mushroom_stew": {"name": "Mushroom stew", "picture": "meal_mushroom", "needs": {"mushroom": 3, "herb": 2}, "minutes": 10,
+      "gives": {"ore": 25}, "text": "+25% ore in the mine"},
+    "glow_soup": {"name": "Glow soup", "picture": "meal_glow", "needs": {"glowcap": 3, "mushroom": 1}, "minutes": 10,
+      "gives": {"power": 50}, "text": "Crystals charge 50% faster"},
+    "golden_stew": {"name": "Golden stew", "picture": "meal_gold", "needs": {"goldleaf": 1, "mushroom": 2, "herb": 2}, "minutes": 15,
+      "gives": {"chop": 40, "ore": 40, "experience": 40}, "text": "You chop 40% harder, and +40% ore and experience"},
+    "moon_tea": {"name": "Moon tea", "picture": "meal_moon", "needs": {"moonflower": 1, "glowcap": 2}, "minutes": 15,
+      "gives": {"workers": 30}, "text": "All your Workers work 30% faster"}
+  }
+}

@@ -230,3 +230,14 @@ Made by Claude on `game/assets/art/base.png`:
 
 Your copper, bronze and iron axes are your own axe with other colours. The oak and blue oak handles are the handles from
 before with other colours.
+
+## Campfire and plants (Milestone 3)
+
+Your own: herb, berries, mushroom, glowcap and goldleaf. Made by Claude on `game/assets/art/camp.png`:
+
+| Picture | Size now |
+| --- | --- |
+| Campfire with a pot, in 3 pictures | 38 x 36 |
+| Moonflower | 14 x 18 |
+| Bowls: herb soup, berry jam, mushroom stew, glow soup, golden stew, moon tea | 18 x 15 |
+| You, bending down to pick something | Your Worker, tilted in code |

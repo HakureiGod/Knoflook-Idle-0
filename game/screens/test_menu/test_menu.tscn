@@ -210,6 +210,27 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Logs"
 
+[node name="FindRow" type="HBoxContainer" parent="Middle/Lines"]
+layout_mode = 2
+
+[node name="Night" type="Button" parent="Middle/Lines/FindRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Night"
+
+[node name="Plants" type="Button" parent="Middle/Lines/FindRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Plants"
+
+[node name="Rare" type="Button" parent="Middle/Lines/FindRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Rare one"
+
 [node name="EndRow" type="HBoxContainer" parent="Middle/Lines"]
 layout_mode = 2
 

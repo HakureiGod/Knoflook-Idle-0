@@ -1,14 +1,19 @@
 class_name ForestYou
 extends RefCounted
-## You in the Forest: walking to where you tapped, and chopping the tree you chose.
+## You in the Forest: walking to where you tapped, chopping the tree you chose, and picking plants.
 
 ## You stand beside the tree and the axe starts.
 signal arrived(tree: int)
+## You bent down and have it.
+signal took(plant: Dictionary, count: int)
 
 const NONE := -1
 const HOPS := 3.2  # per second
 const HOP := 0.13  # metres
 const STRIKES_FOR := 0.16
+const PICKS_FOR := 0.42  # seconds
+const TAKES_AT := 0.24
+const BESIDE_PLANT := 0.75  # metres
 
 var at := Vector2.ZERO
 var faces_right := true
@@ -18,10 +23,13 @@ var tree := NONE
 var is_chopping := false
 ## Since the axe came down, in seconds.
 var struck_for := 9.0
+## The plant you walk to or pick, or {}.
+var plant := {}
 
 var _rules: ForestRules
 var _way := PackedVector2Array()
 var _walked_for := 0.0
+var _picks_for := 9.0
 
 
 func _init(rules: ForestRules) -> void:
@@ -53,6 +61,26 @@ func go_chop(number: int) -> void:
 		_start_chopping()
 
 
+## Walks up to a plant and picks it.
+func go_pick(chosen: Dictionary) -> void:
+	if plant == chosen and not plant.is_empty():
+		return
+	_stop()
+	var side := 1.0 if at.x >= chosen.at.x else -1.0
+	var beside: Vector2 = chosen.at + Vector2(side * BESIDE_PLANT, 0.0)
+	plant = chosen
+	if at.distance_to(chosen.at) < BESIDE_PLANT + 0.1:
+		_start_picking()
+		return
+	_way = _rules.paths().way(at, beside if _rules.paths().can_stand(beside) else chosen.at)
+	if _way.is_empty():
+		_start_picking()
+
+
+func is_picking() -> bool:
+	return _picks_for < PICKS_FOR
+
+
 func is_walking() -> bool:
 	return not _way.is_empty()
 
@@ -69,6 +97,7 @@ func hop() -> float:
 
 func pass_time(delta: float) -> void:
 	struck_for += delta
+	_pick(delta)
 	if is_walking():
 		_walked_for += delta
 		_walk(float(AreaList.content("forest").walk_speed) * delta)
@@ -94,6 +123,26 @@ func _walk(far: float) -> void:
 		_walked_for = 0.0
 		if tree != NONE:
 			_start_chopping()
+		elif not plant.is_empty():
+			_start_picking()
+
+
+func _start_picking() -> void:
+	faces_right = plant.at.x >= at.x
+	_picks_for = 0.0
+
+
+func _pick(delta: float) -> void:
+	if not is_picking():
+		return
+	var before := _picks_for
+	_picks_for += delta
+	if before < TAKES_AT and _picks_for >= TAKES_AT and not plant.is_empty():
+		var picked := plant
+		plant = {}
+		var count := _rules.plants.pick(picked)
+		if count > 0:
+			took.emit(picked, count)
 
 
 func _start_chopping() -> void:
@@ -109,6 +158,8 @@ func _start_chopping() -> void:
 func _stop() -> void:
 	_way.clear()
 	_walked_for = 0.0
+	plant = {}
+	_picks_for = 9.0
 	tree = NONE
 	_rules.your_tree = NONE
 	is_chopping = false

@@ -1,6 +1,7 @@
 class_name ForestView
 extends AreaView
-## The Forest on the screen. Tap the ground to walk or hold to keep walking, a tree to chop it, and once more while the axe flashes.
+## The Forest on the screen. Tap the ground to walk or hold to keep walking, a tree to chop it, and once more while the
+## axe flashes. Tap a plant to pick it, and a building or the campfire to go and look.
 
 ## So your finger doesn't have to be exact, in art pixels.
 const TREE_BOX := Rect2(-17.0, -54.0, 34.0, 60.0)
@@ -12,15 +13,16 @@ const GOOD := Color("ffd23f")
 const BIG := Color("ff9d3f")
 const PLAIN := Color.WHITE
 const EARLY := Color("aab4c8")
-const BAR := Vector2(24, 3)
 const BAR_FOR := 2.5
 const FOLLOWS_EACH := 0.2  # seconds between looking where your finger is
 const EDGE := 4  # art pixels
 const HAMMERS_EACH := 0.45  # seconds
+const CALLS_EACH := Vector2(5.0, 14.0)  # seconds between two animals you hear
 
 var _you: ForestYou
 var _world: ForestWorld
 var _effects: ForestEffects
+var _signs: ForestSigns
 var _over := Node2D.new()
 var _axe := TabButton.new("Axe", "axe")
 var _bag := TabButton.new("Bag", "tab_inventory", Rect2i(5, 5, 26, 23))
@@ -38,6 +40,7 @@ var _follows_in := 0.0
 ## The building you walk to, to look at it, or "".
 var _visits := ""
 var _hammers_in := 0.0
+var _calls_in := CALLS_EACH.x
 
 
 func set_rules(area_rules: AreaRules) -> void:
@@ -45,6 +48,7 @@ func set_rules(area_rules: AreaRules) -> void:
 	_you = ForestYou.new(rules)
 	_world = ForestWorld.new(rules, _you)
 	_effects = ForestEffects.new(_world)
+	_signs = ForestSigns.new(rules, _world, _effects)
 	_hit_for.resize(rules.trees.size())
 	_hit_for.fill(BAR_FOR)
 	_last_by.resize(rules.trees.size())
@@ -67,6 +71,8 @@ func set_rules(area_rules: AreaRules) -> void:
 			_world.sled.unload())
 	_you.swing.struck.connect(func(_times: float, is_good: bool, _is_big: bool) -> void: _is_good = is_good)
 	_you.swing.too_early.connect(func() -> void: _effects.say(_you.at, 30.0, "Too early", EARLY))
+	_you.took.connect(_on_took)
+	rules.day.turned.connect(_on_turned)
 	_world.hit_ground.connect(_on_hit_ground)
 	_world.broke.connect(_on_broke)
 	_effects.log_came.connect(func(from: Vector2) -> void: _play("pick", from, 0.7))
@@ -103,13 +109,18 @@ func _gui_input(event: InputEvent) -> void:
 func _touch(at: Vector2) -> void:
 	var tree := _tree_at(at)
 	var building := _building_at(at)
+	var plant := _world.plants.at_finger(at, _world)
 	_visits = ""
 	if _you.is_chopping and (tree == _you.tree or (tree == ForestYou.NONE and at.distance_to(_world.on_screen(_you.at) - Vector2(0.0, 10.0)) < BEAT_ROOM)):
 		_you.swing.tap()
-	elif building != "" and (tree == ForestYou.NONE or rules.trees[tree].foot.y < ForestCamp.place(building).y):
+	elif not plant.is_empty() and (tree == ForestYou.NONE or rules.trees[tree].foot.y < plant.at.y):
+		_you.go_pick(plant)
+		_effects.show_goal(plant.at)
+	elif building != "" and (tree == ForestYou.NONE or rules.trees[tree].foot.y < _place(building).y):
 		_visits = building
-		_you.walk_to(ForestCamp.door(building))
-		_effects.show_goal(ForestCamp.door(building))
+		var door := ForestFire.door() if building == ForestFire.ID else ForestCamp.door(building)
+		_you.walk_to(door)
+		_effects.show_goal(door)
 	elif tree != ForestYou.NONE:
 		_you.go_chop(tree)
 		_effects.show_goal(rules.trees[tree].foot)
@@ -142,7 +153,12 @@ func _building_at(at: Vector2) -> String:
 		var box := _world.camp.box(id)
 		if Rect2(box.position + _world.on_screen(ForestCamp.place(id)), box.size).grow(ROOM).has_point(at):
 			return id
-	return ""
+	var fire := ForestFire.box()
+	return ForestFire.ID if Rect2(fire.position + _world.on_screen(ForestFire.place()), fire.size).grow(ROOM).has_point(at) else ""
+
+
+func _place(building: String) -> Vector2:
+	return ForestFire.place() if building == ForestFire.ID else ForestCamp.place(building)
 
 
 ## Its window opens once you are there.
@@ -150,7 +166,9 @@ func _visit() -> void:
 	if _visits != "" and not _you.is_walking():
 		var id := _visits
 		_visits = ""
-		if not rules.base.is_building(id):
+		if id == ForestFire.ID:
+			window_wanted.emit(CookWindow.new(rules, pixel))
+		elif not rules.base.is_building(id):
 			window_wanted.emit(BaseWindow.new(rules, id, pixel))
 
 
@@ -165,6 +183,35 @@ func _hammer(delta: float) -> void:
 			var foot := ForestCamp.place(id) + Vector2(randf_range(-1.8, 1.8), 0.1)
 			_effects.chips(foot, -1 if randf() < 0.5 else 1, 5)
 			_play("chop", foot, 0.6)
+
+
+## A bird by day, and crickets or an owl at night.
+func _call(delta: float) -> void:
+	_calls_in -= delta
+	if _calls_in > 0.0 or not is_visible_in_tree():
+		return
+	_calls_in = randf_range(CALLS_EACH.x, CALLS_EACH.y)
+	if rules.day.is_night():
+		_calls_in *= 0.6
+		Sounds.play("owl" if randf() < 0.2 else "cricket", 0.12)
+	else:
+		Sounds.play("bird", 0.1)
+
+
+func _on_turned(is_night: bool) -> void:
+	if is_visible_in_tree():
+		noted.emit("It gets dark" if is_night else "A new day")
+
+
+func _on_took(plant: Dictionary, count: int) -> void:
+	var is_rare := ForestPlants.is_rare(plant.kind)
+	Sounds.play("pluck")
+	Input.vibrate_handheld(90 if is_rare else 20)
+	_effects.drop_logs(Content.item(plant.kind).picture, func() -> Vector2: return _you.at, plant.at, 0, count)
+	_effects.say(plant.at, 24.0, "+%d %s" % [count, Content.item_name(plant.kind)], GOOD if is_rare else PLAIN)
+	if is_rare:
+		Sounds.play("tune_rare")
+		_shake(1.0)
 
 
 func _on_built(id: String) -> void:
@@ -191,7 +238,9 @@ func _process(delta: float) -> void:
 	_you.pass_time(delta)
 	_visit()
 	_hammer(delta)
+	_call(delta)
 	_world.pass_time(delta)
+	_effects.dark = rules.day.darkness()
 	_effects.pass_time(delta)
 	for number: int in _hit_for.size():
 		_hit_for[number] += delta
@@ -211,48 +260,13 @@ func _follow_finger(delta: float) -> void:
 
 
 func _draw_over() -> void:
-	for number: int in rules.trees.size():
-		if rules.is_fallen(number) and rules.is_standing(number) and not rules.can_chop(number):
-			_effects.draw_text(_over, _world.on_screen(rules.trees[number].foot) - Vector2(0.0, 40.0), "Level %d" % rules.trees[number].level, PLAIN)
-		if rules.is_standing(number) and _hit_for[number] < BAR_FOR:
-			var at := (_world.on_screen(rules.trees[number].foot) - Vector2(BAR.x / 2.0, 44.0 if rules.is_fallen(number) else 62.0)).round()
-			_over.draw_rect(Rect2(at - Vector2.ONE, BAR + Vector2(2, 2)), Color.BLACK)
-			_over.draw_rect(Rect2(at, Vector2(ceilf(BAR.x * rules.health_share(number)), BAR.y)), GOOD)
-	_draw_camp()
+	_signs.draw_trees(_over, _hit_for, BAR_FOR)
+	_signs.draw_camp(_over)
+	_world.plants.draw(_over, _world)
 	_effects.draw(_over)
 	_world.crew.draw_signs(_over, _world)
-	if _you.is_chopping:
-		_draw_row()
-
-
-## Over a sign, a building in the making, and one you can make bigger.
-func _draw_camp() -> void:
-	for id: String in Base.ids():
-		var at := _world.on_screen(ForestCamp.place(id)) - Vector2(0.0, _world.camp.high(id) + 4.0)
-		if rules.base.is_building(id):
-			var bar := Rect2((at - Vector2(BAR.x / 2.0, 0.0)).round(), BAR)
-			_over.draw_rect(bar.grow(1.0), Color.BLACK)
-			_over.draw_rect(Rect2(bar.position, Vector2(ceilf(BAR.x * rules.base.built_share(id)), BAR.y)), GOOD)
-		elif rules.base.level(id) == 0:
-			_effects.draw_text(_over, at, Base.data(id).name, GOOD if rules.base.can_build(id) else PLAIN)
-		elif id == Base.BARRACKS and rules.tickets.count > 0:
-			var count: int = rules.tickets.count
-			_effects.draw_text(_over, at, "%d ticket%s" % [count, "" if count == 1 else "s"], GOOD)
-		elif rules.base.can_build(id) or (id == Base.BARRACKS and rules.can_ask()):
-			_over.draw_rect(Rect2(at.round() - Vector2(3, 3), Vector2(6, 6)), Color.BLACK)
-			_over.draw_rect(Rect2(at.round() - Vector2(2, 2), Vector2(4, 4)), Color("e43b44"))
-
-
-## One dot over your head for every good hit in a row.
-func _draw_row() -> void:
-	var most := int(AreaList.content("forest").swing.row)
-	if _you.swing.row == 0:
-		return
-	var at := (_world.on_screen(_you.at) - Vector2(most * 2.5, 34.0)).round()
-	for number: int in most:
-		_over.draw_rect(Rect2(at + Vector2(number * 5.0 - 1.0, -1.0), Vector2(5, 5)), Color.BLACK)
-		_over.draw_rect(Rect2(at + Vector2(number * 5.0, 0.0), Vector2(3, 3)),
-			(BIG if number == most - 1 else GOOD) if number < _you.swing.row else Color("3a4658"))
+	_signs.draw_row(_over, _you)
+	_signs.draw_day(_over)
 
 
 ## Quiet, or not at all when it happens where you can't see it.

@@ -24,6 +24,8 @@ const AXE_LEANS := 45.0
 ## How the axe is held, in degrees from straight up to the side you look at.
 const POSES: Dictionary[String, float] = {"rest": 38.0, "up_1": 14.0, "up_2": -4.0, "up_3": -18.0, "top": -24.0, "flash": -24.0,
 	"big": -24.0, "down_1": 45.0, "down_2": 98.0}
+## How far you bend down for a plant.
+const PICK_LEANS := deg_to_rad(24.0)
 const FLASH := Color.WHITE
 const FLASH_BIG := Color("ffd23f")
 
@@ -128,6 +130,11 @@ static func _poses(left: Texture2D, to_right: Texture2D, axe_picture: Texture2D)
 				arm.flip_x()
 			all.blend_rect(arm, Rect2i(Vector2i.ZERO, arm.get_size()), Vector2i.ZERO)
 			pictures[pose_name(pose, right)] = _with_edge(all)
+	for right: bool in [false, true]:
+		var body := (to_right if right else left).get_image()
+		body.convert(Image.FORMAT_RGBA8)
+		pictures[pose_name("pick", right)] = _with_edge(turned(body, Vector2(body.get_width() / 2.0, body.get_height()), PICK_LEANS if right else -PICK_LEANS,
+			YOU_SIZE, Vector2(YOU_SIZE.x / 2.0, YOU_SIZE.y - 2.0)).get_image())
 	return pictures
 
 

@@ -637,6 +637,7 @@
         "oak_plank": {"at": [0, 69, 18, 9], "from": "placeholder"},
         "blue_oak_plank": {"at": [19, 69, 18, 9], "from": "placeholder"}
       }
-    }
+    },
+    {"id": "camp", "title": "Campfire", "pictures": {"campfire_1": {"at": [0, 0, 38, 36], "from": "placeholder"}, "campfire_2": {"at": [39, 0, 38, 36], "from": "placeholder"}, "campfire_3": {"at": [78, 0, 38, 36], "from": "placeholder"}, "meal_herb": {"at": [117, 0, 18, 15], "from": "placeholder"}, "meal_berry": {"at": [136, 0, 18, 15], "from": "placeholder"}, "meal_mushroom": {"at": [0, 37, 18, 15], "from": "placeholder"}, "meal_glow": {"at": [19, 37, 18, 15], "from": "placeholder"}, "meal_gold": {"at": [38, 37, 18, 15], "from": "placeholder"}, "meal_moon": {"at": [57, 37, 18, 15], "from": "placeholder"}, "moonflower": {"at": [76, 37, 14, 18], "from": "placeholder"}}}
   ]
 }

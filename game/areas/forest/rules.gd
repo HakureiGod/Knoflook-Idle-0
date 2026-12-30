@@ -29,6 +29,8 @@ const TAKEN := 100.0
 
 var map: GroundMap
 var axe := ForestAxe.new()
+var day := ForestDay.new()
+var plants: ForestPlants
 var helpers: ForestHelpers
 ## The tree you chop or walk to, or -1.
 var your_tree := -1
@@ -40,6 +42,7 @@ var trees: Array[Dictionary] = []
 
 var _content: Dictionary = AreaList.content("forest")
 var _paths: ForestPaths
+var _away_for := 0.0
 var _trees_in: Dictionary[String, Array] = {}
 
 
@@ -56,6 +59,8 @@ func set_up() -> void:
 	you_at = start()
 	helpers = ForestHelpers.new(self)
 	axe.gear = gear
+	plants = ForestPlants.new(self)
+	plants.fill()
 	if base:
 		base.built.connect(_on_built)
 
@@ -89,9 +94,17 @@ func paths() -> ForestPaths:
 		for number: int in trees.size():
 			if is_fallen(number):
 				_paths.close(_fallen_area(number), is_standing(number))
-		for id: String in Base.ids():
-			_paths.close(ForestCamp.area(id), true)
+		for area: Rect2 in built_on():
+			_paths.close(area, true)
 	return _paths
+
+
+## Where the buildings and the campfire stand: nobody walks there.
+func built_on() -> Array[Rect2]:
+	var found: Array[Rect2] = [ForestFire.area()]
+	for id: String in Base.ids():
+		found.append(ForestCamp.area(id))
+	return found
 
 
 ## {way: the places to walk past, empty when you are there, side: -1 or 1}, or {} when you can't get there. The side
@@ -129,7 +142,11 @@ func clearing(clearing_id: String) -> Dictionary:
 ## If you chopped the way there free.
 func is_clearing_open(clearing_id: String) -> bool:
 	var behind: String = clearing(clearing_id).get("behind", "")
-	return behind == "" or trees.any(func(tree: Dictionary) -> bool: return tree.id == behind and tree.stage == Stage.GONE)
+	return behind == "" or is_path_open(behind)
+
+
+func is_path_open(path_id: String) -> bool:
+	return trees.any(func(tree: Dictionary) -> bool: return tree.id == path_id and tree.stage == Stage.GONE)
 
 
 func trees_in(clearing_id: String) -> Array[int]:
@@ -176,10 +193,11 @@ func health_share(tree: int) -> float:
 
 ## One swing at a tree. times: how much harder than a plain one. A big one also hits the trees beside it.
 func chop(tree: int, times: float, is_big := false) -> void:
-	_damage(tree, axe.power() * times, is_big, false)
+	var damage := axe.power() * times * (meals.times(Meals.CHOP) if meals else 1.0)
+	_damage(tree, damage, is_big, false)
 	if is_big:
 		for other: int in beside(tree):
-			_damage(other, axe.power() * times * float(_content.swing.beside), true, true)
+			_damage(other, damage * float(_content.swing.beside), true, true)
 		helpers.talents.cheer()
 
 
@@ -263,16 +281,19 @@ func begin() -> void:
 
 func start_counting(seconds := 0.0) -> void:
 	super(seconds)
+	_away_for = seconds
 	your_tree = -1
 	helpers.start_counting()
 
 
 func stop_counting() -> Dictionary:
+	plants.bring(helpers.crew().size(), _away_for)
 	return helpers.stop_counting()
 
 
 func seconds_to_next() -> float:
 	var next := minf(helpers.seconds_to_next(), base.seconds_to_next())
+	next = minf(next, minf(day.seconds_to_turn(), plants.seconds_to_next()))
 	for tree: Dictionary in trees:
 		if tree.stage in [Stage.STUMP, Stage.YOUNG]:
 			next = minf(next, maxf(0.0, tree.grows_in))
@@ -282,6 +303,8 @@ func seconds_to_next() -> float:
 func run(seconds: float) -> void:
 	base.run(seconds)
 	helpers.run(seconds)
+	plants.run(seconds)
+	day.run(seconds)
 	for number: int in trees.size():
 		var tree := trees[number]
 		if tree.stage in [Stage.BIG, Stage.GONE]:
@@ -298,7 +321,8 @@ func run(seconds: float) -> void:
 		grown.emit(number)
 
 
-## {trees: {id: [stage, health, grows_in]} of the ones that are not whole, sharpened, you}
+## {trees: {id: [stage, health, grows_in]} of the ones that are not whole, sharpened, you, day: seconds since the morning,
+## plants}
 func to_data() -> Dictionary:
 	var changed := {}
 	for tree: Dictionary in trees:
@@ -306,7 +330,8 @@ func to_data() -> Dictionary:
 			changed[tree.id] = [tree.stage, 0.0, 0.0]
 		elif tree.stage != Stage.BIG or tree.health < tree.most:
 			changed[tree.id] = [tree.stage, tree.health, tree.grows_in]
-	return {"trees": changed, "sharpened": axe.sharpened, "you": [you_at.x, you_at.y]}
+	return {"trees": changed, "sharpened": axe.sharpened, "you": [you_at.x, you_at.y],
+		"day": day.time, "plants": plants.to_data()}
 
 
 func from_data(data: Dictionary) -> void:
@@ -323,3 +348,5 @@ func from_data(data: Dictionary) -> void:
 			tree.stage = int(saved[tree.id][0]) as Stage
 			tree.health = float(saved[tree.id][1])
 			tree.grows_in = INF if tree.stage == Stage.GONE else float(saved[tree.id][2])
+	day.time = clampf(float(data.get("day", 0.0)), 0.0, day.length() - 1.0)
+	plants.from_data(data.get("plants"))

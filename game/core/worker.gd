@@ -10,6 +10,8 @@ var trait_id := ""
 var experience := 0
 ## How much faster they learn, in percent. See Album.
 var learns_more := 0
+## How much faster they work on what you cooked, in percent.
+var fed := 0
 ## What is left over from learning faster, less than 1.
 var _learned := 0.0
 ## The area they work in, or "".
@@ -108,7 +110,7 @@ static func is_speed_level(level_number: int) -> bool:
 
 ## How fast they work, with their level and their trait. 1 is a new Worker without one.
 func speed() -> float:
-	return rarity_times() * strength("speed") * (1.0 + (level() / 2) * float(Content.file("workers").level_speed))
+	return rarity_times() * strength("speed") * (1.0 + fed / 100.0) * (1.0 + (level() / 2) * float(Content.file("workers").level_speed))
 
 
 ## How hard they hit, with their level and their pickaxe.
