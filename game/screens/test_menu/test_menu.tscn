@@ -231,6 +231,27 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Rare one"
 
+[node name="AnimalRow" type="HBoxContainer" parent="Middle/Lines"]
+layout_mode = 2
+
+[node name="Animal" type="Button" parent="Middle/Lines/AnimalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Animal"
+
+[node name="Golden" type="Button" parent="Middle/Lines/AnimalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Gold deer"
+
+[node name="Ruins" type="Button" parent="Middle/Lines/AnimalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ruins"
+
 [node name="EndRow" type="HBoxContainer" parent="Middle/Lines"]
 layout_mode = 2
 

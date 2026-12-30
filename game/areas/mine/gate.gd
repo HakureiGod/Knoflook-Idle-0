@@ -263,7 +263,7 @@ func win(seconds: float) -> void:
 
 ## What the reel in its chest can stop at now.
 func prizes() -> Array[Dictionary]:
-	return MineChestPrizes.all(_content, _rules.book, _rules.tickets != null and _rules.tickets.is_on())
+	return ChestPrizes.all(_content, _rules.book, _rules.tickets != null and _rules.tickets.is_on())
 
 
 ## What the reel will stop at. It is yours when the chest opens.
@@ -272,7 +272,7 @@ func prize() -> Dictionary:
 
 
 func _choose_prize() -> void:
-	_chest.prize = MineChestPrizes.pick(prizes(), _luck)
+	_chest.prize = ChestPrizes.pick(prizes(), _luck)
 
 
 ## {seconds, is_first, is_best, items: always in it, prize: what the reel stops at, part: yours from now on, or ""}.

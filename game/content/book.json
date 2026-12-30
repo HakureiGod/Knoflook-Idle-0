@@ -28,6 +28,24 @@
       "finds": {
         "animal_fish": "Blind fish", "animal_worm": "Glow worm", "animal_crab": "Cave crab",
         "animal_bat": "Bat", "animal_snail": "Snail", "animal_spider": "White spider"
+      }},
+    "friends": {"name": "Forest friends", "bonus": "rare_plants", "percent": 50, "from": "forest", "text": "50% more rare plants",
+      "finds": {
+        "friend_rabbit": "Rabbit", "friend_pheasant": "Pheasant", "friend_deer": "Deer",
+        "friend_hedgehog": "Hedgehog", "friend_fox": "Fox", "friend_golden_deer": "Golden deer"
+      }},
+    "notes": {"name": "Old notes", "bonus": "chop", "percent": 10, "from": "forest", "text": "You chop 10% harder",
+      "finds": {
+        "note_1": "The first day", "note_2": "The shrine", "note_3": "The golden one",
+        "note_4": "Lights", "note_5": "The old tree", "note_6": "The last page"
+      },
+      "texts": {
+        "note_1": "We came here for the wood. The trees are higher than our houses. We build our camp where the light is.",
+        "note_2": "The stone sings when you put a crystal on it. We ask for one thing every morning. More makes it angry.",
+        "note_3": "I saw a deer of gold. It waited for me, ran on, and waited again. Tomorrow I will follow it to the end.",
+        "note_4": "At night the mushrooms shine. The children pick them for soup. After that they never want to go to bed.",
+        "note_5": "The biggest oak has moved. I am sure. Yesterday it stood on the other side of the water.",
+        "note_6": "The ground shook, and the gate down in the mine is shut. We leave tonight. Whoever reads this: do not wake the old tree."
       }}
   }
 }

@@ -10,12 +10,13 @@ const TAPS := 4
 
 ## The other items in it.
 var rest: Array[String] = []
+var title := "Boss chest"
 
 var _prize: Dictionary
 var _taps := 0
 
 
-## prize: one of prizes, see MineChestPrizes.
+## prize: one of prizes, see ChestPrizes.
 func _init(prize: Dictionary, prizes: Array[Dictionary], pixel: int) -> void:
 	super(pixel)
 	_prize = prize
@@ -80,7 +81,7 @@ func _on_landed() -> void:
 func _draw_words() -> void:
 	match _scene.part:
 		Part.TICKET:
-			_text("Boss chest", -62.0, Color.WHITE, true)
+			_text(title, -62.0, Color.WHITE, true)
 			_text("Tap it open", 62.0, Color.WHITE)
 		Part.REEL: _text("What is your prize?", -58.0, Color.WHITE)
 		Part.PRIZE:

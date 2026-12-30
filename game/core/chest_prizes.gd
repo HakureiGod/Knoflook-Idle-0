@@ -1,4 +1,4 @@
-class_name MineChestPrizes
+class_name ChestPrizes
 extends RefCounted
 ## What the reel in a boss chest can stop at, on top of what is always in it. The numbers are in content.json.
 

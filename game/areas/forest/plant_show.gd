@@ -72,17 +72,29 @@ func draw(on: CanvasItem, world: ForestWorld) -> void:
 			for number: int in 3:
 				var beat := _time / SPARKLES_EACH + number / 3.0
 				var turn := floori(beat) * 2.4 + number * 2.1
-				_star(on, foot + Vector2(cos(turn) * 12.0, sin(turn) * 11.0), fposmod(beat, 1.0), color, 4)
-		elif plant.at.distance_to(world.middle()) < FAR and _rules.plants.is_reached(plant.at):
-			var middle := screen.size / 2.0
-			var way := foot - middle
-			var share := minf((middle.x - EDGE) / maxf(0.01, absf(way.x)), (middle.y - EDGE) / maxf(0.01, absf(way.y)))
-			_star(on, middle + way * share, fposmod(_time * 0.9, 1.0), color, 5)
+				star(on, foot + Vector2(cos(turn) * 12.0, sin(turn) * 11.0), fposmod(beat, 1.0), color, 4)
+		elif _rules.plants.is_reached(plant.at):
+			show_far(on, world, plant.at, 8.0, fposmod(_time * 0.9, 1.0), color)
+
+
+## A star at the edge of the screen for something outside of it. high: its middle, in art pixels above the ground.
+static func show_far(on: CanvasItem, world: ForestWorld, place: Vector2, high: float, share: float, color: Color) -> void:
+	var screen := Rect2(Vector2.ZERO, on.get_viewport_rect().size)
+	var at := world.on_screen(place) - Vector2(0.0, high)
+	if not screen.has_point(at) and place.distance_to(world.middle()) < FAR:
+		star(on, to_edge(screen, world.toward(place), EDGE), share, color, 5)
+
+
+## The place at the edge of the screen on the way to this one.
+static func to_edge(screen: Rect2, at: Vector2, edge: float) -> Vector2:
+	var middle := screen.size / 2.0
+	var way := at - middle
+	return middle + way * minf((middle.x - edge) / maxf(0.01, absf(way.x)), (middle.y - edge) / maxf(0.01, absf(way.y)))
 
 
 ## A star of four points that grows and gets small again.
-func _star(on: CanvasItem, at: Vector2, share: float, color: Color, most: int) -> void:
-	var size := roundf(sin(share * PI) * most)
+static func star(on: CanvasItem, at: Vector2, share: float, color: Color, most: int) -> void:
+	var size := roundf(maxf(0.0, sin(share * PI)) * most)
 	at = at.round()
 	on.draw_rect(Rect2(at - Vector2(size, 0.0), Vector2(size * 2.0 + 1.0, 1.0)), color)
 	on.draw_rect(Rect2(at - Vector2(0.0, size), Vector2(1.0, size * 2.0 + 1.0)), color)

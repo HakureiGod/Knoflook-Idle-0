@@ -23,7 +23,7 @@ func test_the_chances_add_up() -> void:
 			check_equal(prizes.reduce(func(sum: int, prize: Dictionary) -> int: return sum + int(prize.chance), 0), 100, "together")
 			check_equal(prizes.any(func(prize: Dictionary) -> bool: return prize.item == Tickets.ITEM), has_barracks, "a ticket only with a Barracks")
 			for prize: Dictionary in prizes:
-				check(ChestShow.picture_of(prize) != null and MineChestPrizes.text(prize) != "" and PrizeShow.SHOWS.has(prize.rank), prize.name)
+				check(ChestShow.picture_of(prize) != null and ChestPrizes.text(prize) != "" and PrizeShow.SHOWS.has(prize.rank), prize.name)
 
 
 func test_you_get_what_it_stops_at() -> void:

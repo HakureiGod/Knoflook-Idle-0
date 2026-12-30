@@ -139,6 +139,24 @@ func _ready() -> void:
 		var forest: ForestRules = Session.game.area("forest")
 		forest.plants.grow("moonflower" if forest.day.is_night() else "goldleaf")
 		_message.text = "It sparkles in the Forest")
+	%Animal.pressed.connect(func() -> void:
+		var animals: ForestAnimals = Session.game.area("forest").animals
+		animals.now = {}
+		animals.come_soon()
+		_message.text = "One comes in the Forest. Another kind each time")
+	%Golden.pressed.connect(func() -> void:
+		var forest: ForestRules = Session.game.area("forest")
+		forest.golden.chest = {}
+		forest.golden.comes_in = 0.0
+		forest.animals.now = {}
+		forest.animals.come_soon()
+		_message.text = "It waits for you in the Forest")
+	%Ruins.pressed.connect(func() -> void:
+		var forest: ForestRules = Session.game.area("forest")
+		forest.ruins.fill()
+		Session.game.bag.add("oak_plank", 40)
+		Session.game.bag.add("stone", 30)
+		_message.text = "All full, and wood and stone for the shrine")
 	%Slime.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")
 		mine.slimes.come(randi_range(0, MineRules.COLUMNS - 1))

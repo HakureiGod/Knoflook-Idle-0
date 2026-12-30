@@ -11,6 +11,7 @@ const EXPERIENCE := "experience"
 const POWER := "power"
 const ORE := "ore"
 const SLIMES := "slimes"
+const CHOP := "chop"
 ## New finds come from this many unfinished sets at a time, so a set gets full now and then.
 const SETS_AT_ONCE := 2
 
@@ -36,6 +37,14 @@ static func find_name(find: String) -> String:
 	return find
 
 
+## What is written on it, or "".
+static func text_of(find: String) -> String:
+	for id: String in sets():
+		if sets()[id].finds.has(find):
+			return sets()[id].get("texts", {}).get(find, "")
+	return ""
+
+
 func has(find: String) -> bool:
 	return find in _found
 
@@ -52,19 +61,20 @@ func is_empty() -> bool:
 	return _found.is_empty() and _trophies.is_empty()
 
 
-## If you know about this set. One that you only find deep down stays a secret until the first find.
+## If you know about this set. One that you only find deep down or in another area stays a secret until the first find.
 func is_known(set_id: String) -> bool:
-	return not sets()[set_id].get("deep", false) or count(set_id) > 0
+	return not (sets()[set_id].get("deep", false) or sets()[set_id].has("from")) or count(set_id) > 0
 
 
 ## Something you don't have yet, or "" when you have everything. The same number gives the same find.
-## is_deep: behind the first gate. The deep sets come first there, and nowhere else.
+## Only what the mine has. is_deep: behind the first gate. The deep sets come first there, and nowhere else.
 func pick_missing(number: int, is_deep := false) -> String:
 	var missing: Array[String] = []
 	var open_sets := 0
-	var order := sets().keys().filter(func(id: String) -> bool: return not sets()[id].get("deep", false))
+	var here := sets().keys().filter(func(id: String) -> bool: return not sets()[id].has("from"))
+	var order := here.filter(func(id: String) -> bool: return not sets()[id].get("deep", false))
 	if is_deep:
-		order = sets().keys().filter(func(id: String) -> bool: return id not in order) + order
+		order = here.filter(func(id: String) -> bool: return id not in order) + order
 	for id: String in order:
 		if not is_full(id) and open_sets < SETS_AT_ONCE:
 			open_sets += 1

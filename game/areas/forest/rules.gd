@@ -31,6 +31,10 @@ var map: GroundMap
 var axe := ForestAxe.new()
 var day := ForestDay.new()
 var plants: ForestPlants
+var animals: ForestAnimals
+var golden: ForestGolden
+var ruins: ForestRuins
+var shrine: ForestShrine
 var helpers: ForestHelpers
 ## The tree you chop or walk to, or -1.
 var your_tree := -1
@@ -61,6 +65,10 @@ func set_up() -> void:
 	axe.gear = gear
 	plants = ForestPlants.new(self)
 	plants.fill()
+	golden = ForestGolden.new(self)
+	animals = ForestAnimals.new(self)
+	ruins = ForestRuins.new(self)
+	shrine = ForestShrine.new(self)
 	if base:
 		base.built.connect(_on_built)
 
@@ -99,11 +107,13 @@ func paths() -> ForestPaths:
 	return _paths
 
 
-## Where the buildings and the campfire stand: nobody walks there.
+## Where the buildings, the campfire and the ruins stand: nobody walks there.
 func built_on() -> Array[Rect2]:
 	var found: Array[Rect2] = [ForestFire.area()]
 	for id: String in Base.ids():
 		found.append(ForestCamp.area(id))
+	for id: String in ForestPlaces.ids():
+		found.append(ForestPlaces.area(id))
 	return found
 
 
@@ -193,7 +203,7 @@ func health_share(tree: int) -> float:
 
 ## One swing at a tree. times: how much harder than a plain one. A big one also hits the trees beside it.
 func chop(tree: int, times: float, is_big := false) -> void:
-	var damage := axe.power() * times * (meals.times(Meals.CHOP) if meals else 1.0)
+	var damage := axe.power() * times * (1.0 + book.percent(Book.CHOP) / 100.0)
 	_damage(tree, damage, is_big, false)
 	if is_big:
 		for other: int in beside(tree):
@@ -305,6 +315,8 @@ func run(seconds: float) -> void:
 	helpers.run(seconds)
 	plants.run(seconds)
 	day.run(seconds)
+	ruins.run(seconds)
+	golden.run(seconds)
 	for number: int in trees.size():
 		var tree := trees[number]
 		if tree.stage in [Stage.BIG, Stage.GONE]:
@@ -322,7 +334,7 @@ func run(seconds: float) -> void:
 
 
 ## {trees: {id: [stage, health, grows_in]} of the ones that are not whole, sharpened, you, day: seconds since the morning,
-## plants}
+## plants, ruins, shrine, golden: the golden deer}
 func to_data() -> Dictionary:
 	var changed := {}
 	for tree: Dictionary in trees:
@@ -331,7 +343,8 @@ func to_data() -> Dictionary:
 		elif tree.stage != Stage.BIG or tree.health < tree.most:
 			changed[tree.id] = [tree.stage, tree.health, tree.grows_in]
 	return {"trees": changed, "sharpened": axe.sharpened, "you": [you_at.x, you_at.y],
-		"day": day.time, "plants": plants.to_data()}
+		"day": day.time, "plants": plants.to_data(),
+		"ruins": ruins.to_data(), "shrine": shrine.to_data(), "golden": golden.to_data()}
 
 
 func from_data(data: Dictionary) -> void:
@@ -350,3 +363,6 @@ func from_data(data: Dictionary) -> void:
 			tree.grows_in = INF if tree.stage == Stage.GONE else float(saved[tree.id][2])
 	day.time = clampf(float(data.get("day", 0.0)), 0.0, day.length() - 1.0)
 	plants.from_data(data.get("plants"))
+	ruins.from_data(data.get("ruins", {}))
+	shrine.from_data(data.get("shrine", {}))
+	golden.from_data(data.get("golden", {}))

@@ -46,6 +46,10 @@ In the game: **Your art** on the start screen.
 | What | Now |
 | --- | --- |
 | Willow marsh: its own tree | The oak, recoloured |
+| Rabbit, pheasant, deer, hedgehog, fox, golden deer: eating (2), looking up, running (2) | A placeholder, from 18 to 34 wide (sheet `animals.png`) |
+| Feather, antler, quill, clover | A placeholder of about 12 x 12 (sheet `animals.png`) |
+| Six old notes | A placeholder of 16 x 15 (sheet `animals.png`) |
+| The broken shrine | Made from your column by a script; the whole one and the ruin are yours |
 | Logs, planks and beams | A placeholder; the oak log is 15 x 9 (sheet `forest.png`) |
 | Stump and young tree of the new oak | Made from his new oak by a script (sheet `forest.png`) |
 | The blue oak and its log | His oak in other colours, made by the game; the log is a placeholder |

@@ -55,7 +55,7 @@ func _add_chances() -> void:
 	_chances.add_theme_constant_override("v_separation", 0)
 	for prize: Dictionary in _gate.prizes():
 		var label := Label.new()
-		label.text = "%s %d%%" % [MineChestPrizes.text(prize), int(prize.chance)]
+		label.text = "%s %d%%" % [ChestPrizes.text(prize), int(prize.chance)]
 		label.add_theme_color_override("font_color", PrizeShow.rarity_color(prize.rank))
 		_chances.add_child(label)
 	lines.add_child(_chances)
@@ -102,7 +102,7 @@ func _show_inside(found: Dictionary) -> void:
 	Sounds.play("chest")
 	Sounds.play("coins")
 	Input.vibrate_handheld(60)
-	_add_thing(ChestShow.picture_of(found.prize), "Your prize\n%s" % MineChestPrizes.text(found.prize))
+	_add_thing(ChestShow.picture_of(found.prize), "Your prize\n%s" % ChestPrizes.text(found.prize))
 	var row: HBoxContainer
 	for number: int in found.items.size():
 		if number % ITEMS_IN_ROW == 0:

@@ -17,6 +17,8 @@ const VIEW_SPEED := 5.0
 signal hit_ground(tree: int, side: int)
 signal broke(tree: int, side: int)
 
+const TOWARD := 6.0  # metres
+
 var camera := FieldCamera.new()
 
 var _rules: ForestRules
@@ -34,6 +36,8 @@ var sled: ForestSled
 var camp: ForestCamp
 var fire: ForestFire
 var plants: ForestPlantShow
+var places: ForestPlaces
+var animals: ForestAnimalShow
 var light: ForestLight
 ## For each tree: {falls_for, side, shakes_for, pops_for}. A tree that doesn't fall has a falls_for of -1.
 var _moves: Array[Dictionary] = []
@@ -61,6 +65,10 @@ func _init(rules: ForestRules, you: ForestYou) -> void:
 	add_child(fire)
 	plants = ForestPlantShow.new(rules, light.add)
 	add_child(plants)
+	places = ForestPlaces.new(rules, light.add)
+	add_child(places)
+	animals = ForestAnimalShow.new(rules, light.add)
+	add_child(animals)
 	take_sled()
 	add_child(camera)
 	_focus = _kept_inside(you.at)
@@ -100,10 +108,15 @@ func pass_time(delta: float) -> void:
 	camp.pass_time(delta)
 	fire.pass_time(delta)
 	plants.pass_time(delta)
+	places.pass_time(delta)
+	animals.pass_time(delta)
 	var feet := PackedVector2Array([_you.at])
 	if sled:
 		sled.follow(_you.at)
 		feet.append(sled.at)
+	for animal: Dictionary in [_rules.animals.now, _rules.golden.now]:
+		if not animal.is_empty():
+			feet.append(animal.at)
 	_ground.set_feet(feet + crew.feet())
 	light.pass_time(delta, _you.at, _focus)
 	_focus = _focus.lerp(_kept_inside(_you.at), 1.0 - exp(-VIEW_SPEED * delta))
@@ -115,6 +128,11 @@ func pass_time(delta: float) -> void:
 ## Where this place on the ground is in the picture, in art pixels.
 func on_screen(place: Vector2, height := 0.0) -> Vector2:
 	return camera.unproject_position(Vector3(place.x, height, place.y))
+
+
+## A point on the way to a place that you may not see, also when it is behind the camera.
+func toward(place: Vector2) -> Vector2:
+	return on_screen(middle() + (place - middle()).limit_length(TOWARD))
 
 
 ## The place on the ground under this art pixel.

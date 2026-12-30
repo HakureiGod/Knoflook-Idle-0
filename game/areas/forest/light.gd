@@ -77,6 +77,11 @@ func _burning(you: Vector2, middle: Vector2) -> Array[Dictionary]:
 	for id: String in Base.ids():
 		if _rules.base.level(id) > 0:
 			found.append({"kind": "building", "at": ForestCamp.place(id) + Vector2(0.0, 0.4)})
+	if _rules.shrine.is_whole:
+		found.append({"kind": "shrine", "at": ForestPlaces.place(ForestPlaces.SHRINE)})
+	for golden: Dictionary in [_rules.golden.now, _rules.golden.chest]:
+		if not golden.is_empty():
+			found.append({"kind": golden.get("kind", ForestPlaces.CHEST), "at": golden.at})
 	for plant: Dictionary in _rules.plants.all:
 		if _lamps.has(plant.kind):
 			found.append({"kind": plant.kind, "at": plant.at})

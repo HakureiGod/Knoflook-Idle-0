@@ -14,6 +14,8 @@ const BEAM_LEANS := 74.0
 const BEAM_HIGH := 330.0
 const CHIP := Color("c98c58")
 const CHIP_DARK := Color("743f39")
+const STONE := Color("c0cbdc")
+const STONE_DARK := Color("5a6988")
 const TEXT_FOR := 0.8
 const LOG_LIES := 0.45  # seconds before it comes to you
 const LOG_SLIDES := 0.4
@@ -57,6 +59,13 @@ func chips(place: Vector2, way: int, count: int) -> void:
 	for number: int in count:
 		_add(place, Vector2(-way * 6.0, -9.0), Vector2(-way * randf_range(15.0, 70.0), randf_range(-95.0, -35.0)),
 			CHIP if number % 3 else CHIP_DARK, randi_range(1, 3), 0.7, false)
+
+
+## Bits of old stone. way: to which side they fly.
+func stones(place: Vector2, way: int, count: int) -> void:
+	for number: int in count:
+		_add(place, Vector2(way * 6.0, -5.0), Vector2(way * randf_range(10.0, 60.0), randf_range(-90.0, -30.0)),
+			STONE if number % 3 else STONE_DARK, randi_range(1, 3), 0.7, false)
 
 
 ## Leaves that whirl down. kind: of which tree. high: how high they start.

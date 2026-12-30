@@ -292,14 +292,19 @@
     "mushroom": {"name": "Mushroom", "picture": "mushroom", "sells_for": 12},
     "glowcap": {"name": "Glowcap", "picture": "glowcap", "sells_for": 25},
     "goldleaf": {"name": "Goldleaf", "picture": "goldleaf", "sells_for": 150, "locked": true},
-    "moonflower": {"name": "Moonflower", "picture": "moonflower", "sells_for": 200, "locked": true}
+    "moonflower": {"name": "Moonflower", "picture": "moonflower", "sells_for": 200, "locked": true},
+    "clover": {"name": "Lucky clover", "picture": "clover", "sells_for": 60},
+    "feather": {"name": "Feather", "picture": "feather", "sells_for": 30},
+    "antler": {"name": "Antler", "picture": "antler", "sells_for": 80},
+    "quill": {"name": "Quill", "picture": "quill", "sells_for": 35}
   },
   "day": {"seconds": 1200, "night_from": 780, "dusk_for": 90,
     "night": {"shade": [0.27, 0.35, 0.56], "sun": [0.38, 0.47, 0.7], "haze": [0.06, 0.11, 0.2]},
     "between": {"shade": [0.66, 0.56, 0.62], "sun": [1.12, 0.82, 0.64], "haze": [0.3, 0.26, 0.32]}},
   "lamps": {"you": {"size": 4.6, "color": [1.12, 0.94, 0.66]}, "worker": {"size": 2.4, "color": [0.95, 0.8, 0.58]},
     "campfire": {"size": 5.2, "color": [1.16, 0.84, 0.54]}, "building": {"size": 3.4, "color": [1.0, 0.86, 0.56]},
-    "glowcap": {"size": 1.9, "color": [0.55, 1.0, 0.92]}, "moonflower": {"size": 2.3, "color": [0.86, 0.8, 1.15]}},
+    "glowcap": {"size": 1.9, "color": [0.55, 1.0, 0.92]}, "shrine": {"size": 3.0, "color": [0.6, 0.95, 1.15]}, "golden_deer": {"size": 4.4, "color": [1.25, 1.05, 0.6]},
+    "deer_chest": {"size": 3.0, "color": [1.2, 1.0, 0.6]}, "moonflower": {"size": 2.3, "color": [0.86, 0.8, 1.15]}},
   "campfire": {"place": [19.4, 100.4], "size": [2.2, 0.9]},
   "plants": {"around": 4, "more_each_clearing": 3, "grows_each": [35, 65], "rare_chance": 0.03, "at_nightfall": 3, "night_share": 0.6,
     "brought_each_hours": 1.0,
@@ -307,5 +312,31 @@
       "herb": {"weight": 5, "count": 2, "common": true}, "berries": {"weight": 4, "count": 3, "common": true, "when": "day"},
       "mushroom": {"weight": 4, "count": 1, "common": true}, "glowcap": {"weight": 1, "count": 1, "when": "night"},
       "goldleaf": {"rare": true, "count": 1, "when": "day"}, "moonflower": {"rare": true, "count": 1, "when": "night"}}},
+  "places": {
+    "ruin_camp": {"at": [24.2, 102.2], "size": [2.8, 0.8]}, "ruin_oaks": {"at": [31.5, 56.6], "size": [2.8, 0.8]},
+    "ruin_deep": {"at": [15.8, 22.9], "size": [2.8, 0.8]}, "shrine": {"at": [27.6, 61.6], "size": [1.2, 0.7]}},
+  "ruins": {"fills_seconds": 1200, "note_chance": 0.35, "prizes": [
+    {"item": "gold", "count": 250, "chance": 35}, {"item": "amber", "count": 1, "chance": 25}, {"item": "stone", "count": 15, "chance": 15},
+    {"item": "goldleaf", "count": 1, "chance": 10}, {"item": "moonflower", "count": 1, "chance": 10}, {"item": "gold", "count": 1500, "chance": 5}]},
+  "shrine": {"cost": {"oak_plank": 40, "stone": 30}, "blessings": {
+    "oak": {"name": "Blessing of the oak", "text": "You chop 25% harder", "gives": {"chop": 25}},
+    "stone": {"name": "Blessing of the stone", "text": "+20% ore in the mine", "gives": {"ore": 20}},
+    "wild": {"name": "Blessing of the wild", "text": "More animals and rare plants", "gives": {"animals": 100, "rare_plants": 100}},
+    "hands": {"name": "Blessing of many hands", "text": "Your Workers work 15% faster", "gives": {"workers": 15}}}},
+  "animals": {"first_after": 60, "comes_each": [240, 360], "notices": 8.0, "close": 1.7, "rises": 0.45, "grace": 0.3, "scared_after": 0.5,
+    "happy_seconds": 1.6, "run_speed": 8.5, "stays": 60, "sneaks": 0.45,
+    "kinds": {
+      "rabbit": {"name": "Rabbit", "when": "day", "eats": [1.4, 2.6], "looks": [0.9, 1.5], "gift": {"item": "clover", "count": 1}},
+      "pheasant": {"name": "Pheasant", "when": "day", "eats": [1.2, 2.2], "looks": [0.8, 1.4], "gift": {"item": "feather", "count": 2}},
+      "deer": {"name": "Deer", "when": "day", "eats": [1.6, 2.8], "looks": [1.2, 2.0], "gift": {"item": "antler", "count": 1}},
+      "hedgehog": {"name": "Hedgehog", "when": "night", "eats": [1.8, 3.0], "looks": [0.8, 1.3], "gift": {"item": "quill", "count": 2}},
+      "fox": {"name": "Fox", "when": "night", "eats": [1.2, 2.2], "looks": [1.2, 2.0], "gift": {"item": "amber", "count": 1}}}},
+  "golden_deer": {"first_after_hours": 5, "comes_each_hours": [30, 60], "close": 3.4, "waits_for": 90, "run_speed": 8.0,
+    "always": {"gold": 500, "goldleaf": 1, "moonflower": 1}, "prizes": [
+      {"name": "Gold", "item": "gold", "count": 1200, "chance": 36, "rank": "common", "heap": [1, 2, 3]},
+      {"name": "Goldleaf", "item": "goldleaf", "count": 4, "chance": 24, "rank": "uncommon", "heap": [1, 2]},
+      {"name": "Gems", "item": "amber", "count": 5, "chance": 19, "rank": "rare", "heap": [2, 3]},
+      {"name": "Worker ticket", "item": "worker_ticket", "count": 1, "chance": 15, "rank": "epic", "instead": {"name": "Many gems", "item": "amber", "count": 10, "heap": [2, 3, 4]}},
+      {"name": "Mountain of gold", "item": "gold", "count": 8000, "chance": 6, "rank": "legendary", "heap": [1, 2, 3, 4, 5]}]},
   "unlocks": {"forest": {"needs": {"trophies": ["mirror_golem"]}}}
 }

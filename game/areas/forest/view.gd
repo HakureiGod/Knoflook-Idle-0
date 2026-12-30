@@ -1,9 +1,11 @@
 class_name ForestView
 extends AreaView
 ## The Forest on the screen. Tap the ground to walk or hold to keep walking, a tree to chop it, and once more while the
-## axe flashes. Tap a plant to pick it, and a building or the campfire to go and look.
+## axe flashes. Tap a plant to pick it, and a building, a ruin or the campfire to go and look.
 
 ## So your finger doesn't have to be exact, in art pixels.
+const AT_DOOR := 2.5  # metres
+const SHORT_TAP := 180  # milliseconds
 const TREE_BOX := Rect2(-17.0, -54.0, 34.0, 60.0)
 const FALLEN_BOX := Rect2(-38.0, -36.0, 76.0, 44.0)
 const ROOM := 5.0
@@ -23,6 +25,8 @@ var _you: ForestYou
 var _world: ForestWorld
 var _effects: ForestEffects
 var _signs: ForestSigns
+var _places: ForestVisits
+var _news: ForestNews
 var _over := Node2D.new()
 var _axe := TabButton.new("Axe", "axe")
 var _bag := TabButton.new("Bag", "tab_inventory", Rect2i(5, 5, 26, 23))
@@ -40,6 +44,8 @@ var _follows_in := 0.0
 ## The building you walk to, to look at it, or "".
 var _visits := ""
 var _hammers_in := 0.0
+var _was_near := false
+var _touched_at := 0
 var _calls_in := CALLS_EACH.x
 
 
@@ -49,6 +55,8 @@ func set_rules(area_rules: AreaRules) -> void:
 	_world = ForestWorld.new(rules, _you)
 	_effects = ForestEffects.new(_world)
 	_signs = ForestSigns.new(rules, _world, _effects)
+	_places = ForestVisits.new(rules, _world)
+	_news = ForestNews.new(self, rules, _you, _effects)
 	_hit_for.resize(rules.trees.size())
 	_hit_for.fill(BAR_FOR)
 	_last_by.resize(rules.trees.size())
@@ -102,23 +110,38 @@ func _gui_input(event: InputEvent) -> void:
 		_is_held = false
 		if button.pressed:
 			_touch(button.position / pixel)
+		elif rules.animals.is_near(_you.at) and _you.is_free():
+			_you.stand_still()
+			if Time.get_ticks_msec() - _touched_at < SHORT_TAP:  # holding is sneaking, a short tap is for things
+				_go_to_thing(button.position / pixel)
 	elif event is InputEventMouseMotion:
 		_finger = (event as InputEventMouseMotion).position / pixel
 
 
 func _touch(at: Vector2) -> void:
+	_touched_at = Time.get_ticks_msec()
+	_visits = ""
+	var is_sneaking: bool = rules.animals.is_near(_you.at) and not _you.is_chopping
+	if is_sneaking or not _go_to_thing(at):
+		_walk_along(at)
+
+
+## A tree, a plant or a building under your finger. Returns if there was one.
+func _go_to_thing(at: Vector2) -> bool:
 	var tree := _tree_at(at)
-	var building := _building_at(at)
+	var building := _places.at_finger(at)
 	var plant := _world.plants.at_finger(at, _world)
 	_visits = ""
 	if _you.is_chopping and (tree == _you.tree or (tree == ForestYou.NONE and at.distance_to(_world.on_screen(_you.at) - Vector2(0.0, 10.0)) < BEAT_ROOM)):
 		_you.swing.tap()
+	elif _world.animals.is_at(at, _world):
+		return false
 	elif not plant.is_empty() and (tree == ForestYou.NONE or rules.trees[tree].foot.y < plant.at.y):
 		_you.go_pick(plant)
 		_effects.show_goal(plant.at)
-	elif building != "" and (tree == ForestYou.NONE or rules.trees[tree].foot.y < _place(building).y):
+	elif building != "" and (tree == ForestYou.NONE or rules.trees[tree].foot.y < _places.place(building).y):
 		_visits = building
-		var door := ForestFire.door() if building == ForestFire.ID else ForestCamp.door(building)
+		var door := _places.door(building)
 		_you.walk_to(door)
 		_effects.show_goal(door)
 	elif tree != ForestYou.NONE:
@@ -127,11 +150,17 @@ func _touch(at: Vector2) -> void:
 		if not rules.can_chop(tree):
 			_effects.say(rules.trees[tree].foot, 50.0, "Woodcutting %d first" % rules.trees[tree].level, EARLY)
 	else:
-		_you.walk_to(_world.on_ground(at))
-		_effects.show_goal(_you.goal())
-		_is_held = true
-		_finger = at
-		_follows_in = FOLLOWS_EACH * 1.5
+		return false
+	return true
+
+
+## You walk to your finger as long as it is down.
+func _walk_along(at: Vector2) -> void:
+	_you.walk_to(_world.on_ground(at))
+	_effects.show_goal(_you.goal())
+	_is_held = true
+	_finger = at
+	_follows_in = FOLLOWS_EACH * 1.5
 
 
 ## The tree under your finger, the one in front first.
@@ -148,28 +177,33 @@ func _tree_at(at: Vector2) -> int:
 	return found
 
 
-func _building_at(at: Vector2) -> String:
-	for id: String in Base.ids():
-		var box := _world.camp.box(id)
-		if Rect2(box.position + _world.on_screen(ForestCamp.place(id)), box.size).grow(ROOM).has_point(at):
-			return id
-	var fire := ForestFire.box()
-	return ForestFire.ID if Rect2(fire.position + _world.on_screen(ForestFire.place()), fire.size).grow(ROOM).has_point(at) else ""
-
-
-func _place(building: String) -> Vector2:
-	return ForestFire.place() if building == ForestFire.ID else ForestCamp.place(building)
-
-
 ## Its window opens once you are there.
 func _visit() -> void:
-	if _visits != "" and not _you.is_walking():
-		var id := _visits
-		_visits = ""
-		if id == ForestFire.ID:
-			window_wanted.emit(CookWindow.new(rules, pixel))
-		elif not rules.base.is_building(id):
-			window_wanted.emit(BaseWindow.new(rules, id, pixel))
+	if _visits == "" or _you.is_walking():
+		return
+	var id := _visits
+	_visits = ""
+	if _you.at.distance_to(_places.door(id)) > AT_DOOR:
+		return  # something stopped you on the way
+	if ForestPlaces.is_ruin(id):
+		_news.search(id, ForestPlaces.place(id))
+		return
+	var window := _places.window(id, pixel)
+	if window:
+		window_wanted.emit(window)
+
+
+## Close to an animal you go slowly, and you stand still when you let go.
+func _sneak(delta: float) -> void:
+	rules.animals.pass_time(delta, _you)
+	rules.golden.pass_time(delta, _you)
+	var is_near: bool = rules.animals.is_near(_you.at)
+	_you.pace = float(AreaList.content("forest").animals.sneaks) if is_near else 1.0
+	if is_near and not _was_near:
+		_news.tell_how()
+		if not _is_held and _visits == "" and _you.is_free():
+			_you.stand_still()
+	_was_near = is_near
 
 
 ## Dust and hammering while something is built.
@@ -236,6 +270,8 @@ func _process(delta: float) -> void:
 		return
 	_follow_finger(delta)
 	_you.pass_time(delta)
+	if is_visible_in_tree():
+		_sneak(delta)
 	_visit()
 	_hammer(delta)
 	_call(delta)
@@ -262,7 +298,9 @@ func _follow_finger(delta: float) -> void:
 func _draw_over() -> void:
 	_signs.draw_trees(_over, _hit_for, BAR_FOR)
 	_signs.draw_camp(_over)
+	_world.places.draw(_over, _world, _effects)
 	_world.plants.draw(_over, _world)
+	_world.animals.draw(_over, _world)
 	_effects.draw(_over)
 	_world.crew.draw_signs(_over, _world)
 	_signs.draw_row(_over, _you)

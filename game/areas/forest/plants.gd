@@ -89,7 +89,8 @@ func grow(kind: String) -> bool:
 	var near := Array(spots()).filter(is_reached)
 	for time: int in TRIES:
 		var at: Vector2 = near[_luck.randi() % near.size()]
-		if all.all(func(plant: Dictionary) -> bool: return plant.at.distance_to(at) >= APART) and at.distance_to(_rules.you_at) > 1.5:
+		if all.all(func(plant: Dictionary) -> bool: return plant.at.distance_to(at) >= APART) and at.distance_to(_rules.you_at) > 1.5 \
+				and (_rules.golden == null or _rules.golden.chest.get("at", Vector2.INF).distance_to(at) > 1.5):
 			var plant := {"kind": kind, "at": at}
 			all.append(plant)
 			grew.emit(plant)
@@ -119,7 +120,7 @@ func run(seconds: float) -> void:
 	if _grows_in <= Clock.SAME_MOMENT:
 		_wait()
 		var has_rare := all.any(func(plant: Dictionary) -> bool: return is_rare(plant.kind))
-		grow(_rare() if not has_rare and _luck.randf() < float(_content.rare_chance) else _common())
+		grow(_rare() if not has_rare and _luck.randf() < float(_content.rare_chance) * (1.0 + _rules.book.percent("rare_plants") / 100.0) else _common())
 
 
 func _wait() -> void:

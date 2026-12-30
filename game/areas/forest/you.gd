@@ -25,6 +25,8 @@ var is_chopping := false
 var struck_for := 9.0
 ## The plant you walk to or pick, or {}.
 var plant := {}
+## Less than 1 when you sneak up to an animal.
+var pace := 1.0
 
 var _rules: ForestRules
 var _way := PackedVector2Array()
@@ -43,6 +45,21 @@ func _init(rules: ForestRules) -> void:
 func walk_to(place: Vector2) -> void:
 	_stop()
 	_way = _rules.paths().way(at, place)
+
+
+## You don't go to a tree or a plant.
+func is_free() -> bool:
+	return tree == NONE and plant.is_empty() and not is_picking()
+
+
+func stand_still() -> void:
+	_stop()
+
+
+## Bends down to look under the stones.
+func search() -> void:
+	_stop()
+	_picks_for = 0.0
 
 
 ## Walks to the side of the tree where nobody stands, or the nearest one.
@@ -99,8 +116,8 @@ func pass_time(delta: float) -> void:
 	struck_for += delta
 	_pick(delta)
 	if is_walking():
-		_walked_for += delta
-		_walk(float(AreaList.content("forest").walk_speed) * delta)
+		_walked_for += delta * pace
+		_walk(float(AreaList.content("forest").walk_speed) * pace * delta)
 	elif is_chopping:
 		if not _rules.is_standing(tree):
 			_stop()

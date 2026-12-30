@@ -705,12 +705,22 @@ Chosen by Dennis on 27 December 2026:
     for a goldleaf, or faster Workers for a moonflower. One meal at a time, for 10 or 15 minutes, only while you play. More
     of the same makes it last longer, up to 30 minutes. A bowl at the top left shows it. Plants can also be sold.
   - After a night each Worker in the Forest brings a common plant for every hour. The rest is only for you.
-- **Part 2: animals, the golden deer, ruins and shrines.**
+- **Part 2, built (0.3.13-alpha): animals, the golden deer, ruins and the shrine.**
   - Animals: walk when it eats, stand still when it looks up. Then it leaves a gift, such as a feather or an antler. Nobody
     gets hurt. One about every 5 minutes, and some only at night.
   - The golden deer, about once in a few days: it runs ahead and waits for you, and ends at something special such as a chest.
   - Ruins hide finds and old notes for your book. A shrine is broken: bring wood and stone once, and after that choose one
     blessing a day.
+  - How it became: by day a rabbit, a pheasant or a deer comes, at night a hedgehog or a fox. An eye over it turns from
+    white to red when you move while it looks. Near one you sneak: hold to walk, let go to stand still. Gifts: a clover,
+    feathers, an antler, quills, or an amber from the fox. The gifts can be sold.
+  - The golden deer first comes after 5 hours, then every 30 to 60, also counting the time you are away. Its chest has its
+    own reel, and stays until you open it. Always in it: 500 gold, a goldleaf and a moonflower.
+  - Three ruins, one in each clearing, full again after 20 minutes. The first time there is always a note.
+  - One shrine, in the second clearing: 40 oak planks and 30 stone. Blessings until the next morning: chop 25% harder, 20%
+    more ore, twice the animals and rare plants, or Workers 15% faster. They only help while you play.
+  - Two new sets in the book, hidden until the first find: six Forest friends (50% more rare plants) and six Old notes that
+    tell a story (chop 10% harder).
 - **Part 3: the travelling merchant.** He comes to your camp with his cart every morning of the game, a bell rings, and he
   leaves when it gets dark. Three swaps, such as 40 oak logs for 3 amber, and one special thing for gold, such as a find you
   miss. Others each visit.

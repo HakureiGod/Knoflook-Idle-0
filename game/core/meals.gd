@@ -1,11 +1,11 @@
 class_name Meals
 extends RefCounted
-## What you ate last. A meal helps for a while, only while you play. The meals are in content/meals.json.
+## What helps you for a while, only while you play: what you ate last, and a blessing. The meals are in
+## content/meals.json.
 
 signal eaten(meal: String)
 signal ended(meal: String)
 
-const CHOP := "chop"
 const WORKERS := "workers"
 
 ## The meal that helps you now, or "", and how long it still does, in seconds.
@@ -17,6 +17,9 @@ var is_away := false:
 	set(value):
 		is_away = value
 		_feed()
+
+## {what: percent}
+var _blessing := {}
 
 var _bag: Bag
 var _crew: Crew
@@ -63,11 +66,15 @@ func cook(meal: String) -> bool:
 
 ## How much more of this you get now, in percent.
 func percent(what: String) -> int:
-	return 0 if now == "" or is_away else int(data(now).gives.get(what, 0))
+	if is_away:
+		return 0
+	return int(_blessing.get(what, 0)) + (int(data(now).gives.get(what, 0)) if now != "" else 0)
 
 
-func times(what: String) -> float:
-	return 1.0 + percent(what) / 100.0
+## Takes the place of the blessing you had. {} is none.
+func bless(gives: Dictionary) -> void:
+	_blessing = gives
+	_feed()
 
 
 func pass_time(seconds: float) -> void:
