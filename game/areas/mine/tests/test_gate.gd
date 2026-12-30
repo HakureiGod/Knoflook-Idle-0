@@ -28,7 +28,7 @@ func test_the_first_win() -> void:
 	check(found.is_first and found.is_best and found.part == "heavy", "everything of the first time")
 	check_equal(mine.bag.amount(Bag.GOLD) - _prize_gold(found), 500, "gold")
 	check_equal(mine.bag.amount("coal"), coal + 8, "ore")
-	check_equal(mine.bag.amount("topaz") + mine.bag.amount("amethyst"), gems + 1, "a gem")
+	check_equal(mine.bag.amount("topaz") + mine.bag.amount("amethyst") - (int(found.prize.count) if found.prize.item == "topaz" else 0), gems + 1, "a gem")
 	check(mine.pickaxe.is_made("heavy") and mine.pickaxe.worn("handle") == "", "the handle, not put on yet")
 	check_equal(mine.charges.most(), 4, "a fourth crystal")
 	check(mine.gate.open_chest().is_empty(), "only once")
@@ -196,4 +196,4 @@ func _load(mine: MineRules) -> MineRules:
 
 
 func _prize_gold(found: Dictionary) -> int:
-	return found.prize.count if found.prize.item == Bag.GOLD else 0
+	return int(found.prize.count) if found.prize.item == Bag.GOLD else 0
