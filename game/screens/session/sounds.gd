@@ -18,11 +18,11 @@ func _ready() -> void:
 		_players.append(player)
 
 
-## loud: 0 to 1.
-func play(sound: String, loud := 1.0) -> void:
+## loud: 0 to 1. pitch: 1 is as it was made, 0 is a little different each time.
+func play(sound: String, loud := 1.0, pitch := 0.0) -> void:
 	var player := _players[_next]
 	_next = (_next + 1) % PLAYERS
 	player.stream = load("%s%s_%d.wav" % [FOLDER, sound, randi_range(1, VERSIONS)])
-	player.pitch_scale = randf_range(1.0 - PITCH, 1.0 + PITCH)
+	player.pitch_scale = pitch if pitch > 0.0 else randf_range(1.0 - PITCH, 1.0 + PITCH)
 	player.volume_linear = loud
 	player.play()

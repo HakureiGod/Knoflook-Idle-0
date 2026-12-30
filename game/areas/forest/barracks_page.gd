@@ -11,6 +11,7 @@ signal asked
 var _rules: ForestRules
 var _pixel := 1
 var _is_choosing := false
+var _is_album := false
 ## Who you want to fire, or null.
 var _leaves: Worker
 
@@ -22,7 +23,7 @@ func _init(rules: ForestRules, pixel: int) -> void:
 
 
 func is_asking() -> bool:
-	return _is_choosing
+	return _is_choosing or _is_album
 
 
 func refresh() -> void:
@@ -30,8 +31,10 @@ func refresh() -> void:
 	if not _rules.tickets.can_fire():
 		_is_choosing = false
 		_leaves = null
-	took_over.emit(_is_choosing)
-	if _leaves:
+	took_over.emit(is_asking())
+	if _is_album:
+		_show_album()
+	elif _leaves:
 		_ask_sure()
 	elif _is_choosing:
 		_choose()
@@ -55,20 +58,26 @@ func _show_all() -> void:
 	label.text = "No Worker tickets" if tickets.count == 0 else "%d Worker ticket%s" % [tickets.count, "" if tickets.count == 1 else "s"]
 	label.add_theme_color_override("font_color", GameWindow.HEAD_COLOR if tickets.count > 0 else WorkersList.SOFT_COLOR)
 	head.add_child(label)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	if tickets.count == 0:
 		_say("Bosses, every 10th level, side caves, and now and then a block or a tree", WorkersList.SOFT_COLOR)
 	elif tickets.is_full():
 		_say("All beds are taken. Someone has to leave first.", WorkerPage.WARN_COLOR)
-		_button(self, "Choose who leaves", func() -> void:
+		_button(buttons, "Who leaves?", func() -> void:
 			_is_choosing = true
 			refresh.call_deferred())
 	else:
 		if tickets.left_experience() > 0:
 			_say("Starts at level %d" % Worker.level_for(tickets.left_experience()), WorkerPage.DONE_COLOR)
-		_button(self, "Open a ticket", func() -> void:
+		_button(buttons, "Open a ticket", func() -> void:
 			var worker := tickets.open()
 			if worker:
 				opened.emit(worker))
+	_button(buttons, "Album", func() -> void:
+		_is_album = true
+		refresh.call_deferred())
+	add_child(buttons)
 	_add_chances()
 	if _rules.can_ask():
 		for number: int in crew.at_home.size():
@@ -100,6 +109,13 @@ func _add_friend(number: int) -> void:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.size_flags_horizontal = Control.SIZE_FILL
 	button.add_theme_constant_override("h_separation", 4 * _pixel)
+
+
+func _show_album() -> void:
+	add_child(AlbumPage.new(_rules.tickets.album, _pixel))
+	_button(self, "Back", func() -> void:
+		_is_album = false
+		refresh.call_deferred())
 
 
 func _choose() -> void:

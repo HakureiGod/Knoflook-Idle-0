@@ -8,6 +8,10 @@ var face := 1
 var rarity := "common"
 var trait_id := ""
 var experience := 0
+## How much faster they learn, in percent. See Album.
+var learns_more := 0
+## What is left over from learning faster, less than 1.
+var _learned := 0.0
 ## The area they work in, or "".
 var job := ""
 var blocks := 0
@@ -37,6 +41,7 @@ static func from_data(data: Dictionary) -> Worker:
 	worker.rarity = data.get("rarity", "common")
 	worker.trait_id = data.get("trait", "")
 	worker.experience = int(data.get("experience", 0))
+	worker._learned = float(data.get("learned", 0.0))
 	worker.job = data.get("job", "")
 	worker.blocks = int(data.get("blocks", 0))
 	worker.ores = int(data.get("ores", 0))
@@ -54,9 +59,15 @@ static func from_data(data: Dictionary) -> Worker:
 
 
 func to_data() -> Dictionary:
-	return {"name": name, "color": color, "face": face, "rarity": rarity, "trait": trait_id, "experience": experience,
+	return {"name": name, "color": color, "face": face, "rarity": rarity, "trait": trait_id, "experience": experience, "learned": _learned,
 		"job": job, "blocks": blocks, "ores": ores, "talents": talents.duplicate(), "wears": wears.duplicate(),
 		"trees": trees, "logs": logs, "order": order.duplicate(), "axe_used": axe_used, "axe_sharpened": axe_sharpened}
+
+
+func learn(count: int) -> void:
+	_learned += count * learns_more / 100.0
+	experience += count + int(_learned)
+	_learned -= int(_learned)
 
 
 func level() -> int:

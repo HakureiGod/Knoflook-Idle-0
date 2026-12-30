@@ -1,7 +1,7 @@
 class_name BagWindow
 extends GameWindow
 ## Your bag: tap an item to see it, sell one or all of it, or lock it so it is never sold by accident.
-## The second tab is your collection book.
+## The second tab is your collection book, and the third your Worker album.
 
 ## Something was sold for this much gold. from: the middle of the button, on the screen.
 signal sold(gold: int, from: Vector2)
@@ -33,7 +33,7 @@ var _lock := Button.new()
 var _everything := Button.new()
 
 
-func _init(bag: Bag, book: Book, pixel_size: int, can_fight: bool) -> void:
+func _init(bag: Bag, book: Book, pixel_size: int, can_fight: bool, album: Album = null) -> void:
 	super("Bag", pixel_size, "Close")
 	_bag = bag
 	_grid.columns = COLUMNS
@@ -59,11 +59,11 @@ func _init(bag: Bag, book: Book, pixel_size: int, can_fight: bool) -> void:
 		_refresh())
 	_refresh()
 	_bag.changed.connect(_on_changed)
-	_add_tabs(book, can_fight)
+	_add_tabs(book, can_fight, album)
 
 
 ## Everything so far goes on the first page. The tabs show up with your first find.
-func _add_tabs(book: Book, can_fight: bool) -> void:
+func _add_tabs(book: Book, can_fight: bool, album: Album) -> void:
 	if book.is_empty():
 		return
 	var items := VBoxContainer.new()
@@ -78,7 +78,11 @@ func _add_tabs(book: Book, can_fight: bool) -> void:
 	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
 	var buttons: Array[TabButton] = [TabButton.new("Items", "stone"), TabButton.new("Book", "fossil_skull")]
 	var pages: Array[Control] = [items, page]
-	for part: Control in [tabs, items, page]:
+	if album:
+		buttons.append(TabButton.new("Album", "worker_blue_stand"))
+		pages.append(AlbumPage.new(album, pixel))
+	lines.add_child(tabs)
+	for part: Control in pages:
 		lines.add_child(part)
 	var open := func(chosen: int) -> void:
 		for number: int in pages.size():

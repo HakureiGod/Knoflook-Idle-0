@@ -22,6 +22,11 @@ func add_world(world: Node) -> void:
 	_viewport.add_child(world)
 
 
+## Where the world draws nothing you see what is behind it.
+func make_clear() -> void:
+	_viewport.transparent_bg = true
+
+
 ## A hidden world isn't drawn and stands still.
 func set_active(active: bool) -> void:
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED

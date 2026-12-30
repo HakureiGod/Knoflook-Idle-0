@@ -8,6 +8,7 @@ signal gained
 signal changed
 
 var count := 0
+var album: Album
 
 var _content: Dictionary = Content.file("tickets")
 var _base: Base
@@ -26,6 +27,7 @@ var _left: Dictionary = {}
 func _init(base: Base, crew: Crew, book: Book, skills: Skills) -> void:
 	_base = base
 	_crew = crew
+	album = Album.new(crew)
 	_book = book
 	base.built.connect(func(_id: String) -> void: check_bosses())
 	book.won.connect(_on_won)
@@ -158,12 +160,13 @@ func left_experience() -> int:
 
 
 func to_data() -> Dictionary:
-	return {"count": count, "seen": _seen, "bosses": _bosses.duplicate(), "left": _left.duplicate()}
+	return {"count": count, "seen": _seen, "bosses": _bosses.duplicate(), "left": _left.duplicate(), "album": album.to_data()}
 
 
 func from_data(data: Dictionary) -> void:
 	count = maxi(0, int(data.get("count", 0)))
 	_seen = int(data.get("seen", 0))
+	album.from_data(data.get("album", {}))
 	_bosses.assign(data.get("bosses", []))
 	_left = data.get("left", {}).duplicate()
 	if _left.has("experience"):

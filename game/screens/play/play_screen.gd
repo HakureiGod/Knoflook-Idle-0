@@ -210,7 +210,8 @@ func _show_area_window() -> void:
 
 
 func _show_bag() -> void:
-	var window := BagWindow.new(Session.game.bag, Session.game.book, pixel, _mine.rules.gate.can_fight())
+	var window := BagWindow.new(Session.game.bag, Session.game.book, pixel, _mine.rules.gate.can_fight(),
+		Session.game.tickets.album if Session.game.tickets.is_on() else null)
 	window.fight_wanted.connect(func(boss: String) -> void: _mine.rules.gate_of(boss).fight())
 	window.sold.connect(func(gold: int, from: Vector2) -> void:
 		Sounds.play("coins")

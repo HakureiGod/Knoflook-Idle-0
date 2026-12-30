@@ -1,7 +1,7 @@
 class_name Reel
 extends RefCounted
-## A row of cards behind a small window that rolls past and stops at the prize. The prize is known before it rolls, and
-## no card next to it is ever better than the prize. Used for Worker tickets.
+## A row of cards behind a small window that rolls past and stops at the prize. The prize is known before it rolls.
+## All cards look the same but for who is on them, so it never looks as if you just missed someone better.
 
 const PITCH := 34  # art pixels from one card to the next
 const CARDS := 34
@@ -12,6 +12,7 @@ const WIDEST := 160
 const EDGE := Color("181425")
 const FRAME := Color("ead4aa")
 const INSIDE := Color("262b44")
+const CARD := Color("8b9bb4")
 const SLOWS := 3.2
 
 ## Each {picture, color}.
@@ -21,6 +22,21 @@ var _last := -1
 
 static func prize_place() -> int:
 	return CARDS - AFTER
+
+
+## How many cards still have to come at this share.
+static func left(share: float) -> float:
+	return pow(1.0 - clampf(share, 0.0, 1.0), SLOWS) * prize_place()
+
+
+## Anyone could be on the cards, and this Worker where it stops.
+func fill(worker: Worker) -> void:
+	cards.clear()
+	_last = -1
+	for number: int in CARDS:
+		var is_prize := number == prize_place()
+		cards.append({"color": CARD, "picture": WorkerPicture.make(worker.color if is_prize else Content.file("workers").colors.pick_random(),
+			worker.face if is_prize else randi_range(1, Crew.FACES), "stand")})
 
 
 ## Draws it with its middle here. open: 0 to 1, it opens from the middle. share: 0 to 1, how far it rolled.
@@ -38,7 +54,7 @@ func draw(on: CanvasItem, middle: Vector2, wide: float, open: float, share: floa
 	on.draw_rect(inside, INSIDE)
 	if open < 1.0:
 		return false
-	var rolled := (1.0 - pow(1.0 - clampf(share, 0.0, 1.0), SLOWS)) * prize_place()
+	var rolled := prize_place() - left(share)
 	for number: int in cards.size():
 		_draw_card(on, cards[number], roundf(middle.x + (number - rolled) * PITCH), inside)
 	for row: int in 5:

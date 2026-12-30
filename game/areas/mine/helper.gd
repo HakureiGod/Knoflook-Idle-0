@@ -152,7 +152,7 @@ func _strike(block: Vector2i, times: float, talent: String) -> Dictionary:
 	var level := who.level()
 	if hit.broke:
 		who.blocks += 1
-		who.experience += hit.experience
+		who.learn(hit.experience)
 		who.ores += hit.ore_count if has_ore else 0
 		hit.gold += talents.gold_for(hit)
 	struck.emit(hit)

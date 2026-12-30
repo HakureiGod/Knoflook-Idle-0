@@ -185,9 +185,85 @@ func test_special_traits() -> void:
 func test_the_reel_never_teases() -> void:
 	var rarities: Array = Content.file("workers").rarities.keys()
 	var who := Crew.make(1, 3)[0]
-	for time: int in 20:
-		var show := TicketShow.new(who, 1)
-		for step: int in range(-3, 4):
-			check_equal(show._reel.cards[Reel.prize_place() + step].color, Color(who.rarity_data().color), "nothing better beside a Common one")
-		show.free()
+	var reel := Reel.new()
+	reel.fill(who)
+	check_equal(reel.cards.size(), Reel.CARDS, "all cards")
+	check(reel.cards.all(func(card: Dictionary) -> bool: return card.color == reel.cards[0].color), "no card looks better than another")
 	check(rarities.all(func(id: String) -> bool: return TicketShow.SHOWS.has(id)), "a show for each")
+
+
+## Plays a whole show, and returns the highest step of the beam.
+func _play(show: TicketShow, skips: bool) -> int:
+	var highest := -1
+	for step: int in 1000:
+		show._process(0.02)
+		if skips and step % 7 == 0:
+			show.tap()
+		elif step == 5:
+			show.tear(0.5)
+		elif step == 10:
+			show.tear(0.6)
+		show._scene.has_ticked = step % 5 == 0
+		highest = maxi(highest, show._step)
+		if show._buttons.visible:
+			return highest
+	return -9
+
+
+func test_the_beam_stops_at_the_right_rarity() -> void:
+	var game := _game()
+	var rarities: Array = Content.file("workers").rarities.keys()
+	for rarity: String in rarities:
+		var show := TicketShow.new(game.crew.make_one(rarity, game.tickets._luck), 1)
+		show.size = Vector2(216, 384)
+		check_equal(_play(show, false), rarities.find(rarity), rarity)
+		check(show.is_shown() and not show._next.visible, "no next one when you only look")
+		show.free()
+
+
+func test_opening_the_next_one_from_the_show() -> void:
+	var game := _game()
+	for time: int in 2:
+		game.tickets.gain()
+	var show := TicketShow.new(game.tickets.open(), 1, game.tickets)
+	check(_play(show, true) < 1 and show._next.visible, "you can skip, and there is a next one")
+	show._open_next()
+	check(game.tickets.count == 0 and game.crew.workers.size() == 2 and not show.is_shown(), "the next one starts")
+	_play(show, true)
+	check(not show._next.visible, "that was the last")
+	show.free()
+
+
+func test_the_album() -> void:
+	var game := _game()
+	var album := game.tickets.album
+	check_equal(album.progress(), Vector2i(0, 20), "empty")
+	var number := 0
+	for id: String in Crew.traits_for("common"):
+		check(not album.is_full("common") and album.percent() == 0, "not full yet")
+		var who := game.crew.make_one("common", game.tickets._luck)
+		who.trait_id = id
+		game.crew.add(who)
+		number += 1
+		check(album.is_first(who) and album.count("common") == number, "new")
+	var again := game.crew.make_one("common", game.tickets._luck)
+	again.trait_id = "quick_hands"
+	game.crew.add(again)
+	check(album.is_full("common") and not album.is_first(again), "full, and one you had already")
+	again.learn(100)
+	for time: int in 100:
+		game.crew.workers[0].learn(1)
+	check_equal([again.experience, game.crew.workers[0].experience], [102, 102], "all learn 2% faster, also in small bits")
+	game.tickets.gain()
+	game.tickets.fire(game.crew.workers[0])
+	check_equal(album.count("common"), 3, "who left stays in it")
+	var loaded := _again(game)
+	check(loaded.tickets.album.is_full("common") and loaded.crew.workers[0].learns_more == 2, "saved")
+	var data := game.to_data()
+	data.tickets.erase("album")
+	var old := _game(false)
+	old.from_data(JSON.parse_string(JSON.stringify(data)))
+	check(old.tickets.album.progress().x > 0, "a save from before knows who you have")
+	var page := AlbumPage.new(album, 1)
+	check(page.tells("legendary", "born_hero").contains("Not found yet") and page.tells("common", "quick_hands").contains("First"), "a tap tells")
+	page.free()

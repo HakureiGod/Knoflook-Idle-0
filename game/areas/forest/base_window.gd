@@ -91,7 +91,7 @@ static func _small(text: String) -> String:
 	return text.left(1).to_lower() + text.substr(1)
 
 
-## A question about who leaves takes the room of everything about the building.
+## A question about who leaves, or the album, takes the room of everything about the building.
 func _on_took_over(all: bool) -> void:
 	for part: Control in lines.get_children():
 		if part != _barracks:
@@ -103,4 +103,6 @@ func _on_took_over(all: bool) -> void:
 
 func _show_ticket(worker: Worker) -> void:
 	_barracks.refresh()
-	add_child(TicketShow.new(worker, pixel))
+	var show := TicketShow.new(worker, pixel, _rules.tickets)
+	show.closed.connect(_barracks.refresh)
+	add_child(show)

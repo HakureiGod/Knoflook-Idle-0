@@ -7,6 +7,8 @@ const ROOMS := 2
 
 ## The last event you asked for. The next one is another kind.
 static var _event := -1
+## The rarity of the last ticket you looked at. The next one is rarer.
+static var _rarity := -1
 
 var _sure_left := 0.0
 
@@ -174,6 +176,13 @@ func _ready() -> void:
 	%Ticket.pressed.connect(func() -> void:
 		Session.game.tickets.gain()
 		_message.text = "%d tickets, for your Barracks" % Session.game.tickets.count)
+	%Shows.pressed.connect(func() -> void:
+		var rarities: Array = Content.file("workers").rarities.keys()
+		_rarity = (_rarity + 1) % rarities.size()
+		var luck := RandomNumberGenerator.new()
+		luck.randomize()
+		add_child(TicketShow.new(Session.game.crew.make_one(rarities[_rarity], luck), pixel))
+		_message.text = "Only to look, nobody joins")
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed
 		_message.text = "The speed is %s" % ("shown" if PlayScreen.shows_speed else "hidden"))

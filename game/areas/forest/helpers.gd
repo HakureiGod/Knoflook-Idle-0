@@ -158,7 +158,7 @@ func share_felled(tree: int, by: Worker, logs: int) -> void:
 		if who != by and not (has_tree(who) and _states[who].tree == tree and _states[who].way.is_empty()):
 			continue
 		var level := who.level()
-		who.experience += int(_rules.tree_data(tree).worker_experience)
+		who.learn(int(_rules.tree_data(tree).worker_experience))
 		if who == by:
 			who.trees += 1
 			who.logs += logs

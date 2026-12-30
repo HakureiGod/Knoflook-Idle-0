@@ -186,7 +186,7 @@ func _break(digger: Dictionary) -> void:
 	if who:
 		count *= _rules.drill.pieces(who) if digger.get("drill", false) else 2 if _luck.randf() < who.strength("extra_ore", 0.0) else 1
 		who.blocks += 1
-		who.experience += _rules.experience_for(tough)
+		who.learn(_rules.experience_for(tough))
 		who.ores += count if digger.ore != "" else 0
 		if who.finds_gem("gem_every", who.blocks):
 			_rules.earn(MineOres.pick(_luck, MineOres.GEMS, ground.top()), 1)

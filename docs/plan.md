@@ -675,7 +675,14 @@ Chosen by Dennis on 27 December 2026:
     - Traits only for Epic and Legendary: Sharp edge (the axe never gets blunt, and hits harder) and Gem finder. Only for
       Legendary: Born hero, a bit of all three normal traits.
     - You can only fire someone when all beds are taken and you have a ticket. The new Worker gets the same job.
-    - No card near the prize in the reel is better than the prize.
+    - **More exciting (0.3.10-alpha), his choices:** you tear the ticket yourself with a swipe; the reel ticks slower and
+      higher and zooms in; a dark shape stands in a beam of light that climbs through the rarities and stops at the real
+      one; the Worker lands big. Epic: slow motion and lightning. Legendary: black first, then gold everywhere. Own
+      sounds, vibration, and "Open the next one" at the end.
+    - Still fair: all cards on the reel have the same colour, and the beam never goes a step further than it should.
+    - **Worker album**, in the Barracks and in the bag: every rarity and trait you ever had, 20 in all. A full row lets all
+      Workers learn faster: 2, 3, 4, 5 and 6%.
+    - The show zooms in as a whole, like a camera, so a Worker is bigger there than anywhere else.
 - **Boss:** the biggest oak wakes up. Roots come out of the ground and branches sweep; you walk around it and chop its
   roots.
 

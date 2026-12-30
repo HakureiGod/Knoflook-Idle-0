@@ -163,7 +163,7 @@ func _bite() -> void:
 		var hit := _rules.help(block, damage, pieces(who))
 		if hit.broke:
 			who.blocks += 1
-			who.experience += hit.experience
+			who.learn(hit.experience)
 			who.ores += hit.ore_count if has_ore else 0
 			if who.finds_gem("gem_every", who.blocks):
 				_rules.earn(MineOres.pick(_luck, MineOres.GEMS, block.y), 1)
