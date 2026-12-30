@@ -683,6 +683,11 @@ Chosen by Dennis on 27 December 2026:
     - **Worker album**, in the Barracks and in the bag: every rarity and trait you ever had, 20 in all. A full row lets all
       Workers learn faster: 2, 3, 4, 5 and 6%.
     - The show zooms in as a whole, like a camera, so a Worker is bigger there than anywhere else.
+  - **Part 3, built (0.3.11-alpha).** The chest of a boss: you tap it open, the reel stops at an extra prize, and that jumps
+    out with everything that was always in it.
+    - Chances: gold 40%, ore 28%, gems 17%, a Worker ticket 10%, a mountain of gold 5%. Amounts in
+      `game/areas/mine/content.json`, for each boss its own. Without a Barracks, 5 gems take the place of the ticket.
+    - The ticket for beating a boss again (1 in 10) is this one now. The first win still always gives one.
 - **Boss:** the biggest oak wakes up. Roots come out of the ground and branches sweep; you walk around it and chop its
   roots.
 

@@ -3,6 +3,9 @@ extends RefCounted
 ## Worker tickets: where they come from, opening one in the Barracks, and making room for who comes. From the moment you
 ## have a Barracks. The numbers are in content/tickets.json, and the chances of each rarity in content/workers.json.
 
+## Where a ticket can be one of the things you win.
+const ITEM := "worker_ticket"
+
 ## You got one.
 signal gained
 signal changed
@@ -55,11 +58,8 @@ func check_bosses() -> void:
 			gain()
 
 
-func _on_won(boss: String) -> void:
-	if boss in _bosses:
-		try("boss_again")
-	else:
-		check_bosses()
+func _on_won(_boss: String) -> void:
+	check_bosses()  # the next times it can be in the chest
 
 
 ## A small chance, such as in a side cave.

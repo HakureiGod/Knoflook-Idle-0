@@ -104,45 +104,62 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "250 m"
 
-[node name="Power" type="Button" parent="Middle/Lines"]
-unique_name_in_owner = true
+[node name="CrystalRow" type="HBoxContainer" parent="Middle/Lines"]
 layout_mode = 2
-text = "Fill the crystals"
 
-[node name="Cave" type="Button" parent="Middle/Lines"]
+[node name="Power" type="Button" parent="Middle/Lines/CrystalRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "A side cave here"
+size_flags_horizontal = 3
+text = "Crystals"
 
-[node name="Event" type="Button" parent="Middle/Lines"]
+[node name="Cave" type="Button" parent="Middle/Lines/CrystalRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Start the next event"
+size_flags_horizontal = 3
+text = "Side cave"
 
-[node name="Waits" type="Button" parent="Middle/Lines"]
+[node name="Door" type="Button" parent="Middle/Lines/CrystalRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Arm and a waiting event"
+size_flags_horizontal = 3
+text = "Door"
 
-[node name="Door" type="Button" parent="Middle/Lines"]
-unique_name_in_owner = true
+[node name="EventRow" type="HBoxContainer" parent="Middle/Lines"]
 layout_mode = 2
-text = "A door in this room"
 
-[node name="Boss" type="Button" parent="Middle/Lines"]
+[node name="Event" type="Button" parent="Middle/Lines/EventRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Fight the boss"
+size_flags_horizontal = 3
+text = "Next event"
 
-[node name="Gate" type="Button" parent="Middle/Lines"]
+[node name="Waits" type="Button" parent="Middle/Lines/EventRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "The closed gate"
+size_flags_horizontal = 3
+text = "Arm, and 1 waits"
 
-[node name="BossWin" type="Button" parent="Middle/Lines"]
+[node name="BossRow" type="HBoxContainer" parent="Middle/Lines"]
+layout_mode = 2
+
+[node name="Boss" type="Button" parent="Middle/Lines/BossRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "The boss, nearly beaten"
+size_flags_horizontal = 3
+text = "Boss"
+
+[node name="Gate" type="Button" parent="Middle/Lines/BossRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Gate"
+
+[node name="BossWin" type="Button" parent="Middle/Lines/BossRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Boss, weak"
 
 [node name="Golem" type="HBoxContainer" parent="Middle/Lines"]
 layout_mode = 2
@@ -193,31 +210,41 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Logs"
 
-[node name="More" type="HBoxContainer" parent="Middle/Lines"]
+[node name="EndRow" type="HBoxContainer" parent="Middle/Lines"]
 layout_mode = 2
 
-[node name="Speed" type="Button" parent="Middle/Lines/More"]
+[node name="Speed" type="Button" parent="Middle/Lines/EndRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Speed"
 
-[node name="Ticket" type="Button" parent="Middle/Lines/More"]
+[node name="StartOver" type="Button" parent="Middle/Lines/EndRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Start over"
+
+[node name="TicketRow" type="HBoxContainer" parent="Middle/Lines"]
+layout_mode = 2
+
+[node name="Ticket" type="Button" parent="Middle/Lines/TicketRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "+1 ticket"
 
-[node name="Shows" type="Button" parent="Middle/Lines/More"]
+[node name="Shows" type="Button" parent="Middle/Lines/TicketRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Show"
+text = "Tickets"
 
-[node name="StartOver" type="Button" parent="Middle/Lines"]
+[node name="Chests" type="Button" parent="Middle/Lines/TicketRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Start over"
+size_flags_horizontal = 3
+text = "Chests"
 
 [node name="Back" type="Button" parent="Middle/Lines"]
 unique_name_in_owner = true

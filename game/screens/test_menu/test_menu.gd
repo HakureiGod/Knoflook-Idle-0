@@ -9,6 +9,7 @@ const ROOMS := 2
 static var _event := -1
 ## The rarity of the last ticket you looked at. The next one is rarer.
 static var _rarity := -1
+static var _prize := -1
 
 var _sure_left := 0.0
 
@@ -183,6 +184,12 @@ func _ready() -> void:
 		luck.randomize()
 		add_child(TicketShow.new(Session.game.crew.make_one(rarities[_rarity], luck), pixel))
 		_message.text = "Only to look, nobody joins")
+	%Chests.pressed.connect(func() -> void:
+		var gate: MineGate = Session.game.area("mine").gate
+		var prizes := gate.prizes()
+		_prize = (_prize + 1) % prizes.size()
+		add_child(ChestShow.new(prizes[_prize], prizes, pixel))
+		_message.text = "Only to look, you get nothing")
 	%Speed.pressed.connect(func() -> void:
 		PlayScreen.shows_speed = not PlayScreen.shows_speed
 		_message.text = "The speed is %s" % ("shown" if PlayScreen.shows_speed else "hidden"))

@@ -41,9 +41,9 @@ func test_bosses_give_one_for_the_first_win() -> void:
 	check_equal(game.tickets.count, 2, "one for the next")
 	game = _again(game)
 	check_equal(game.tickets.count, 2, "the same after loading")
-	for time: int in 400:
+	for time: int in 40:
 		game.book.add_trophy("gatekeeper", 60.0)
-	check(game.tickets.count > 20 and game.tickets.count < 70, "about 1 in 10 for the next times: %d" % game.tickets.count)
+	check_equal(game.tickets.count, 2, "the next times it has to be in the chest")
 
 
 func test_an_old_save_with_a_barracks_gets_them_too() -> void:
@@ -193,7 +193,7 @@ func test_the_reel_never_teases() -> void:
 
 
 ## Plays a whole show, and returns the highest step of the beam.
-func _play(show: TicketShow, skips: bool) -> int:
+func _play(show: PrizeShow, skips: bool) -> int:
 	var highest := -1
 	for step: int in 1000:
 		show._process(0.02)

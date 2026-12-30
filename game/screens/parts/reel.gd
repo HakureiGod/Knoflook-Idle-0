@@ -1,12 +1,13 @@
 class_name Reel
 extends RefCounted
 ## A row of cards behind a small window that rolls past and stops at the prize. The prize is known before it rolls.
-## All cards look the same but for who is on them, so it never looks as if you just missed someone better.
+## Nothing close to it ever looks better, so it never seems as if you just missed something.
 
 const PITCH := 34  # art pixels from one card to the next
 const CARDS := 34
 ## The prize is this many cards from the end.
 const AFTER := 4
+const NEAR := 3  # you see these beside it when it stops
 const HIGH := 40
 const WIDEST := 160
 const EDGE := Color("181425")
@@ -29,7 +30,23 @@ static func left(share: float) -> float:
 	return pow(1.0 - clampf(share, 0.0, 1.0), SLOWS) * prize_place()
 
 
-## Anyone could be on the cards, and this Worker where it stops.
+## All prizes by their chances, but none that is better than yours close to it. Each {item, chance, rank}.
+func fill_prizes(prizes: Array[Dictionary], prize: Dictionary) -> void:
+	cards.clear()
+	_last = -1
+	var ranks: Array = Content.file("workers").rarities.keys()
+	var luck := RandomNumberGenerator.new()
+	for number: int in CARDS:
+		var from := prizes
+		if absi(number - prize_place()) <= NEAR:
+			from = prizes.filter(func(other: Dictionary) -> bool: return ranks.find(other.rank) <= ranks.find(prize.rank))
+		var card := prize
+		if number != prize_place():
+			card = from[luck.rand_weighted(PackedFloat32Array(from.map(func(other: Dictionary) -> float: return other.chance)))]
+		cards.append({"picture": ChestShow.picture_of(card), "color": PrizeShow.rarity_color(card.rank)})
+
+
+## Anyone could be on the cards, and this Worker where it stops. All cards have the same colour.
 func fill(worker: Worker) -> void:
 	cards.clear()
 	_last = -1

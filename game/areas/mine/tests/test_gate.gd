@@ -26,7 +26,7 @@ func test_the_first_win() -> void:
 	var gems := mine.bag.amount("topaz") + mine.bag.amount("amethyst")
 	var found := mine.gate.open_chest()
 	check(found.is_first and found.is_best and found.part == "heavy", "everything of the first time")
-	check_equal(mine.bag.amount(Bag.GOLD), 500, "gold")
+	check_equal(mine.bag.amount(Bag.GOLD) - _prize_gold(found), 500, "gold")
 	check_equal(mine.bag.amount("coal"), coal + 8, "ore")
 	check_equal(mine.bag.amount("topaz") + mine.bag.amount("amethyst"), gems + 1, "a gem")
 	check(mine.pickaxe.is_made("heavy") and mine.pickaxe.worn("handle") == "", "the handle, not put on yet")
@@ -105,7 +105,7 @@ func test_fighting_again() -> void:
 			_win(mine)
 			var found := mine.gate.open_chest()
 			check(not found.is_first and found.part == "", "a smaller chest")
-			check_equal(mine.bag.amount(Bag.GOLD), gold + 80, "with some gold")
+			check_equal(mine.bag.amount(Bag.GOLD) - _prize_gold(found), gold + 80, "with some gold")
 			check_equal(mine.charges.most(), 4, "no fifth crystal")
 			mine.boss.leave()
 		else:
@@ -140,7 +140,7 @@ func test_saving_around_the_boss() -> void:
 	_win(mine)
 	mine.charges.fill_all()
 	loaded = _load(mine)
-	check_equal(loaded.bag.amount(Bag.GOLD), 500, "a chest you didn't open is not lost")
+	check_equal(loaded.bag.amount(Bag.GOLD) - _prize_gold({"prize": mine.gate.prize()}), 500, "a chest you didn't open is not lost")
 	check(loaded.pickaxe.is_made("heavy") and not loaded.boss.is_here(), "and it stays beaten")
 	loaded.charges.fill_all()
 	check_equal(_load(loaded).charges.count(), 4, "four crystals")
@@ -193,3 +193,7 @@ func _load(mine: MineRules) -> MineRules:
 	loaded.book.from_data(JSON.parse_string(JSON.stringify(mine.book.to_data())))
 	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
 	return loaded
+
+
+func _prize_gold(found: Dictionary) -> int:
+	return found.prize.count if found.prize.item == Bag.GOLD else 0

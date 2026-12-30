@@ -26,6 +26,7 @@ var has_handle := false
 var _content: Dictionary = AreaList.content("mine").boss
 ## What is in its sockets.
 var _filled: Array[String] = []
+var _luck := RandomNumberGenerator.new()
 ## How many things about the gate you have looked at.
 var _seen := 0
 var _rules: MineRules
@@ -256,25 +257,46 @@ func refill() -> void:
 ## The boss is beaten. Your trophy counts at once, the rest is in the chest.
 func win(seconds: float) -> void:
 	_chest = {"seconds": seconds, "is_first": not is_beaten(), "is_best": _rules.book.is_best(trophy(), seconds)}
+	_choose_prize()
 	_rules.book.add_trophy(trophy(), seconds)
 
 
-## {seconds, is_first, is_best, items, part: yours from now on, or ""}. {} when there is no chest.
+## What the reel in its chest can stop at now.
+func prizes() -> Array[Dictionary]:
+	return MineChestPrizes.all(_content, _rules.book, _rules.tickets != null and _rules.tickets.is_on())
+
+
+## What the reel will stop at. It is yours when the chest opens.
+func prize() -> Dictionary:
+	return _chest.get("prize", {})
+
+
+func _choose_prize() -> void:
+	_chest.prize = MineChestPrizes.pick(prizes(), _luck)
+
+
+## {seconds, is_first, is_best, items: always in it, prize: what the reel stops at, part: yours from now on, or ""}.
+## {} when there is no chest.
 func open_chest() -> Dictionary:
 	if _chest.is_empty():
 		return {}
+	if not _chest.has("prize"):  # saved before 0.3.11
+		_choose_prize()
 	var result := _chest
 	_chest = {}
 	var reward: Dictionary = _content.first_chest if result.is_first else _content.chest
-	var luck := RandomNumberGenerator.new()
 	result.items = {Bag.GOLD: _rules.book.more(Book.GOLD, int(reward.gold))}
 	for ore: String in reward.ores:
 		result.items[ore] = int(reward.ores[ore])
-	if luck.randf() < float(reward.gem_chance):
-		result.items[reward.get("gem", MineOres.pick(luck, MineOres.GEMS))] = 1
+	if _luck.randf() < float(reward.gem_chance):
+		result.items[reward.get("gem", MineOres.pick(_luck, MineOres.GEMS))] = 1
 	for item: String in result.items:
 		_rules.earn(item, result.items[item])
 	result.part = _give_part()
+	if result.prize.item == Tickets.ITEM:
+		_rules.tickets.gain()
+	else:
+		_rules.earn(result.prize.item, int(result.prize.count))
 	return result
 
 

@@ -106,12 +106,12 @@ func from_data(data: Dictionary) -> void:
 	base.from_data(data.get("base", {}))
 	report = data.get("report", {})
 	unlocks.from_data(data.get("unlocks", []), data.get("new", []))
+	tickets.from_data(data.get("tickets", {}))  # before the areas: a chest you left closed can have one
 	_unknown_areas = data.get("areas", {}).duplicate(true)
 	for area: AreaRules in areas:
 		if _unknown_areas.has(area.id):
 			area.from_data(_unknown_areas[area.id])
 			_unknown_areas.erase(area.id)
-	tickets.from_data(data.get("tickets", {}))
 	unlocks.check()  # an update can make something easier to open
 
 

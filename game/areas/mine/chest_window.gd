@@ -1,6 +1,6 @@
 class_name ChestWindow
 extends GameWindow
-## You beat the boss: a big chest to open, and what is in it, one thing after the other.
+## You beat the boss: a big chest to open with a reel, and then all that was in it, one thing after the other.
 
 const NEXT_AFTER := 0.4  # seconds between two things
 const ITEMS_IN_ROW := 3
@@ -11,6 +11,9 @@ var _rules: MineRules
 var _gate: MineGate
 var _picture: ChestPicture
 var _open := Button.new()
+var _chances := HFlowContainer.new()
+var _show: ChestShow
+var _found: Dictionary = {}
 var _open_for := 0.0
 var _is_open := false
 ## What still has to show up.
@@ -29,6 +32,7 @@ func _init(rules: MineRules, gate: MineGate, pixel_size: int, name: String) -> v
 	_open.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_open.pressed.connect(_on_open)
 	lines.add_child(_open)
+	_add_chances()
 	for button: Button in [_open, close_button]:
 		_show_ready(button, false)
 	close_button.visible = false
@@ -36,16 +40,31 @@ func _init(rules: MineRules, gate: MineGate, pixel_size: int, name: String) -> v
 
 ## The back button opens it, too.
 func close() -> void:
-	if not _is_open:
+	if is_instance_valid(_show) and not _show.is_queued_for_deletion():
+		_show.close()
+	elif not _is_open:
 		_on_open()
-		return
-	super()
+	else:
+		super()
+
+
+## Always beside the button, so you know what you can get.
+func _add_chances() -> void:
+	_chances.alignment = FlowContainer.ALIGNMENT_CENTER
+	_chances.add_theme_constant_override("h_separation", 6 * pixel)
+	_chances.add_theme_constant_override("v_separation", 0)
+	for prize: Dictionary in _gate.prizes():
+		var label := Label.new()
+		label.text = "%s %d%%" % [MineChestPrizes.text(prize), int(prize.chance)]
+		label.add_theme_color_override("font_color", PrizeShow.rarity_color(prize.rank))
+		_chances.add_child(label)
+	lines.add_child(_chances)
 
 
 func _process(delta: float) -> void:
 	_open_for += delta
 	if not _is_open:
-		_show_ready(_open, _open_for >= WAITS)
+		_show_ready(_open, _open_for >= WAITS and not is_instance_valid(_show))
 		return
 	_next_in -= delta
 	if _next_in > 0.0:
@@ -59,16 +78,31 @@ func _process(delta: float) -> void:
 
 
 func _on_open() -> void:
-	var found := _gate.open_chest()
+	if is_instance_valid(_show):
+		return
+	_show = ChestShow.new(_gate.prize(), _gate.prizes(), pixel)
+	# Only now it is yours, because your gold at the top would give it away.
+	_show.landed.connect(func() -> void:
+		_found = _gate.open_chest()
+		_show.rest.assign(_found.items.keys()))
+	_show.closed.connect(func() -> void:
+		if _found.is_empty():
+			_found = _gate.open_chest()
+		_show_inside(_found))
+	add_child(_show)
+
+
+func _show_inside(found: Dictionary) -> void:
 	_is_open = true
 	_next_in = NEXT_AFTER * 2.0
 	_picture.open()
 	_open.visible = false
+	_chances.visible = false
 	close_button.visible = true
 	Sounds.play("chest")
 	Sounds.play("coins")
-	Sounds.play("bonus")
-	Input.vibrate_handheld(150)
+	Input.vibrate_handheld(60)
+	_add_thing(ChestShow.picture_of(found.prize), "Your prize\n%s" % MineChestPrizes.text(found.prize))
 	var row: HBoxContainer
 	for number: int in found.items.size():
 		if number % ITEMS_IN_ROW == 0:
