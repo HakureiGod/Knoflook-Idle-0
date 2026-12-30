@@ -78,7 +78,7 @@ func test_talents_never_break_a_room() -> void:
 				check(_clear(mine), "%s clears a room" % id)
 			mine.caves.ask_here()
 			mine.arm.is_on = true
-			Clock.advance([mine] as Array[AreaRules], 90.0)
+			Clock.advance([mine] as Array[AreaRules], 220.0)
 			check_equal(mine.ground.blocks_left(), 1, "%s keeps the last block" % id)
 
 

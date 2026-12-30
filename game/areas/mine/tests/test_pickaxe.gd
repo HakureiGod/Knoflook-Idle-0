@@ -43,7 +43,8 @@ func test_hammer_and_chisel() -> void:
 	mine.dig(Vector2i(2, 0))
 	for row: int in range(1, 5):
 		check_equal(mine.ground.hits_left(Vector2i(2, row)), 1, "under it, row %d" % row)
-	check(mine.ground.is_solid(Vector2i(2, 5)), "the stone floor holds")
+	check_equal(mine.ground.hits_left(Vector2i(2, 5)), 3, "not further down")
+	check(mine.ground.is_solid(Vector2i(2, 10)), "the stone floor holds")
 	check_equal(mine.ground.hits_left(Vector2i(1, 0)), 3, "not beside it")
 
 
@@ -95,6 +96,6 @@ func test_builds_differ() -> void:
 func test_the_chisel_starts_at_the_top() -> void:
 	for parts: Array in [[], ["chisel"]]:
 		var mine := _with_parts(parts, 0)
-		_shaft(mine, 5)
+		_shaft(mine, 10)
 		var next := mine.go_on(MineRules.NOWHERE)
-		check_equal(next.y, 4 if parts.is_empty() else 0, "with %s" % [parts])
+		check_equal(next.y, 9 if parts.is_empty() else 0, "with %s" % [parts])

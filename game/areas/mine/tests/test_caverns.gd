@@ -6,13 +6,13 @@ func test_what_lies_where() -> void:
 	check("iron_ore" not in MineOres.names_at(139) and "iron_ore" in MineOres.names_at(140), "iron from 140 m")
 	check("amber" not in MineOres.names_at(96) and "amber" in MineOres.names_at(102), "amber behind the gate")
 	var mine := _mine(4)
-	check(MineLook.first_cold_row() == (mine.gate.room() + 1) * 6 and mine.ground.is_behind_gate(MineLook.first_cold_row()), "cold right behind the gate")
+	check(MineLook.first_cold_row() == (mine.gate.room() + 1) * 11 and mine.ground.is_behind_gate(MineLook.first_cold_row()), "cold right behind the gate")
 	check(not mine.ground.is_behind_gate(MineLook.first_cold_row() - 1), "and not before")
 	var found := {"iron_ore": 0, "amber": 0}
-	for room: int in range(24, 64):
-		for row: int in 5:
+	for room: int in range(10, 50):
+		for row: int in 10:
 			for column: int in 6:
-				var ore := mine.ground.ores.ore_at(Vector2i(column, room * 6 + row))
+				var ore := mine.ground.ores.ore_at(Vector2i(column, room * 11 + row))
 				if found.has(ore):
 					found[ore] += 1
 	check(found.iron_ore > 40 and found.amber > 2, "enough of both in 40 rooms: %s" % found)
@@ -22,7 +22,7 @@ func test_iron_is_hard_until_bronze() -> void:
 	var mine := _mine()
 	mine.pickaxe.sharpened = 8
 	mine.gear.add("copper_pickaxe")
-	mine.skip_rooms(24)
+	mine.skip_rooms(15)
 	var block := Vector2i(2, mine.ground.top())
 	mine.ground.put_ore(block, "iron_ore")
 	check_equal(mine.power_on(block), roundi(mine.power() / 3.0), "a third with copper")
@@ -42,7 +42,7 @@ func test_slimes_only_come_in_the_caverns() -> void:
 	for time: int in 500:
 		mine.slimes.may_come(2)
 	check(mine.slimes.here.is_empty(), "never in the mine")
-	mine.skip_rooms(24)
+	mine.skip_rooms(15)
 	for time: int in 500:
 		mine.slimes.may_come(2)
 	check_equal(mine.slimes.here.size(), 2, "two at most")
@@ -52,7 +52,7 @@ func test_slimes_only_come_in_the_caverns() -> void:
 
 func test_a_slime_gives_what_it_ate() -> void:
 	var mine := _mine()
-	mine.skip_rooms(24)
+	mine.skip_rooms(15)
 	mine.slimes.come(3)
 	var slime := mine.slimes.here[0]
 	var had := _ore_count(mine)
@@ -71,7 +71,7 @@ func test_a_slime_gives_what_it_ate() -> void:
 
 func test_a_slime_hops_and_leaves() -> void:
 	var mine := _mine()
-	mine.skip_rooms(24)
+	mine.skip_rooms(15)
 	mine.slimes.come(0)
 	var hops: Array[int] = []
 	mine.slimes.hopped.connect(func(slime: Dictionary) -> void: hops.append(slime.column))

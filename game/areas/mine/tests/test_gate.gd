@@ -36,8 +36,8 @@ func test_the_first_win() -> void:
 	mine.run(1.0)
 	check(mine.gate.is_opening(), "the gate takes its time")
 	mine.run(2.1)
-	check_equal(mine.ground.room, mine.gate.room() + 4, "and down you go, a long way")
-	check(not mine.boss.is_here() and mine.ground.blocks_left() == 30, "a normal room")
+	check_equal(mine.ground.room, mine.gate.room() + 3, "and down you go, a long way")
+	check(not mine.boss.is_here() and mine.ground.blocks_left() == ROOM, "a normal room")
 
 
 func test_the_heavy_handle() -> void:
@@ -60,7 +60,7 @@ func test_losing_throws_you_back() -> void:
 	mine.fell.connect(falls.append)
 	_lose(mine)
 	check_equal(mine.ground.room, mine.gate.room() - 1, "the room above")
-	check_equal(mine.ground.blocks_left(), 30, "full of dirt")
+	check_equal(mine.ground.blocks_left(), ROOM, "full of dirt")
 	check_equal(falls.size(), 6, "that fell in")
 	check_equal(mine.digger.y, mine.ground.top() - 1, "you are on top")
 	check_equal(mine.bag.amount(Bag.GOLD), 50, "you lose nothing")
@@ -78,7 +78,7 @@ func test_the_room_above_fills_up_again() -> void:
 		check_equal(mine.floor_cracks(), 0.0, "its floor holds")
 		mine.run(1.0)
 		check_equal(mine.ground.room, mine.gate.room() - 1, "you stay")
-		check_equal(mine.ground.blocks_left(), 30, "new dirt")
+		check_equal(mine.ground.blocks_left(), ROOM, "new dirt")
 	check(layouts.size() > 1, "other ores")
 	check(mine.book.is_empty() and mine.caves.crack().is_empty() and not mine.door.is_here(), "nothing for free")
 	mine.gate.fight()

@@ -2,7 +2,7 @@ extends MineCase
 ## The mystery door and its vault.
 
 
-func test_about_one_door_in_eight_rooms() -> void:
+func test_about_one_door_in_six_rooms() -> void:
 	for number: int in [3, 88, 4021]:
 		var mine := _mine(number)
 		var rooms := 0
@@ -10,8 +10,8 @@ func test_about_one_door_in_eight_rooms() -> void:
 			if mine.door.is_in_room(room):
 				rooms += 1
 				check(not mine.caves.is_in_room(room), "never with a side cave")
-		check(rooms in [9, 10], "10 in 80 rooms, or one less because of the boss: %d" % rooms)
-	check(not _mine().door.is_in_room(5), "none without a seed")
+		check(rooms in [12, 13, 14], "14 in 80 rooms, or less because of the bosses: %d" % rooms)
+	check(not _mine().door.is_in_room(3), "none without a seed")
 
 
 func test_the_floor_waits_for_you() -> void:
@@ -31,7 +31,7 @@ func test_the_floor_waits_for_you() -> void:
 func test_take_the_gold() -> void:
 	var mine := _at_a_door(3)
 	var gold := mine.door.safe_gold(mine.book)
-	check(gold >= 30, "worth something")
+	check(gold >= 60, "worth something")
 	var result := mine.door.choose(false, mine)
 	check(result.won and result.gem == "", "always safe")
 	check_equal(mine.bag.amount(Bag.GOLD), gold, "what the button said")
@@ -74,7 +74,7 @@ func test_a_door_is_saved() -> void:
 ## In a room with a door, with all blocks gone.
 func _at_a_door(number: int) -> MineRules:
 	var mine := _mine(number)
-	mine.skip_rooms(5 if mine.door.is_in_room(5) else 6)
+	mine.skip_rooms(3 if mine.door.is_in_room(3) else 4)
 	for cell: Vector2i in mine.ground.dirt_left():
 		mine.ground.take_hits(cell, 999)
 	mine._fall()

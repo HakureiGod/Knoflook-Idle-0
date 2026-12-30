@@ -6,13 +6,15 @@ func test_the_handle_is_in_the_first_cave_below_60() -> void:
 	for number: int in [3, 5, 88, 4021]:
 		var mine := _mine(number)
 		mine.pickaxe.sharpened = 30
-		mine.skip_rooms(9)
+		mine.skip_rooms(5)
 		mine.caves.ask_here()
 		check("handle" not in _empty_cave(mine) and not mine.gate.has_handle, "not above 60 m")
-		mine.ground.go_to_room(10)
+		mine.ground.go_to_room(6)
+		mine.arm.enter_room()
 		check(mine.gate.is_first_with_handle(), "here it tells you")
 		while mine.caves.crack().is_empty():
 			mine.ground.go_to_room(mine.ground.room + 1)
+			mine.arm.enter_room()
 		check(mine.ground.room < mine.gate.room(), "before the gate")
 		check_equal(_empty_cave(mine)[0], "handle", "the first thing")
 		check(mine.gate.has_handle, "yours")
@@ -31,7 +33,7 @@ func test_never_stuck_at_the_gate() -> void:
 		check(mine.caves.crack().is_empty(), "first you see what it needs")
 		_clear_and_wait(mine)
 		check(not mine.boss.is_here() and mine.ground.room == mine.gate.room(), "it sleeps on")
-		check_equal(mine.ground.blocks_left(), 30, "new dirt")
+		check_equal(mine.ground.blocks_left(), ROOM, "new dirt")
 		check_equal(knocks, [[]] as Array[Array], "nothing goes in")
 		check(not mine.caves.crack().is_empty(), "with a crack")
 		_clear_and_wait(mine)
@@ -71,7 +73,7 @@ func test_it_takes_what_you_have_first() -> void:
 
 func test_behind_the_gate() -> void:
 	var mine := _mine(5)
-	var last := mine.ground.floor_row() + mine.gate.room() * 6
+	var last := mine.ground.floor_row() + mine.gate.room() * 11
 	check_equal(mine.ground.toughness(last + 1), mine.ground.toughness(last) + 3, "tougher dirt")
 	check(not mine.ground.is_behind_gate(last) and mine.ground.is_behind_gate(last + 1), "from the gate on")
 	mine.gate.win(60.0)

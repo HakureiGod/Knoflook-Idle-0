@@ -6,13 +6,15 @@ func test_three_trapped_workers() -> void:
 	for number: int in [3, 5, 88, 4021]:
 		var mine := _mine(number)
 		mine.pickaxe.sharpened = 9
-		mine.skip_rooms(4)
+		mine.skip_rooms(2)
 		mine.caves.ask_here()
 		check("trapped" not in _empty_cave(mine), "not above 30 m")
-		mine.ground.go_to_room(5)
+		mine.ground.go_to_room(3)
+		mine.arm.enter_room()
 		while mine.caves.crack().is_empty():
 			mine.ground.go_to_room(mine.ground.room + 1)
-		check(mine.ground.room < 10, "before 60 m")
+			mine.arm.enter_room()
+		check(mine.ground.room < 6, "before 60 m")
 		var crack := mine.caves.crack()
 		mine.charges.fill_all()
 		mine.strike(Vector2i(crack.side, 0), Vector2i(2, crack.row))
@@ -37,7 +39,7 @@ func test_three_trapped_workers() -> void:
 func test_the_handle_goes_first() -> void:
 	var mine := _mine(5)
 	mine.pickaxe.sharpened = 9
-	mine.skip_rooms(11)
+	mine.skip_rooms(6)
 	mine.caves.ask_here()
 	check("handle" in _empty_cave(mine) and not mine.helper.is_here(), "you need the handle")
 	mine.skip_rooms(1)
@@ -56,9 +58,9 @@ func test_what_you_get() -> void:
 	var mine := _with_worker("strong_arms")
 	mine.arm.is_on = true
 	check(_wait_until_empty(mine), "they clear a room alone")
-	check_equal(mine.helper.worker().blocks, 30, "all of it")
-	check_equal(mine.helper.worker().experience, 30, "their own experience")
-	check_equal(mine.skills.experience("mining"), 15, "half for you")
+	check_equal(mine.helper.worker().blocks, ROOM, "all of it")
+	check_equal(mine.helper.worker().experience, ROOM, "their own experience")
+	check_equal(mine.skills.experience("mining"), ROOM / 2, "half for you")
 	check_equal(mine.charges.share(0), 0.0, "no crystals")
 	mine = _with_worker("golden_touch", 5)
 	mine.arm.is_on = true
@@ -121,9 +123,9 @@ func test_something_waits_for_you() -> void:
 			mine.arm.is_on = idle
 			mine.last_column = 2
 			for column: int in [] if idle else [2]:
-				for row: int in 5:
+				for row: int in 10:
 					mine.ground.take_hits(Vector2i(column, mine.ground.top() + row), 99)
-			_live(mine, 60.0)
+			_live(mine, 150.0)
 			check_equal(mine.ground.blocks_left(), 1, "the last block is yours: %s" % kind)
 
 
@@ -133,11 +135,11 @@ func test_while_nobody_plays() -> void:
 	var warned: Array[String] = []
 	mine.events.warned.connect(warned.append)
 	mine.arm.is_on = true
-	_live(mine, 260.0)
-	check(mine.ground.room > 5, "they go down")
+	_live(mine, 360.0)
+	check(mine.ground.room > 3, "they go down")
 	check(warned.is_empty() and not mine.events.waiting.is_empty(), "events wait")
 	mine.skip_rooms(mine.gate.room() - 1 - mine.ground.room)
-	_live(mine, 100.0)
+	_live(mine, 200.0)
 	check_equal(mine.ground.room, mine.gate.room() - 1, "never on to the boss")
 
 

@@ -6,10 +6,10 @@ func test_buying_it() -> void:
 	var mine := _mine()
 	mine.bag.add(Bag.GOLD, 5000)
 	check(not mine.arm.is_known() and not mine.arm.improve(), "not at the surface")
-	mine.skip_rooms(3)
-	check(not mine.arm.is_known(), "not at 19 m")
+	mine.skip_rooms(2)
+	check(not mine.arm.is_known(), "not at 23 m")
 	mine.skip_rooms(1)
-	check(mine.arm.is_known() and mine.arm.is_new(), "at 25 m")
+	check(mine.arm.is_known() and mine.arm.is_new(), "from 25 m")
 	check(mine.arm.improve(), "level 1")
 	check_equal(mine.bag.amount(Bag.GOLD), 4940, "60 gold")
 	check(is_equal_approx(mine.arm.hit_seconds(), mine.hold_seconds() * 4.0), "a quarter of the speed")
@@ -43,7 +43,7 @@ func test_the_last_block_is_for_you() -> void:
 					_get_ready(mine)
 					mine.skip_rooms(mine.gate.room())
 			mine.arm.is_on = true
-			_dig_for(mine, 60.0)
+			_dig_for(mine, 130.0)
 			check_equal(mine.ground.blocks_left(), 1, "%s with %s" % [kind, parts])
 			check_equal(mine.arm.waits_for(), kind, "what it waits for")
 			mine.arm.is_on = false
@@ -55,11 +55,11 @@ func test_caves_and_doors_come_later() -> void:
 		var mine := _mine(number)
 		mine.gear.add(MineForge.ANVIL)
 		mine.pickaxe.sharpened = 30
-		var caves := range(13).filter(mine.caves.is_in_room).size()
-		var doors := range(13).filter(mine.door.is_in_room).size()
+		var caves := range(7).filter(mine.caves.is_in_room).size()
+		var doors := range(7).filter(mine.door.is_in_room).size()
 		mine.arm.is_on = true
 		mine.arm.enter_room()
-		while mine.ground.room < 12:
+		while mine.ground.room < 6:
 			check(mine.caves.crack().is_empty() and mine.finds.cell_in(mine.ground.room) == MineFinds.NO_CELL, "nothing to discover")
 			_dig_for(mine, 0.5)
 			check(not mine.door.is_here(), "no door")
@@ -67,6 +67,9 @@ func test_caves_and_doors_come_later() -> void:
 		mine.gear.add(MineForge.ANVIL)
 		mine.arm.is_on = false
 		mine.gate.win(60.0)
+		mine.gate.has_handle = true
+		mine.crew.add(Crew.make(1, 4)[0])  # nothing special waits for a cave
+		mine.gear.add(MineDrill.GEAR)
 		var seen_caves := 0
 		var seen_doors := 0
 		var rooms := range(mine.ground.room + 1, 60)
@@ -86,7 +89,7 @@ func test_events_wait_for_you() -> void:
 	var said: Array[String] = []
 	mine.events.saved.connect(said.append)
 	mine.arm.is_on = true
-	while mine.ground.room < 6:
+	while mine.ground.room < 3:
 		_dig_for(mine, 0.5)
 	check_equal(mine.events.kind, "", "none starts")
 	check_equal(mine.events.waiting, ["rush"] as Array[String], "it waits")
@@ -99,11 +102,11 @@ func test_events_wait_for_you() -> void:
 	mine.events.waiting.assign(["gas", "gas", "gas", "dark", "dark"])
 	mine.events._done_room = -1
 	mine.events.saved.connect(said.append)
-	for room: int in range(7, 15):
+	for room: int in range(4, 15):
 		mine.ground.go_to_room(room)
 		if mine.events.is_in_room(room):
-			for column: int in 6:
-				mine.ground.take_hits(Vector2i(column, mine.ground.top()), 99)
+			for cell: Vector2i in mine.ground.dirt_left().slice(0, 30):
+				mine.ground.take_hits(cell, 99)
 			mine.events.check(true)
 	check_equal(mine.events.waiting.size(), 5, "never more than five")
 	check_equal(said[-1], "", "and it says so")
@@ -114,7 +117,7 @@ func test_it_never_wakes_the_boss() -> void:
 	mine.pickaxe.sharpened = 30
 	mine.skip_rooms(mine.gate.room() - 1)
 	mine.arm.is_on = true
-	_dig_for(mine, 60.0)
+	_dig_for(mine, 130.0)
 	check_equal(mine.ground.room, mine.gate.room() - 1, "it stays above the boss")
 	check(mine.gate.is_waiting_above() and mine.ground.blocks_left() > 0, "with new dirt")
 	mine.arm.is_on = false

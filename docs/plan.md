@@ -74,7 +74,7 @@ How digging works, chosen on 23 December 2026:
   doesn't matter. Without touching, nothing happens until you have the Steady arm. See "From digging yourself to
   leading a crew".
 - **The way:** down under you, then column by column from the ground, from the side. With the Chisel from the top.
-- **Charges:** digging fills three crystals at the bottom, one per 20 hits. With one ready, your pickaxe glows.
+- **Charges:** digging fills three crystals at the bottom, one per 35 hits. With one ready, your pickaxe glows.
 - **Power moves:** a flick uses a charge, and starts where your finger is. Down: a smash through that whole column.
   Sideways: a dash through that whole row. Up: a high leap and a shock that hits the top block of every column.
   Each does 5 times your normal damage. Without a charge you go there and give one normal hit.
@@ -82,9 +82,12 @@ How digging works, chosen on 23 December 2026:
   gold and experience. Columns that fall because of a dash count too.
 - **Hits:** the first dirt takes 3 hits, and deeper dirt gets tougher.
 - **Breaking** throws pieces of the block and dust, with a small shake, a tick of vibration and a sound.
-- **Rooms:** every 5 rows of dirt lie on a stone floor you can't dig. "12 left" at the top counts the
+- **Rooms:** every 10 rows of dirt (60 blocks) lie on a stone floor you can't dig. "12 left" at the top counts the
   blocks that still have to go. When all are gone the floor cracks and collapses, you drop into the
   next room, and you get bonus experience. So you clear everything before you go deeper.
+  It was 5 rows until 0.3.6. Dennis asked for longer stretches on 30 December 2026, and chose: 10 rows, every block
+  still has to go, and caves, doors and events come less often but give more. The gates stay at 100 and 250 m. The
+  camera shows the whole room when you stand at the bottom. An older save starts in a fresh room, about as deep.
 - **Ores:** hidden, until one side of the block is open. Then you see them, with a glint now and then, so you can
   aim at them. An ore takes more hits, and you hear it when you hit one.
 - **Bag and gold:** what you dig up goes into your bag. There you sell one, all of one kind, or everything.
@@ -122,7 +125,7 @@ Every gate needs all four of its requirements before it opens. At the second gat
 - **The old gate handle** lies in the first side cave you open below 60 m. When you passed them all, a crack
   appears at the gate itself, so nobody gets stuck.
 - **Mining 10** comes at about 60 to 65 m by just digging. The first time it only shows that gates look at your level.
-- **Opening:** after the chest the handle turns, the gate slides open with light from below, and you fall 4 rooms, to
+- **Opening:** after the chest the handle turns, the gate slides open with light from below, and you fall 3 rooms, to
   120 m, past "The Caverns" in big letters.
 - **Behind it:** The Caverns, with 3 hits tougher dirt, and 2 of every ore.
 
@@ -169,8 +172,8 @@ Step 6 of Milestone 2, with Dennis' answers of 25 December 2026. Numbers are in 
 | Event | What happens |
 | --- | --- |
 | Bats | A swarm of 12 flies up, each with gold or ore. Swipe or tap through them and they drop it. The ones you miss fly away with it. No crystal is used while they are there. His own bat from Knoflook Nights |
-| Flood | Water rises for 18 seconds. Clear the room in time for gold and 8 extra ore. Too late: it drains away, and you just dig on |
-| Glow worms | The lights go out, and a line of worms leads over 9 blocks. Your Worker follows it by itself. At the end lies a big piece of iron or amber |
+| Flood | Water rises for 36 seconds. Clear the room in time for gold and 14 extra ore. Too late: it drains away, and you just dig on |
+| Glow worms | The lights go out, and a line of worms leads over 12 blocks. Your Worker follows it by itself. At the end lies a big piece of iron or amber |
 
 - **New side caves**, in turns with the four old ones:
 
@@ -198,7 +201,7 @@ The goal is something unexpected about every two minutes of digging.
 Each layer has its own set, and only digging yourself can find them. Chosen on 24 December 2026, built in three parts:
 
 1. **Side caves and the collection book**
-   - About one room in 5 has a crack in its side wall, with light shining through. Any flick to that side goes for it,
+   - About one room in 4 has a crack in its side wall, with light shining through. Any flick to that side goes for it,
      wherever your finger starts: you dash through that row and break it open, for one crystal.
    - The floor waits: when the room is empty and the cave is still closed, nothing breaks until you went in or pressed
      Skip the cave. Without a crystal you get one there. (Dennis, 24 December 2026)
@@ -210,7 +213,7 @@ Each layer has its own set, and only digging yourself can find them. Chosen on 2
      (crystals fill 10% faster) and strange things (+5% ore). A full set works for good. You find them in caves and
      now and then in the dirt, never the same one twice.
 2. **Events**
-   - About one room in 7, never one with a side cave. First a rumble and its name, then about 20 seconds with a bar
+   - About one room in 5, never one with a side cave. First a rumble and its name, then about 30 seconds with a bar
      for the time, also into the next room. You see all four before one comes back. It never costs gold or ore.
    - Gold rush: every block you break gives gold, more the deeper you are.
    - Gas leak: gas fills the room and makes you up to 2.2 times slower. A flick up with a charge blows it all away, for
@@ -218,9 +221,9 @@ Each layer has its own set, and only digging yourself can find them. Chosen on 2
    - Cave-in: starts when the room is half empty. Loose rocks fill it up again, each with ore in it. Never on you.
    - Lights out: your lantern goes out, 8 blocks of the room turn into ore, and all ore glints in the dark.
 3. **Mystery door**
-   - About one room in 8, never one with a side cave. It rises from the stone floor of a cleared room, and the floor
+   - About one room in 6, never one with a side cave. It rises from the stone floor of a cleared room, and the floor
      waits. Tap it to go in, or tap beside it to go on.
-   - Behind it is a vault. Take 30 gold plus 1 for every metre: always safe. Or dig for more: 1 in 2 for 3 times as
+   - Behind it is a vault. Take 60 gold plus 1 for every metre: always safe. Or dig for more: 1 in 2 for 3 times as
      much and a gem, else it caves in and you get nothing. You never lose what you had.
    - The buttons say exactly this. The luck of a door is fixed, so closing the game doesn't change it.
 
@@ -239,7 +242,7 @@ The first parts, built in Milestone 1:
 | Part | What it does | Made from |
 | --- | --- | --- |
 | Hammer | Half damage to the 4 blocks around it | 8 stone, 4 copper ore, 40 gold |
-| Chisel | Half damage to every block under it | 8 copper ore, 4 coal, 40 gold |
+| Chisel | Half damage to the 4 blocks under it | 8 copper ore, 4 coal, 40 gold |
 | Long handle | Hits blocks 2 away, without jumping | 8 coal, 4 stone, 25 gold |
 | Light handle | Hits a third faster | 6 copper ore, 6 coal, 25 gold |
 | Amethyst | Hit an ore, and the rest of its vein lights up | 1 amethyst |
@@ -956,6 +959,8 @@ Decided on 23 December 2026: this rebuild goes before Knoflook Nights and is bui
 
 A parking spot. Nothing here is in a milestone, so add freely.
 
+- **Next, before the tickets:** a button that shows all your current levels (Dennis, 30 December 2026). First ask where it
+  goes and what it shows.
 - Hunting or the Quarry back as a new area
 - Seasonal events across all areas, such as a harvest festival
 - A museum where visitors pay to see your fossils and trophies

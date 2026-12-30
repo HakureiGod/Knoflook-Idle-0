@@ -105,7 +105,7 @@ func enter_room() -> void:
 		_owed_caves += 1 if has_cave else 0
 		_owed_doors += 1 if has_door else 0
 	elif not has_cave and not has_door and not _rules.events.is_in_room(room) and not _rules.ground.is_quiet(room):
-		if _rules.forge.next_special() != "":
+		if _rules.forge.next_special() != "" or _rules.helper.is_near_trapped() or _rules.gate.is_near_handle():
 			_rules.caves.ask_here()
 		elif room % 2 == 1:
 			return

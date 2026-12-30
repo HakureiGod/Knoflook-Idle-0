@@ -5,7 +5,7 @@ extends MineCase
 func test_it_takes_what_you_have() -> void:
 	var mine := _at_the_gate()
 	check(mine.gate_here() == mine.deep_gate and mine.deep_gate.is_known(), "the gate of this layer")
-	check_equal(mine.deep_gate.room(), 41, "at 250 m")
+	check_equal(mine.deep_gate.room(), 22, "at 250 m")
 	var taken: Array[Array] = []
 	mine.deep_gate.knocked.connect(func(filled: Array) -> void: taken.append(filled))
 	check(_clear_room(mine), "clear it")
@@ -37,7 +37,7 @@ func test_its_room_fills_up_again() -> void:
 		check(_clear_room(mine), "cleared")
 		check_equal(mine.floor_cracks(), 0.0, "the gate holds")
 		_fill_up(mine)
-		check(mine.ground.room == 41 and mine.ground.blocks_left() == 30, "new dirt in the same room")
+		check(mine.ground.room == 22 and mine.ground.blocks_left() == ROOM, "new dirt in the same room")
 		check(mine.caves.crack().is_empty() and not mine.door.is_here() and mine.events.kind == "", "nothing else")
 		layouts[str(mine.ground.dirt_left().map(mine.ground.ore_at))] = true
 	check_equal(layouts.size(), 4, "other ores each time")
@@ -49,19 +49,19 @@ func test_who_was_deeper_comes_back() -> void:
 	var mine := _at_the_gate(5)
 	mine.bag.add(Bag.GOLD, 70)
 	var data: Dictionary = mine.to_data()
-	data.room = 60
-	data.digger = [3, 361]
-	data.rows = {"361": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+	data.room = 33
+	data.digger = [3, 363]
+	data.rows = {"363": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
 	data.erase("deep_gate")
 	var loaded := _mine()
 	loaded.book.add_trophy(MineGate.TROPHY, 60.0)
 	loaded.from_data(JSON.parse_string(JSON.stringify(data)))
-	check(loaded.ground.room == 41 and loaded.ground.blocks_left() == 30, "at the gate, in a full room")
+	check(loaded.ground.room == 22 and loaded.ground.blocks_left() == ROOM, "at the gate, in a full room")
 	check_equal(loaded.digger.y, loaded.ground.top() - 1, "on top of it")
 	check(loaded.deep_gate.was_deeper, "and you hear about it")
 	check(not _load(mine).deep_gate.was_deeper, "only then")
 	loaded.skip_rooms(10)
-	check_equal(loaded.ground.room, 41, "nobody gets past it")
+	check_equal(loaded.ground.room, 22, "nobody gets past it")
 
 
 func test_a_night_stops_above_it() -> void:
@@ -69,7 +69,7 @@ func test_a_night_stops_above_it() -> void:
 	mine.book.add_trophy(MineGate.TROPHY, 60.0)
 	_add_workers(mine, 1, 5)
 	mine.crew.workers[0].job = MineHelper.AREA
-	mine.skip_rooms(38)
+	mine.skip_rooms(19)
 	mine.start_counting(8.0 * 3600.0)
 	var left := 8.0 * 3600.0
 	while left > 0.001:
@@ -77,7 +77,7 @@ func test_a_night_stops_above_it() -> void:
 		mine.run(step)
 		left -= step
 	var story := mine.stop_counting()
-	check(mine.ground.room == 40 and story.gate, "the room above it: %d" % mine.ground.room)
+	check(mine.ground.room == 21 and story.gate, "the room above it: %d" % mine.ground.room)
 
 
 func test_the_first_gate_is_as_before() -> void:
@@ -96,7 +96,7 @@ func _at_the_gate(number := 0) -> MineRules:
 	var mine := _mine(number)
 	mine.book.add_trophy(MineGate.TROPHY, 60.0)
 	mine.pickaxe.sharpened = 60
-	mine.skip_rooms(41)
+	mine.skip_rooms(22)
 	return mine
 
 

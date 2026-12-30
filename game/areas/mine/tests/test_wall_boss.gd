@@ -8,7 +8,7 @@ const NONE := MineWallBoss.NONE
 
 func test_the_gate_wakes_it() -> void:
 	var mine := _ready_mine()
-	mine.skip_rooms(41)
+	mine.skip_rooms(22)
 	check_equal(mine.arm.kept_for(), "boss", "your arm leaves the last block for you")
 	check(_clear_room(mine), "clear its room")
 	check(mine.wall_boss.is_here() and mine.wall_boss.is_asleep, "the gate takes your things first")
@@ -28,14 +28,14 @@ func test_losing_and_fighting_again() -> void:
 	check_equal(mine.wall_boss.state, MineBoss.State.LOST, "standing still doesn't work")
 	check(mine.wall_boss.content().attacks.has(mine.wall_boss.worst()), "it knows what hit you")
 	mine.wall_boss.leave()
-	check(mine.ground.room == 41 and mine.ground.blocks_left() == 30, "new dirt in the same room")
+	check(mine.ground.room == 22 and mine.ground.blocks_left() == ROOM, "new dirt in the same room")
 	check(mine.deep_gate.offers_fight(), "with a button to fight again")
 	mine.pickaxe.sharpened = 60
 	check(_clear_room(mine), "dig there")
 	check(not mine.wall_boss.is_here(), "digging doesn't wake it again")
 	for time: int in 3:
 		mine.run(1.0)
-	check_equal(mine.ground.blocks_left(), 30, "but there is new dirt")
+	check_equal(mine.ground.blocks_left(), ROOM, "but there is new dirt")
 	var loaded := _mine()
 	loaded.book.add_trophy(MineGate.TROPHY, 60.0)
 	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
@@ -200,7 +200,7 @@ func test_winning() -> void:
 	var found := mine.deep_gate.open_chest()
 	check(found.is_first and found.items == {"gold": 2000, "iron_ore": 20, "coal": 10, "amber": 3}, "the big chest")
 	mine.wall_boss.leave()
-	check(mine.ground.room == 41 and mine.ground.blocks_left() == 30, "you dig on")
+	check(mine.ground.room == 22 and mine.ground.blocks_left() == ROOM, "you dig on")
 	check_equal(mine.deep_gate.needs(), ["beams", "woodcutting"], "it needs other things now")
 	check(not mine.deep_gate.needs().any(mine.deep_gate.is_filled) and not mine.deep_gate.is_ready(), "both empty")
 	check(mine.deep_gate.is_closed() and mine.ground.is_refilled, "nobody gets through")
@@ -288,7 +288,7 @@ func _load(mine: MineRules) -> MineRules:
 func _fight() -> MineRules:
 	var mine := _ready_mine()
 	mine.pickaxe.sharpened = 4
-	mine.skip_rooms(41)
+	mine.skip_rooms(22)
 	mine.deep_gate.fight()
 	while mine.wall_boss.state != MineBoss.State.FIGHTING:
 		mine.wall_boss.run(STEP)

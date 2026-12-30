@@ -2,6 +2,9 @@ class_name MineCase
 extends TestCase
 ## What the tests of the mine share: a mine to dig in, and quick ways to dig it.
 
+## The blocks of a whole room.
+const ROOM := 60
+
 var _hits_done := 0
 
 

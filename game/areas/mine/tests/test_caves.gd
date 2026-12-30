@@ -2,7 +2,7 @@ extends MineCase
 ## The side caves, and what you find for your collection book.
 
 
-func test_about_one_cave_in_five_rooms() -> void:
+func test_about_one_cave_in_four_rooms() -> void:
 	for number: int in [3, 88, 4021]:
 		var mine := _mine(number)
 		check(mine.caves.crack().is_empty(), "not in the first room")
@@ -10,9 +10,9 @@ func test_about_one_cave_in_five_rooms() -> void:
 		for room: int in 50:
 			if mine.caves.is_in_room(room):
 				rooms.append(room)
-		check(rooms.size() in [9, 10], "10 in 50 rooms, or one less because of the boss")
-		check_equal(rooms[0], 2, "the first one comes early")
-	check(not _mine().caves.is_in_room(2), "a mine without a seed has none")
+		check(rooms.size() in [11, 12, 13], "13 in 50 rooms, or less because of the bosses")
+		check_equal(rooms[0], 1, "the first one comes early")
+	check(not _mine().caves.is_in_room(1), "a mine without a seed has none")
 
 
 func test_a_dash_opens_the_cave() -> void:
@@ -88,8 +88,8 @@ func test_what_is_inside() -> void:
 			mine.caves.do_next(mine)
 			hits += 1
 		match last:
-			"chest": check(mine.bag.amount(Bag.GOLD) >= gold + 15 and _ore_count(mine) >= ores + 5, "a full chest")
-			"vein": check(_ore_count(mine) - ores >= 11 and hits > 20, "a lot of ore, for some work")
+			"chest": check(mine.bag.amount(Bag.GOLD) >= gold + 25 and _ore_count(mine) >= ores + 8, "a full chest")
+			"vein": check(_ore_count(mine) - ores >= 16 and hits > 20, "a lot of ore, for some work")
 			"find": check(not mine.book.is_empty(), "something for your book")
 			"camp": check_equal(mine.charges.count(), 3, "all crystals full")
 
@@ -109,8 +109,8 @@ func test_a_cave_is_saved() -> void:
 
 func test_finds_in_the_dirt() -> void:
 	var mine := _mine(12)
-	mine.skip_rooms(3)
-	var cell := mine.finds.cell_in(3)
+	mine.skip_rooms(2)
+	var cell := mine.finds.cell_in(2)
 	check(cell != MineFinds.NO_CELL and mine.ground.is_dirt(cell), "the first one")
 	var find := mine.find_at(cell)
 	check(find != "", "it has a name")
@@ -120,7 +120,7 @@ func test_finds_in_the_dirt() -> void:
 	var rooms := 0
 	for room: int in 200:
 		rooms += 1 if mine.finds.cell_in(room) != MineFinds.NO_CELL else 0
-	check(rooms > 12 and rooms < 45, "now and then: %d in 200 rooms" % rooms)
+	check(rooms > 25 and rooms < 65, "now and then: %d in 200 rooms" % rooms)
 
 
 func test_the_book_gets_full() -> void:
@@ -157,7 +157,7 @@ func test_every_find_has_a_picture() -> void:
 
 func _at_a_cave(number: int) -> MineRules:
 	var mine := _mine(number)
-	mine.skip_rooms(2)
+	mine.skip_rooms(1)
 	return mine
 
 

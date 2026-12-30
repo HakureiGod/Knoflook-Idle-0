@@ -2,7 +2,7 @@ extends MineCase
 ## The events: gold rush, gas leak, cave-in and lights out.
 
 
-func test_about_one_event_in_seven_rooms() -> void:
+func test_about_one_event_in_five_rooms() -> void:
 	for number: int in [3, 88, 4021]:
 		var mine := _mine(number)
 		var rooms := 0
@@ -10,17 +10,17 @@ func test_about_one_event_in_seven_rooms() -> void:
 			if mine.events.is_in_room(room):
 				rooms += 1
 				check(not mine.caves.is_in_room(room), "never with a side cave")
-		check(rooms in [9, 10], "10 in 70 rooms, or one less because of the boss: %d" % rooms)
-	check(not _mine().events.is_in_room(4), "none without a seed")
+		check(rooms in [12, 13, 14], "14 in 70 rooms, or less because of the bosses: %d" % rooms)
+	check(not _mine().events.is_in_room(2), "none without a seed")
 
 
-func test_first_a_warning_then_twenty_seconds() -> void:
+func test_first_a_warning_then_thirty_seconds() -> void:
 	var mine := _mine(3)
 	var seen: Array[String] = []
 	mine.events.warned.connect(func(kind: String) -> void: seen.append("warned " + kind))
 	mine.events.started.connect(func(kind: String) -> void: seen.append("started " + kind))
 	mine.events.ended.connect(func(kind: String) -> void: seen.append("ended " + kind))
-	mine.skip_rooms(4 if mine.events.is_in_room(4) else 5)
+	mine.skip_rooms(2)
 	_break(mine, mine.digger + Vector2i.DOWN)
 	check_equal(seen.size(), 0, "not right away")
 	mine.charges.fill_all()
@@ -30,7 +30,7 @@ func test_first_a_warning_then_twenty_seconds() -> void:
 	check(not mine.events.is_on("rush"), "not yet")
 	_wait(mine, 2.0)
 	check(mine.events.is_on("rush"), "now it is")
-	_wait(mine, 20.5)
+	_wait(mine, 30.5)
 	check_equal(seen, ["warned rush", "started rush", "ended rush"] as Array[String], "and over")
 	_break(mine, mine.digger + Vector2i.RIGHT)
 	check_equal(seen.size(), 3, "only once in a room")
@@ -41,7 +41,7 @@ func test_gold_rush() -> void:
 	_break(mine, Vector2i(2, 0))
 	_break(mine, Vector2i(2, 1))
 	check_equal(mine.bag.amount(Bag.GOLD), 4, "gold from every block")
-	_wait(mine, 21.0)
+	_wait(mine, 31.0)
 	_break(mine, Vector2i(2, 2))
 	check_equal(mine.bag.amount(Bag.GOLD), 4, "not any more")
 
@@ -65,14 +65,14 @@ func test_gas() -> void:
 
 func test_cave_in() -> void:
 	var mine := _mine()
-	_shaft(mine, 5)
+	_shaft(mine, 10)
 	mine.charges.fill_all()
 	mine.strike(Vector2i.DOWN, Vector2i(4, 0))
 	mine.events.warn("cave_in")
 	_wait(mine, 8.0)
-	var rocks := mine.ground.blocks_left() - 20
+	var rocks := mine.ground.blocks_left() - 40
 	check(rocks >= 4 and rocks <= 6, "%d rocks came down" % rocks)
-	check_equal(mine.ground.is_rock(Vector2i(mine.digger.x, 4)), false, "never on you")
+	check_equal(mine.ground.is_rock(Vector2i(mine.digger.x, 9)), false, "never on you")
 	check_equal(mine.sight.uncovered().size() > 0, true, "with ore in them")
 	var loaded := _mine()
 	loaded.from_data(JSON.parse_string(JSON.stringify(mine.to_data())))
@@ -88,9 +88,9 @@ func test_lights_out() -> void:
 	var before := _ores_in(mine)
 	mine.events.warn("dark")
 	_wait(mine, 2.0)
-	check_equal(_ores_in(mine), before + 8, "more ore")
+	check_equal(_ores_in(mine), before + 14, "more ore")
 	check(_clear_room(mine), "clear it")
-	check(_ore_count(mine) >= before + 8, "all of it is yours")
+	check(_ore_count(mine) >= before + 14, "all of it is yours")
 
 
 func test_events_never_break_a_room() -> void:

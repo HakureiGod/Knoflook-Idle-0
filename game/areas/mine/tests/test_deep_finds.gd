@@ -25,7 +25,7 @@ func test_new_events_take_turns_with_the_old() -> void:
 func test_bats_drop_what_you_hit() -> void:
 	var mine := _with(_deep(3), "bats")
 	var bats := mine.events.bats
-	check_equal(bats.here.size(), 12, "a swarm")
+	check_equal(bats.here.size(), 18, "a swarm")
 	bats.hit(bats.here[0], mine)
 	check_equal(mine.bag.amount(Bag.GOLD), 5 + mine.ground.top() / 25, "the first one had gold")
 	var had := _ore_count(mine)
@@ -33,7 +33,7 @@ func test_bats_drop_what_you_hit() -> void:
 	check(_ore_count(mine) >= 2 + had, "and ore")
 	check_equal(bats.hits, 2, "two hit")
 	var kept := _ore_count(mine)
-	_wait(mine, 19.0)
+	_wait(mine, 29.0)
 	check_equal(mine.events.kind, "", "the others are gone")
 	check(bats.here.is_empty() and _ore_count(mine) == kept, "and you lost nothing")
 
@@ -47,12 +47,12 @@ func test_a_flood_gives_a_bonus_in_time() -> void:
 	mine.door.ask_here()
 	check(_clear_room(mine), "clear it")
 	check(mine.door.is_here(), "a door is next, but the bonus doesn't wait")
-	check(won.size() == 1 and mine.bag.amount(Bag.GOLD) >= 58, "gold: %s" % [won])
+	check(won.size() == 1 and mine.bag.amount(Bag.GOLD) >= 105, "gold: %s" % [won])
 	check(mine.events.kind == "" and mine.ground.room == room, "over at once")
 	var slow := _with(_deep(), "flood")
-	_wait(slow, 18.5)
+	_wait(slow, 36.5)
 	check(slow.events.kind == "" and slow.bag.amount(Bag.GOLD) == 0, "too late: nothing")
-	check_equal(slow.ground.blocks_left(), 30, "and you just dig on")
+	check_equal(slow.ground.blocks_left(), ROOM, "and you just dig on")
 
 
 func test_glow_worms_lead_to_something_big() -> void:
@@ -60,7 +60,7 @@ func test_glow_worms_lead_to_something_big() -> void:
 		var mine := _with(_deep(number), "worms")
 		_wait(mine, 0.1)
 		var trail := mine.events.trail
-		check_equal(trail.blocks.size(), 9, "nine blocks")
+		check_equal(trail.blocks.size(), 12, "twelve blocks")
 		check(mine.events.is_dark() and trail.prize in ["iron_ore", "amber"], "lights out, and a prize")
 		var ends := trail.cells()[-1]
 		check_equal(mine.ground.ore_at(ends), trail.prize, "in the last one")
@@ -69,7 +69,7 @@ func test_glow_worms_lead_to_something_big() -> void:
 		mine.events.won.connect(func(_kind: String, gives: Dictionary) -> void: won.append(gives))
 		var prize := trail.prize
 		var had := mine.bag.amount(prize)
-		for step: int in 9:
+		for step: int in 12:
 			var next := mine.go_on(MineRules.NOWHERE)
 			check_equal(next, trail.cells()[0], "your Worker follows it, step %d" % step)
 			_break(mine, next)
@@ -81,9 +81,9 @@ func test_glow_worms_lead_to_something_big() -> void:
 
 func test_too_late_for_the_glow_worms() -> void:
 	var mine := _with(_deep(3), "worms")
-	_wait(mine, 21.0)
+	_wait(mine, 31.0)
 	check(mine.events.kind == "" and mine.events.trail.blocks.is_empty(), "they are gone")
-	check_equal(mine.ground.blocks_left(), 30, "nothing else changed")
+	check_equal(mine.ground.blocks_left(), ROOM, "nothing else changed")
 
 
 func test_new_events_never_break_a_room() -> void:
@@ -131,9 +131,10 @@ func test_the_pool_gives_what_comes_up() -> void:
 	check(not mine.book.is_empty(), "and something for your book")
 	var late := _deep(31)
 	_open_cave(late)
+	var had := _ore_count(late)
 	for number: int in 5:
 		MineCaveGames.miss(late)
-	check(late.caves.next().is_empty() and _ore_count(late) == 0, "you can miss them all")
+	check(late.caves.next().is_empty() and _ore_count(late) == had, "you can miss them all")
 
 
 func test_the_slime_nest() -> void:
@@ -148,7 +149,7 @@ func test_the_slime_nest() -> void:
 		mine.caves.do_next(mine, 2)
 	check_equal(mine.caves.next().kind, "chest", "then the chest")
 	mine.caves.do_next(mine)
-	check(mine.bag.amount(Bag.GOLD) >= 70 and _ore_count(mine) >= 9, "a full one")
+	check(mine.bag.amount(Bag.GOLD) >= 70 and _ore_count(mine) >= 14, "a full one")
 
 
 func test_the_iron_vein() -> void:
@@ -163,7 +164,7 @@ func test_the_iron_vein() -> void:
 		while not mine.caves.next().is_empty() and hits[metal] < 500:
 			mine.caves.do_next(mine)
 			hits[metal] += 1
-		check(mine.bag.amount("iron_ore") >= 12 and mine.bag.amount("amber") >= 2, "iron and amber")
+		check(mine.bag.amount("iron_ore") >= 15 and mine.bag.amount("amber") >= 3, "iron and amber")
 	check(hits.copper_pickaxe > hits.bronze_pickaxe and hits.copper_pickaxe < 100, "bronze is faster: %s" % hits)
 
 
@@ -196,7 +197,7 @@ func _deep(number := 0) -> MineRules:
 	mine.crew.add(Crew.make(1, 4)[0])
 	for thing: String in ["old_anvil", "old_drill"]:
 		mine.gear.add(thing)
-	mine.skip_rooms(24)
+	mine.skip_rooms(15)
 	return mine
 
 

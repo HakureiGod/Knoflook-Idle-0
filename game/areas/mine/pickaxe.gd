@@ -159,7 +159,8 @@ func extra_hits(ground: MineGround, block: Vector2i, luck: RandomNumberGenerator
 			_add_hit(hits, ground, block + side, power() * around, AROUND, luck)
 	var below: float = _effect(HEAD, BELOW, 0.0)
 	var cell := block + Vector2i.DOWN
-	while below > 0.0 and ground.is_dirt(cell):
+	var lowest := block.y + int(_effect(HEAD, "below_rows", 0))
+	while below > 0.0 and cell.y <= lowest and ground.is_dirt(cell):
 		_add_hit(hits, ground, cell, power() * below, BELOW, luck)
 		cell += Vector2i.DOWN
 	if luck.randf() < float(_effect(GEM, "lightning_chance", 0.0)):

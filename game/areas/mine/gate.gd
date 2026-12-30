@@ -70,8 +70,9 @@ static func needed_level() -> int:
 	return int(AreaList.content("mine").gate.level)
 
 
+## What the signs say.
 func depth() -> int:
-	return int(_content.row)
+	return int(_content.get("depth", _content.row))
 
 
 ## You are in its room.

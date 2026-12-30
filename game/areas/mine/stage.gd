@@ -5,6 +5,8 @@ extends AreaView
 const BLOCK := PixelSize.BLOCK
 ## Where you are on the screen, as a share of its height.
 const EYES := 0.42
+## The same at the bottom of a room.
+const LOW_EYES := 0.68
 const LOOKS_AHEAD := 3.0 * BLOCK
 
 var _wall: MineWall
@@ -144,7 +146,17 @@ func _hand_place() -> Vector2:
 func _camera_goal() -> float:
 	# In a long fall it stays with you.
 	var ground := minf(_digger.ground_height(), _digger.feet.y + LOOKS_AHEAD)
-	return ground - MineDigger.MIDDLE_UP - size.y / pixel * EYES - _boss.looks_up()
+	return ground - MineDigger.MIDDLE_UP - size.y / pixel * _eyes(ground) - _boss.looks_up()
+
+
+## The lower you are in your room, the lower you stand on the screen, so you still see the top of it.
+func _eyes(ground: float) -> float:
+	if _boss.is_active() or _cave.is_active():
+		return EYES
+	var blocks: MineGround = rules.ground
+	var top := float(blocks.top() * BLOCK)
+	var down := (ground - top) / (blocks.floor_row() * BLOCK - top)
+	return lerpf(EYES, LOW_EYES, clampf(down, 0.0, 1.0))
 
 
 ## The art pixel of the mine at the top left of the picture.

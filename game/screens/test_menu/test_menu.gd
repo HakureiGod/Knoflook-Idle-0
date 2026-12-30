@@ -3,7 +3,7 @@ extends GameScreen
 ## Shortcuts for testing: go deeper, gain levels, see the speed, start over. Not for the finished game.
 
 const SURE_FOR := 3.0
-const ROOMS := 4
+const ROOMS := 2
 
 ## The last event you asked for. The next one is another kind.
 static var _event := -1
@@ -66,7 +66,7 @@ func _ready() -> void:
 		_message.text = "Drill repaired, and 100 coal")
 	%Caverns.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")
-		mine.skip_rooms(maxi(1, 24 - mine.ground.room))
+		mine.skip_rooms(maxi(1, 11 - mine.ground.room))
 		_message.text = "You are at %d m" % mine.depth())
 	%DeepGate.pressed.connect(func() -> void:
 		var mine: MineRules = Session.game.area("mine")

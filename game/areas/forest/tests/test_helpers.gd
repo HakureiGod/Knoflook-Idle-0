@@ -40,6 +40,7 @@ func test_they_go_from_tree_to_tree() -> void:
 	var game := _game(["golden_touch"])
 	var who := game.crew.workers[0]
 	var forest: ForestRules = game.area("forest")
+	forest.helpers._luck.seed = 5
 	var working := 0
 	for second: int in 600:
 		_play(game, 1.0)

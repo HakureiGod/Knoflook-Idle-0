@@ -8,7 +8,7 @@ func test_you_find_it_below_the_gate() -> void:
 	mine.gear.add(MineForge.ANVIL)
 	check(not mine.drill.is_near(), "not yet")
 	mine.gate.has_handle = true
-	mine.skip_rooms(20)
+	mine.skip_rooms(11)
 	check(mine.drill.is_near(), "below 100 m")
 	mine.arm.enter_room()
 	while mine.caves.crack().is_empty():
@@ -18,7 +18,7 @@ func test_you_find_it_below_the_gate() -> void:
 	check(mine.gear.has(MineDrill.NEEDS) and not mine.drill.is_near() and not mine.drill.is_yours(), "but it is broken")
 	var other := _mine(5)
 	other.gear.add(MineForge.ANVIL)
-	other.skip_rooms(20)
+	other.skip_rooms(11)
 	check(not other.drill.is_near(), "never before your first Worker")
 
 
@@ -46,11 +46,11 @@ func test_whole_columns_from_the_top() -> void:
 	mine.drill.struck.connect(func(hit: Dictionary) -> void:
 		if hit.broke:
 			order.append(hit.cell))
-	while order.size() < 10:
+	while order.size() < 12:
 		_live(mine, 0.1)
-	for number: int in range(1, 5):
+	for number: int in range(1, 10):
 		check_equal(order[number], order[number - 1] + Vector2i.DOWN, "down")
-	check(order[5].x != order[0].x and order[5].y == order[0].y, "then the top of another one")
+	check(order[10].x != order[0].x and order[10].y == order[0].y, "then the top of another one")
 
 
 func test_nobody_in_the_way() -> void:
@@ -70,7 +70,7 @@ func test_nobody_in_the_way() -> void:
 			if mine.can_dig(block):
 				mine.dig(block)
 			_live(mine, 0.36)
-			if mine.ground.blocks_left() > 18 and mine.drill.column == mine.helper.column:
+			if mine.ground.blocks_left() > 36 and mine.drill.column == mine.helper.column:
 				shared += 1
 		check(steps < 3000, "seed %d: the room gets empty" % number)
 		check(shared <= 1, "seed %d: each a column: %d" % [number, shared])

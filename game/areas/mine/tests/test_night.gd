@@ -6,11 +6,11 @@ const HOUR := 3600.0
 
 func test_a_night_goes_deeper_and_then_into_the_walls() -> void:
 	var mine := _with(["strong_arms"], 5)
-	mine.skip_rooms(6)
+	mine.skip_rooms(3)
 	var story := _away(mine, 8.0)
-	check_equal(mine.ground.room, 12, "a third of the layer")
-	check_equal([story.from, story.to, story.gate], [36, 72, false], "and it is told")
-	check(mine.ground.blocks_left() == 30 and mine.digger.y == mine.ground.top() - 1, "a fresh room, with you on top")
+	check_equal(mine.ground.room, 6, "a third of the layer")
+	check_equal([story.from, story.to, story.gate], [33, 66, false], "and it is told")
+	check(mine.ground.blocks_left() == ROOM and mine.digger.y == mine.ground.top() - 1, "a fresh room, with you on top")
 	var worker := mine.crew.workers[0]
 	check(worker.blocks > 1000 and worker.level() > int(story.workers[0].was), "most of it from the walls")
 	check(_ore_count(mine) > 300, "with a good pile")
@@ -19,11 +19,11 @@ func test_a_night_goes_deeper_and_then_into_the_walls() -> void:
 
 func test_a_short_break_leaves_your_room_alone() -> void:
 	var mine := _with(["quick_hands"], 5)
-	mine.skip_rooms(6)
+	mine.skip_rooms(3)
 	mine.dig(mine.digger + Vector2i.DOWN)
 	var rows := mine.ground.to_data()
 	var story := _away(mine, 0.5)
-	check(mine.ground.room == 6 and story.from == story.to, "not deeper")
+	check(mine.ground.room == 3 and story.from == story.to, "not deeper")
 	check_equal(mine.ground.to_data(), rows, "nothing changed there")
 	check(_ore_count(mine) > 0, "but there is ore")
 
@@ -47,14 +47,14 @@ func test_never_past_the_closed_gate() -> void:
 func test_the_caverns() -> void:
 	var mine := _with(["golden_touch"], 5)
 	mine.book.add_trophy(MineGate.TROPHY, 60.0)
-	mine.skip_rooms(21)
+	mine.skip_rooms(12)
 	_away(mine, 8.0)
-	check_equal(mine.ground.room, 30, "that layer is bigger")
+	check_equal(mine.ground.room, 17, "that layer is bigger")
 
 
 func test_a_crack_comes_back_later() -> void:
 	var mine := _with(["quick_hands"], 5)
-	mine.skip_rooms(6)
+	mine.skip_rooms(3)
 	mine.caves.ask_here()
 	_away(mine, 8.0)
 	check_equal(mine.arm.to_data().caves, 1, "you still get that cave")
@@ -116,10 +116,10 @@ func test_nothing_goes_on_while_you_are_told() -> void:
 	mine.is_paused = true
 	check_equal(mine.seconds_to_next(), INF, "it waits")
 	mine.run(60.0)
-	check_equal(mine.ground.blocks_left(), 30, "all of it")
-	mine.skip_rooms(6)
+	check_equal(mine.ground.blocks_left(), ROOM, "all of it")
+	mine.skip_rooms(3)
 	_away(mine, 8.0)
-	check_equal(mine.ground.room, 12, "but another night still counts")
+	check_equal(mine.ground.room, 6, "but another night still counts")
 
 
 func test_a_night_is_quick() -> void:
