@@ -40,7 +40,7 @@ func has(need: String) -> bool:
 	if need == WOODCUTTING:
 		return _rules.skills.level(WOODCUTTING) >= int(_content.woodcutting)
 	if need == BEAMS:
-		return false  # there is no Sawmill yet
+		return false  # it takes them when the Crystal Caves are there
 	return workers_ready() >= int(_content.workers)
 
 
@@ -68,7 +68,7 @@ func gives_shield() -> bool:
 	return is_beaten()
 
 
-## Also when its boss is beaten, because the Sawmill is not there yet.
+## Also when its boss is beaten, because the Crystal Caves are not there yet.
 func is_closed() -> bool:
 	return true
 

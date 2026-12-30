@@ -930,7 +930,7 @@ Dennis' answers of 27 December 2026 are under The areas, Forest. Each step start
 | 6. More to find | Plants, animals, ruins, shrines, the merchant, day and night | You find something every few minutes |
 | 7. Willow marsh | The second region, with its own trees | It feels like another place |
 | 8. The old tree | The boss of the Forest | You lose once, know why, and win later |
-| 9. The gate opens | The beams and Woodcutting 10 open the gate at 250 m, and the Crystal Caves start | You always know what to do next |
+| 9. The gate opens (until then it says that the way down is not ready, 0.3.7) | The beams and Woodcutting 10 open the gate at 250 m, and the Crystal Caves start | You always know what to do next |
 
 The rail line, a second Drill and Follow me in the mine also belong to this milestone; they come after step 9.
 

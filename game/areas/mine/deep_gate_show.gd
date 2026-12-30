@@ -83,7 +83,7 @@ func _on_knocked(filled: Array) -> void:
 
 func _missing_note() -> String:
 	if _gate.is_beaten():
-		return "It needs oak beams"
+		return "The way down isn't ready"
 	if not _gate.has(MineDeepGate.GEAR):
 		return "It needs a bronze gear"
 	return "It needs 2 Workers, level %d" % int(_gate.content().level)

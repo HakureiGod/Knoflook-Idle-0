@@ -35,6 +35,7 @@ func _show_deep(rules: MineRules) -> void:
 	add_head("To the %s" % content.name)
 	_add_depth(rules.depth(), gate.depth())
 	if gate.is_beaten():
+		add_text("What is behind this gate is still being made. It stays closed until a later update, also when you have all this:")
 		_add_need(MineGatePicture.deep_need(MineDeepGate.BEAMS), "%d oak beams" % content.beams, _beams_text(rules, int(content.beams)), false)
 		_add_need(MineGatePicture.deep_need(MineDeepGate.WOODCUTTING), "Woodcutting level %d" % content.woodcutting, "You have it" if gate.has(MineDeepGate.WOODCUTTING) else "You are level %d. Chop trees in the Forest" % rules.skills.level(MineDeepGate.WOODCUTTING), gate.has(MineDeepGate.WOODCUTTING))
 		add_text("Its boss is beaten. You can fight it again from your book, in your bag.")
@@ -46,14 +47,14 @@ func _show_deep(rules: MineRules) -> void:
 	_add_need(MineGatePicture.deep_need(MineDeepGate.WORKERS), "%d Workers, level %d" % [content.workers, content.level],
 		"You have them" if ready == int(content.workers) else "%d of %d. %s" % [ready, content.workers, _closest(rules, int(content.level))], ready == int(content.workers))
 	add_head("After its boss")
-	add_text("%d oak beams and Woodcutting %d. They come with the Forest." % [content.beams, content.woodcutting])
+	add_text("%d oak beams and Woodcutting %d. They come from the Forest. The way down opens in a later update." % [content.beams, content.woodcutting])
 	if gate.is_ready():
 		add_text("You have it all! " + ("Press Fight the boss." if gate.has_fought else "Clear the room at the gate."))
 
 
 func _beams_text(rules: MineRules, needed: int) -> String:
 	var have := rules.bag.amount("oak_beam")
-	return "%d of %d. Saw them at the Sawmill" % [have, needed] if have < needed else "You have them! The gate takes them once the way down is ready"
+	return "%d of %d. Saw them at the Sawmill" % [have, needed] if have < needed else "You have them. Keep them for later"
 
 
 ## Who gets there next.
