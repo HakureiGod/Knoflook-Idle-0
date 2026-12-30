@@ -3,8 +3,8 @@
   "first_level_experience": 60,
   "growth": 1.12,
   "skills": {
-    "mining": {"name": "Mining"},
-    "woodcutting": {"name": "Woodcutting"},
-    "crafting": {"name": "Crafting"}
+    "mining": {"name": "Mining", "picture": "prof_mining"},
+    "woodcutting": {"name": "Woodcutting", "picture": "prof_woodcutting", "with": "forest", "hint": "Behind the boss at 250 m"},
+    "crafting": {"name": "Crafting", "picture": "prof_sawmill", "with": "forest", "hint": "First you need wood"}
   }
 }

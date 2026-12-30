@@ -18,6 +18,7 @@ var _area_window: GameWindow
 var _dot_in := 0.0
 var _note_left := 0.0
 var _coins := CoinFlight.new()
+var _star := Button.new()
 var _shown_gold := 0.0
 
 @onready var _gold: ItemLine = ItemLine.new(Bag.GOLD, false)
@@ -36,6 +37,10 @@ var _shown_gold := 0.0
 func _ready() -> void:
 	_top.add_child(_gold)
 	_top.move_child(_gold, 0)
+	_star.flat = true
+	_star.pressed.connect(_show_levels)
+	_top.add_child(_star)
+	_top.move_child(_star, 0)
 	_gold.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mine = _make_view("mine")
 	_workshop = _make_view("workshop")
@@ -75,6 +80,7 @@ func _ready() -> void:
 
 func _fit() -> void:
 	_gold.fit(pixel)
+	LevelsWindow.fit_button(_star, pixel)
 	_coins.pixel = pixel
 	_mine.fit(pixel)
 	_workshop.fit(pixel)
@@ -205,6 +211,14 @@ func _show_bag() -> void:
 	Session.game.bag.mark_seen()
 
 
+## Tapping the star again closes it.
+func _show_levels() -> void:
+	if is_instance_valid(_area_window) and _area_window is LevelsWindow:
+		_area_window.close()
+	else:
+		_show_window(LevelsWindow.new(Session.game, pixel))
+
+
 func _show_choice(worker: Worker) -> void:
 	_show_crew_dot()
 	if worker.has_choice():
@@ -212,6 +226,8 @@ func _show_choice(worker: Worker) -> void:
 
 
 func _show_window(window: GameWindow) -> void:
+	if is_instance_valid(_area_window):  # the top stays free, so you can go from one to another
+		_area_window.close()
 	_area_window = window
 	add_child(window)
 	window.offset_top = %TopBox.size.y  # your gold stays in sight

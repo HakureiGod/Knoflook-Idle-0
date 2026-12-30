@@ -69,8 +69,17 @@ func _add(id: String, kind: String, foot: Vector2, health: float, level: int) ->
 	trees.append({"id": id, "kind": kind, "foot": foot, "stage": Stage.BIG, "health": health, "most": health, "grows_in": 0.0, "level": level})
 
 
+func level_goals() -> Array[Dictionary]:
+	var goals: Array[Dictionary] = []
+	for path: Dictionary in _content.closed_paths:
+		for place: Dictionary in _content.clearings:
+			if place.get("behind", "") == path.id:
+				goals.append({"skill": SKILL, "level": int(path.level), "what": "the path to %s" % place.name.to_lower()})
+	return goals
+
+
 func status() -> String:
-	return "Woodcutting level %d" % skills.level(SKILL)
+	return "Woodcutting %d" % skills.level(SKILL)
 
 
 ## The way around everything. Made when someone needs it, as it takes a moment.

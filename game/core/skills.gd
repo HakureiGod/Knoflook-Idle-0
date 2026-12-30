@@ -34,6 +34,19 @@ func progress(skill: String) -> Dictionary:
 	return {"have": experience(skill) - total_for(now), "needs": total_for(now + 1) - total_for(now)}
 
 
+## The next level that opens something: {level, what: [names]}, or {} when there is none.
+## goals: see AreaRules.level_goals.
+func next_goal(skill: String, goals: Array[Dictionary]) -> Dictionary:
+	var next := {}
+	for goal: Dictionary in goals:
+		if goal.skill != skill or goal.level <= level(skill) or goal.level > next.get("level", goal.level):
+			continue
+		if goal.level < next.get("level", highest_level() + 1):
+			next = {"level": goal.level, "what": []}
+		next.what.append(goal.what)
+	return next
+
+
 func to_data() -> Dictionary:
 	return _experience.duplicate()
 

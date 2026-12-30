@@ -959,8 +959,9 @@ Decided on 23 December 2026: this rebuild goes before Knoflook Nights and is bui
 
 A parking spot. Nothing here is in a milestone, so add freely.
 
-- **Next, before the tickets:** a button that shows all your current levels (Dennis, 30 December 2026). First ask where it
-  goes and what it shows.
+- **Levels button** (0.3.8, Dennis, 30 December 2026): a small star at the top left, on every screen. Its window shows your
+  Mining, Woodcutting and Crafting with a bar and what the next level opens, and below them each Worker with their level.
+  A skill you can't do yet is dark, "???", with a hint. What a level opens comes from the areas (`level_goals`).
 - Hunting or the Quarry back as a new area
 - Seasonal events across all areas, such as a harvest festival
 - A museum where visitors pay to see your fossils and trophies

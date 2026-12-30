@@ -159,6 +159,7 @@ The boss, its faces, its fist and its health bar are yours. Made in code (`game/
 | Big chest, closed and open, in the colours of your chest (sheet `finds.png`) | 37 x 28 and 37 x 36 |
 | Old gate handle, 3 pictures of it turning (sheet `finds.png`) | 17 x 17 |
 | Small gate, for the icon beside your depth (sheet `finds.png`) | 13 x 12 |
+| Small gold star, for the button with your levels (sheet `finds.png`) | 13 x 12 |
 | Map, for the button with waiting events (sheet `finds.png`) | 14 x 10 |
 | Trophy of the Gatekeeper (sheet `finds.png`) | 17 x 16 |
 | Trophy of the Mirror Golem (sheet `golem.png`) | 19 x 16 |

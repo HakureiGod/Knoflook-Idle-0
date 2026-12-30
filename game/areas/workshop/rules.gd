@@ -46,6 +46,15 @@ func gear_data(id: String) -> Dictionary:
 	return _content.gear[id]
 
 
+func level_goals() -> Array[Dictionary]:
+	var goals: Array[Dictionary] = []
+	for item: String in _content.sawmill.makes:
+		goals.append({"skill": WorkshopSawmill.SKILL, "level": int(sawmill.recipe(item).get("level", 1)), "what": Content.item_name(item).to_lower()})
+	for thing: String in gears():
+		goals.append({"skill": WorkshopSawmill.SKILL, "level": int(gear_data(thing).get("level", 1)), "what": gear_data(thing).name.to_lower()})
+	return goals
+
+
 ## Something waits for you here.
 func has_news() -> bool:
 	return is_open() and (anvil.has_news() or has_wood_news())

@@ -529,7 +529,8 @@
         "gate_handle_1": {"at": [0, 85, 17, 17], "from": "placeholder"},
         "gate_handle_2": {"at": [18, 85, 17, 17], "from": "placeholder"},
         "gate_handle_3": {"at": [36, 85, 17, 17], "from": "placeholder"},
-        "gate": {"at": [56, 85, 13, 12], "from": "placeholder"}
+        "gate": {"at": [56, 85, 13, 12], "from": "placeholder"},
+        "levels_star": {"at": [70, 85, 13, 12], "from": "placeholder"}
       }
     },
     {

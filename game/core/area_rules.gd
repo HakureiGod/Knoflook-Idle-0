@@ -34,6 +34,11 @@ func status() -> String:
 	return ""
 
 
+## What levels open here, for the window with your levels: [{skill, level, what}].
+func level_goals() -> Array[Dictionary]:
+	return []
+
+
 ## Starts new work with what is there now. Take what a job costs here and never in run(), or an area
 ## could use something before another area has finished making it.
 func begin() -> void:

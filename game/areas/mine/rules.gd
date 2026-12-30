@@ -223,6 +223,13 @@ func tap_seconds() -> float:
 	return float(_content.tap_seconds) / pickaxe.speed() * events.slowness()
 
 
+func level_goals() -> Array[Dictionary]:
+	return [
+		{"skill": SKILL, "level": MineGate.needed_level(), "what": "for the gate at %d m" % gate.depth()},
+		{"skill": MineDeepGate.WOODCUTTING, "level": int(deep_gate.content().woodcutting), "what": "for the gate at %d m" % deep_gate.depth()},
+	]
+
+
 func status() -> String:
 	if caves.is_inside():
 		return "Side cave · %d m" % (caves.row() + 1)
