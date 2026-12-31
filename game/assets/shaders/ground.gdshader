@@ -11,6 +11,7 @@ uniform sampler2D shadows : filter_nearest, repeat_disable;  // red: something's
 uniform vec4 shadow_area;  // where that picture lies on the ground: corner and size, in metres
 uniform vec2 feet[MOST_WORKERS];  // where the Workers stand, in metres
 uniform int feet_count = 0;
+uniform vec2 moved = vec2(0.0);  // where a loose piece lies, in metres
 
 const float PIXELS_PER_METRE = 16.0;
 const vec3 SHADE = vec3(0.66, 0.76, 0.82);
@@ -19,7 +20,7 @@ const vec2 FOOT_SHADOW = vec2(0.56, 0.28);
 varying vec3 place;
 
 void vertex() {
-	place = VERTEX;
+	place = VERTEX + vec3(moved.x, 0.0, moved.y);
 }
 
 void fragment() {

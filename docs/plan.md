@@ -729,6 +729,31 @@ Chosen by Dennis on 27 December 2026:
     day, and at least one is something you have. There are 16 swaps; one of them needs Woodcutting 7.
   - Special: a find for your book (3000 gold, most often), a Worker ticket (6000), 15 dynamite or 5 goldleaves (1000).
 
+**The Willow marsh** (step 7, Dennis' answers of 31 December 2026). It comes in three parts.
+
+- **The way there:** a broken bridge over a stream, near the deep clearing. You bring planks and beams once and see it being
+  built. It needs Woodcutting 10, the same as the gate at 250 m.
+- **Three clearings:** a sunny meadow, a lake with islands, and a darker, misty end.
+- **Water:** you wade slowly through shallow water, with splashes, and walk around deep water.
+- **Willows bend:** the trunk swings back and forth after a hit. The flash comes faster and then slower, so you follow the
+  rhythm of the tree.
+- **The silver willow:** a second, tougher tree in the misty end. It is pale, shines a little at night and gives better wood.
+- **Workers** can chop there the same way as in the Greenwood, also while you are away.
+- **Willow wood is for** bendy things (baskets, so you pick more plants, and rope for later buildings), fishing rods (kept
+  for the Fishing area), better handles (pickaxe and axe swing faster), and the next levels of the Storehouse and Barracks.
+- **Plants and meals:** reed at the water, needed with willow for baskets and rope; the water lily, rare by day, for a strong
+  meal; mint and cress, common, for two new meals such as one that makes you walk faster; the night bloom, rare at night,
+  which shines blue over the water.
+- **Animals:** a frog that hops from lily pad to lily pad when it is scared; a heron that stands still in the water and looks
+  up often, the hardest one; an otter, only at night, that brings something shiny from the water.
+- **Lights at night:** small floating lights in the dark. Follow the right one to a sunken treasure; the wrong one leads you
+  in a circle.
+- **Drawings:** Claude makes a placeholder willow with hanging branches first. Dennis can draw over it later.
+- **Part 1, built (0.3.15-alpha): the place.** The bridge (40 oak planks and 8 oak beams, 8 seconds of building), the three
+  clearings, wading, both willows with their rhythm, Workers there, and willow planks from the Sawmill (Crafting 6 and 9).
+- **Part 2: willow things.** Baskets, rope, handles, plants, meals and the next building levels.
+- **Part 3: life.** The frog, the heron, the otter and the lights at night.
+
 ### Fishing
 
 The Workers’ boats are the point of this area, and your own fishing decides what they are allowed to catch.
@@ -988,7 +1013,7 @@ Dennis' answers of 27 December 2026 are under The areas, Forest. Each step start
 | 4. Sawmill and Crafting | Planks and beams by itself, axes, and what wood is for | You know why you want each kind of wood |
 | 5. The Base | The first clearing as your own place, with the Storehouse and Barracks; Worker tickets and the reel for tickets and big chests | You are proud of your clearing, and opening a ticket or a chest is exciting |
 | 6. More to find | In three parts: day and night with plants and a campfire; animals, ruins and shrines; the merchant | You find something every few minutes |
-| 7. Willow marsh | The second region, with its own trees | It feels like another place |
+| 7. Willow marsh | The second region, with its own trees, in three parts: the place; willow things; life | It feels like another place |
 | 8. The old tree | The boss of the Forest | You lose once, know why, and win later |
 | 9. The gate opens (until then it says that the way down is not ready, 0.3.7) | The beams and Woodcutting 10 open the gate at 250 m, and the Crystal Caves start | You always know what to do next |
 

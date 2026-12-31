@@ -2,6 +2,7 @@ class_name ForestEffects
 extends RefCounted
 ## What moves over the clearing: beams of sun, dust in the light, chips, leaves, logs that slide to you, and words.
 
+const DROPS: Array[Color] = [Color("d6eefc"), Color("8fd6de"), Color.WHITE]
 const FONT := preload("res://assets/fonts/clear_font.woff2")
 const FONT_SIZE := 9
 const GRAVITY := 260.0  # art pixels per second, twice
@@ -73,6 +74,12 @@ func leaves(kind: Dictionary, place: Vector2, high: float, wide: float, count: i
 	for number: int in count:
 		_add(place, Vector2(randf_range(-wide, wide), -high + randf_range(-9.0, 9.0)), Vector2(randf_range(-26.0, 26.0), randf_range(-34.0, 6.0)),
 			Color(kind.leaves[randi() % 3]), randi_range(2, 3), randf_range(0.9, 1.7), true)
+
+
+## Drops of water around your feet.
+func splash(place: Vector2, count: int) -> void:
+	for number: int in count:
+		_add(place, Vector2(randf_range(-7.0, 7.0), -2.0), Vector2(randf_range(-26.0, 26.0), randf_range(-62.0, -30.0)), DROPS[number % DROPS.size()], 1 + number % 2, 0.45, false)
 
 
 ## The tree lies here and breaks into logs. to: gives where whoever gets them is.

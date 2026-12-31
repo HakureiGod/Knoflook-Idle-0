@@ -16,28 +16,50 @@ const GRASS_OVER_BANK: Array[int] = [2, 2, 1, 2, 2, 2, 1, 1, 2, 2, 2, 2, 1, 2, 2
 const UNDER_GRASS := Color("24523b")
 
 var image: Image
+## From this column on the other colours count, or 0.
+var other_from := 0
 
 var _map: GroundMap
 var _size: Vector2
-var _light := _art("ground_path")
-var _corners := _art("ground_corners")
-var _grass := _art("grass_thick")
-var _decor := _art("grass_decor")
+var _light: Image
+var _corners: Image
+var _grass: Image
+var _decor: Image
 
 
 ## colors: other greens for this place, {from: to} as hex.
-func _init(map: GroundMap, colors := {}) -> void:
+func _init(map: GroundMap, colors := {}, other_colors := {}, from_column := 0) -> void:
 	_map = map
-	if not colors.is_empty():
-		for picture: Image in [_light, _corners, _grass, _decor]:
-			_recolor(picture, colors)
+	other_from = from_column
 	var luck := RandomNumberGenerator.new()
 	luck.seed = 7
 	var height := map.rows * TILE
 	image = Image.create_empty(map.columns * TILE, height + BANK_HEIGHT, false, Image.FORMAT_RGBA8)
 	_size = Vector2(image.get_size())
+	_take(colors)
+	_paint(luck, 0, other_from if other_from > 0 else map.columns)
+	_paint_bank(height, 0)
+	if other_from > 0:
+		_take(other_colors)
+		_paint(luck, other_from, map.columns)
+		_paint_bank(height, 1)
+
+
+## The grass in these colours.
+func _take(colors: Dictionary) -> void:
+	_light = _art("ground_path")
+	_corners = _art("ground_corners")
+	_grass = _art("grass_thick")
+	_decor = _art("grass_decor")
+	if not colors.is_empty():
+		for picture: Image in [_light, _corners, _grass, _decor]:
+			_recolor(picture, colors)
+
+
+func _paint(luck: RandomNumberGenerator, from: int, until: int) -> void:
+	var map := _map
 	for row: int in map.rows:
-		for column: int in map.columns:
+		for column: int in range(from, until):
 			var at := Vector2i(column, row) * TILE
 			if map.ground_at(column, row) == GroundMap.LIGHT_GRASS:
 				_paint_light(column, row)
@@ -46,7 +68,6 @@ func _init(map: GroundMap, colors := {}) -> void:
 				_paint_tile(_decor, Vector2i(tile % 3, tile / 3), at)
 			else:
 				_paint_tile(_grass, Vector2i.ZERO, at)
-	_paint_bank(height)
 
 
 ## Gives the greens of this place to a picture. A color that is almost the same changes too.
@@ -66,13 +87,18 @@ func square(column: int, row: int) -> Rect2:
 	return Rect2(Vector2(column, row) * TILE / _size, Vector2(TILE, TILE) / _size)
 
 
-func bank() -> Rect2:
-	return Rect2(0.0, _map.rows * TILE / _size.y, TILE / _size.x, BANK_HEIGHT / _size.y)
+func bank(column: int) -> Rect2:
+	return Rect2(_side(column) * TILE / _size.x, _map.rows * TILE / _size.y, TILE / _size.x, BANK_HEIGHT / _size.y)
 
 
 ## One spot of plain grass, for the land around the map.
-func plain_grass() -> Rect2:
-	return Rect2(Vector2(0.5, _map.rows * TILE + 0.5) / _size, Vector2.ZERO)
+func plain_grass(column: int) -> Rect2:
+	return Rect2(Vector2(_side(column) * TILE + 0.5, _map.rows * TILE + 0.5) / _size, Vector2.ZERO)
+
+
+## 1 where the other colours are.
+func _side(column: int) -> int:
+	return 1 if other_from > 0 and column >= other_from else 0
 
 
 ## The tiles lie 17 pixels apart on their sheets: 16 and a gap of 1.
@@ -101,12 +127,12 @@ func _is_light(column: int, row: int) -> bool:
 	return _map.ground_at(column, row) == GroundMap.LIGHT_GRASS
 
 
-func _paint_bank(top: int) -> void:
-	image.blit_rect(_art("pit_wall"), Rect2i(0, 0, TILE, BANK_HEIGHT), Vector2i(0, top))
+func _paint_bank(top: int, side: int) -> void:
+	image.blit_rect(_art("pit_wall"), Rect2i(0, 0, TILE, BANK_HEIGHT), Vector2i(side * TILE, top))
 	for x: int in TILE:
 		var hanging := GRASS_OVER_BANK[x]
-		image.blit_rect(_grass, Rect2i(x, 0, 1, hanging), Vector2i(x, top))
-		image.set_pixel(x, top + hanging, UNDER_GRASS)
+		image.blit_rect(_grass, Rect2i(x, 0, 1, hanging), Vector2i(side * TILE + x, top))
+		image.set_pixel(side * TILE + x, top + hanging, UNDER_GRASS)
 
 
 func _art(picture: String) -> Image:

@@ -143,6 +143,17 @@ func _ready() -> void:
 		var forest: ForestRules = Session.game.area("forest")
 		forest.plants.grow("moonflower" if forest.day.is_night() else "goldleaf")
 		_message.text = "It sparkles in the Forest")
+	%Marsh.pressed.connect(func() -> void:
+		var forest: ForestRules = Session.game.area("forest")
+		forest.skills.add(ForestRules.SKILL, maxi(0, Skills.total_for(forest.bridge.level()) - forest.skills.experience(ForestRules.SKILL)))
+		for tree: Dictionary in forest.trees:
+			if tree.kind == ForestRules.FALLEN:
+				tree.stage = ForestRules.Stage.GONE
+				tree.grows_in = INF
+		for item: String in forest.bridge.cost():
+			Session.game.bag.add(item, int(forest.bridge.cost()[item]))
+		forest.stand_at(ForestBridge.place() - Vector2(6.0, 0.0))
+		_message.text = "At the old bridge, with wood")
 	%Animal.pressed.connect(func() -> void:
 		var animals: ForestAnimals = Session.game.area("forest").animals
 		animals.now = {}

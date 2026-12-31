@@ -60,7 +60,7 @@ func test_the_clearing_is_whole() -> void:
 			continue
 		check_equal(you.tree, tree, "tree %d can be reached" % tree)
 		var steps := 0
-		while not you.is_chopping and steps < 2000:
+		while not you.is_chopping and steps < 4000:
 			you.pass_time(STEP)
 			check(_is_free(paths, you.at), "never through something solid")
 			steps += 1
@@ -216,6 +216,8 @@ func _open_paths(rules: ForestRules) -> void:
 	for tree: int in rules.trees.size():
 		if rules.is_fallen(tree):
 			rules.chop(tree, 99.0)
+	rules.bridge.left = 0.1
+	rules.bridge.run(0.2)
 
 
 func test_saving() -> void:

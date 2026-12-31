@@ -32,7 +32,7 @@ func pass_time(delta: float) -> void:
 		var person := _people[who]
 		person.walked_for = person.walked_for + delta if shown.is_walking else 0.0
 		var hop := absf(sin(person.walked_for * PI * HOPS)) * HOP
-		person.batch.move(0, Vector3(shown.at.x, hop, shown.at.y))
+		person.batch.move(0, Vector3(shown.at.x, hop - _rules.depth_at(shown.at), shown.at.y))
 		person.batch.show_picture(0, ForestPictures.pose_name(_pose(shown), shown.faces_right))
 
 

@@ -6,16 +6,22 @@ extends RefCounted
 const GRASS := "."
 const LIGHT_GRASS := ","
 const WATER := "~"
+## Water you can wade through.
+const SHALLOW := "-"
+## Water with a bridge over it.
+const BRIDGE := "="
+const WET: Array[String] = [WATER, SHALLOW, BRIDGE]
 
 ## What each letter in "things" stands for: the pictures it can use.
 const THINGS: Dictionary[String, String] = {
 	"o": "oak_tree", "u": "bush", "g": "grass", "r": "forest_rock", "c": "forest_rock_cracked",
 	"s": "oak_stump", "k": "small_rock", "T": "oak_tree", "D": "oak_tree",
+	"w": "willow_tree", "W": "willow_tree", "V": "willow_tree", "e": "reed", "l": "lily",
 }
 ## Trees you can chop. The others are the edge of the forest.
-const CHOPPED: Array[String] = ["T", "D"]
+const CHOPPED: Array[String] = ["T", "D", "W", "V"]
 ## You can't walk through these.
-const SOLID: Array[String] = ["o", "u", "r", "c", "s", "T", "D"]
+const SOLID: Array[String] = ["o", "u", "r", "c", "s", "T", "D", "w", "W", "V"]
 
 var columns: int = 0
 var rows: int = 0
@@ -60,7 +66,12 @@ func can_walk(column: int, row: int) -> bool:
 		and thing_at(column, row) not in SOLID)
 
 
-## For every square, how many squares it is from the shore (0 on land), row by row.
+## If this square is drawn as water.
+func is_wet(column: int, row: int) -> bool:
+	return ground_at(column, row) in WET
+
+
+## For every square, how many squares it is from the shore (0 on land and in shallow water), row by row.
 func shore_distance() -> PackedInt32Array:
 	var distance := PackedInt32Array()
 	distance.resize(columns * rows)
@@ -68,7 +79,7 @@ func shore_distance() -> PackedInt32Array:
 	var queue: Array[Vector2i] = []
 	for row: int in rows:
 		for column: int in columns:
-			if ground_at(column, row) != WATER:
+			if ground_at(column, row) not in [WATER, BRIDGE]:
 				distance[row * columns + column] = 0
 				queue.append(Vector2i(column, row))
 	var next := 0

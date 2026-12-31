@@ -231,7 +231,7 @@ func _pace(who: Worker) -> float:
 
 
 func _speed(who: Worker) -> float:
-	return float(_content.walk_speed) * (float(_content.away_pace) if is_away else 1.0)
+	return float(_content.walk_speed) * (float(_content.away_pace) if is_away else _rules.pace_at(_states[who].at))
 
 
 func _log(who: Worker) -> String:

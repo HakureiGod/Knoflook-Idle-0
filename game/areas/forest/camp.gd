@@ -6,8 +6,8 @@ const SIGN_SIZE := Vector2(34, 40)
 const STEP := 6.0  # art pixels: a building grows from the ground in steps like this
 ## {items, at: from the middle of the Storehouse, in metres}
 const PILES: Array[Dictionary] = [
-	{"items": ["oak_log", "blue_oak_log"], "at": Vector2(3.0, 0.1), "wide": 9, "high": 6},
-	{"items": ["oak_plank", "blue_oak_plank", "oak_beam", "blue_oak_beam"], "at": Vector2(-3.2, 0.1), "wide": 12, "high": 5},
+	{"items": ["oak_log", "blue_oak_log", "willow_log", "silver_willow_log"], "at": Vector2(3.0, 0.1), "wide": 9, "high": 6},
+	{"items": ["oak_plank", "blue_oak_plank", "willow_plank", "silver_willow_plank", "oak_beam", "blue_oak_beam"], "at": Vector2(-3.2, 0.1), "wide": 12, "high": 5},
 ]
 ## How many you have for one, three, six and ten things on a pile.
 const MANY: Array[int] = [1, 30, 200, 1000]

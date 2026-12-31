@@ -36,6 +36,7 @@ var golden: ForestGolden
 var ruins: ForestRuins
 var shrine: ForestShrine
 var merchant: ForestMerchant
+var bridge: ForestBridge
 var helpers: ForestHelpers
 ## The tree you chop or walk to, or -1.
 var your_tree := -1
@@ -62,6 +63,8 @@ func set_up() -> void:
 	for path: Dictionary in _content.closed_paths:
 		_add(path.id, FALLEN, Vector2(path.at[0], path.at[1]), float(path.health), int(path.level))
 	you_at = start()
+	bridge = ForestBridge.new(self)
+	bridge.finished.connect(func() -> void: bridge.close_on(paths()))
 	helpers = ForestHelpers.new(self)
 	axe.gear = gear
 	plants = ForestPlants.new(self)
@@ -92,6 +95,7 @@ func level_goals() -> Array[Dictionary]:
 		for place: Dictionary in _content.clearings:
 			if place.get("behind", "") == path.id:
 				goals.append({"skill": SKILL, "level": int(path.level), "what": "the path to %s" % place.name.to_lower()})
+	goals.append({"skill": SKILL, "level": bridge.level(), "what": "the old bridge"})
 	return goals
 
 
@@ -108,8 +112,15 @@ func paths() -> ForestPaths:
 				_paths.close(_fallen_area(number), is_standing(number))
 		for area: Rect2 in built_on():
 			_paths.close(area, true)
+		bridge.close_on(_paths)
 		_make_room()
 	return _paths
+
+
+## For the test menu, after the paths are open.
+func stand_at(place: Vector2) -> void:
+	_paths = null
+	you_at = place
 
 
 ## The merchant stands there by day only.
@@ -167,15 +178,18 @@ func is_clearing_open(clearing_id: String) -> bool:
 
 
 func is_path_open(path_id: String) -> bool:
+	if path_id == ForestBridge.ID:
+		return bridge.is_whole
 	return trees.any(func(tree: Dictionary) -> bool: return tree.id == path_id and tree.stage == Stage.GONE)
 
 
 func trees_in(clearing_id: String) -> Array[int]:
 	if not _trees_in.has(clearing_id):
 		var data := clearing(clearing_id)
+		var area := Rect2(data.area[0], data.area[1], data.area[2] - data.area[0], data.area[3] - data.area[1])
 		var found: Array[int] = []
 		for number: int in trees.size():
-			if not is_fallen(number) and trees[number].foot.y >= float(data.from) and trees[number].foot.y < float(data.until):
+			if not is_fallen(number) and area.has_point(trees[number].foot):
 				found.append(number)
 		_trees_in[clearing_id] = found
 	return _trees_in[clearing_id]
@@ -188,6 +202,21 @@ func kinds_in(clearing_id: String) -> Array[String]:
 		if trees_in(clearing_id).any(func(tree: int) -> bool: return trees[tree].kind == kind):
 			found.push_front(kind)
 	return found
+
+
+## You stand in water there, and go slower.
+func is_wading(at: Vector2) -> bool:
+	return map.ground_at(floori(at.x), floori(at.y)) == GroundMap.SHALLOW
+
+
+## How fast you can walk there, next to dry land.
+func pace_at(at: Vector2) -> float:
+	return float(_content.wading) if is_wading(at) else 1.0
+
+
+## How deep your feet are under the ground there, in metres.
+func depth_at(at: Vector2) -> float:
+	return float(_content.marsh.sinks) if is_wading(at) else 0.0
 
 
 func tree_data(tree: int) -> Dictionary:
@@ -314,6 +343,7 @@ func stop_counting() -> Dictionary:
 
 func seconds_to_next() -> float:
 	var next := minf(helpers.seconds_to_next(), base.seconds_to_next())
+	next = minf(next, bridge.seconds_to_next())
 	next = minf(next, minf(day.seconds_to_turn(), plants.seconds_to_next()))
 	for tree: Dictionary in trees:
 		if tree.stage in [Stage.STUMP, Stage.YOUNG]:
@@ -328,6 +358,7 @@ func run(seconds: float) -> void:
 	day.run(seconds)
 	ruins.run(seconds)
 	golden.run(seconds)
+	bridge.run(seconds)
 	for number: int in trees.size():
 		var tree := trees[number]
 		if tree.stage in [Stage.BIG, Stage.GONE]:
@@ -344,38 +375,10 @@ func run(seconds: float) -> void:
 		grown.emit(number)
 
 
-## {trees: {id: [stage, health, grows_in]} of the ones that are not whole, sharpened, you, day: seconds since the morning,
-## plants, ruins, shrine, golden: the golden deer, merchant}
 func to_data() -> Dictionary:
-	var changed := {}
-	for tree: Dictionary in trees:
-		if tree.stage == Stage.GONE:
-			changed[tree.id] = [tree.stage, 0.0, 0.0]
-		elif tree.stage != Stage.BIG or tree.health < tree.most:
-			changed[tree.id] = [tree.stage, tree.health, tree.grows_in]
-	return {"trees": changed, "sharpened": axe.sharpened, "you": [you_at.x, you_at.y],
-		"day": day.time, "plants": plants.to_data(),
-		"ruins": ruins.to_data(), "shrine": shrine.to_data(), "golden": golden.to_data(),
-		"merchant": merchant.to_data()}
+	return ForestSave.to_data(self)
 
 
 func from_data(data: Dictionary) -> void:
-	axe.check()
-	axe.sharpened = int(data.get("sharpened", 0))
 	_paths = null
-	var you: Array = data.get("you", [])
-	if you.size() == 2:
-		you_at = Vector2(you[0], you[1])
-	# In 0.3.0 this was a list, for the one clearing there was. Its trees are all whole now.
-	var saved: Dictionary = data.trees if data.get("trees") is Dictionary else {}
-	for tree: Dictionary in trees:
-		if saved.has(tree.id):
-			tree.stage = int(saved[tree.id][0]) as Stage
-			tree.health = float(saved[tree.id][1])
-			tree.grows_in = INF if tree.stage == Stage.GONE else float(saved[tree.id][2])
-	day.time = clampf(float(data.get("day", 0.0)), 0.0, day.length() - 1.0)
-	plants.from_data(data.get("plants"))
-	ruins.from_data(data.get("ruins", {}))
-	shrine.from_data(data.get("shrine", {}))
-	golden.from_data(data.get("golden", {}))
-	merchant.from_data(data.get("merchant", {}))
+	ForestSave.from_data(self, data)

@@ -27,6 +27,12 @@ const POSES: Dictionary[String, float] = {"rest": 38.0, "up_1": 14.0, "up_2": -4
 ## How far you bend down for a plant.
 const PICK_LEANS := deg_to_rad(24.0)
 const FLASH := Color.WHITE
+## How far the top of a bending tree goes to the side, in art pixels.
+const BENT: Array[int] = [3, 6, 9]
+## The willows around are darker than the ones you can chop.
+const WILLOWS_AROUND: Array[Dictionary] = [
+	{"b9d455": "93c052", "86b043": "689a42", "557f3a": "42703c", "35583a": "2c4f3c"},
+	{"b9d455": "7fb45c", "86b043": "578e4e", "557f3a": "386a48", "35583a": "274a44"}]
 const FLASH_BIG := Color("ffd23f")
 
 static var _trees: SpriteSheet
@@ -38,9 +44,13 @@ static func scenery(look: Dictionary) -> SpriteSheet:
 	if _scenery:
 		return _scenery
 	var pictures: Dictionary = {}
-	for number: int in look.leaves.size():
-		pictures[StringName("oak_tree_%d" % number)] = colored("oak_tree", look.leaves[number])
-		pictures[StringName("bush_%d" % number)] = Outline.around(colored("bush", look.leaves[number]), Color.BLACK)
+	var greens: Array = look.leaves + look.marsh_leaves
+	for number: int in greens.size():
+		pictures[StringName("oak_tree_%d" % number)] = colored("oak_tree", greens[number])
+		pictures[StringName("bush_%d" % number)] = Outline.around(colored("bush", greens[number]), Color.BLACK)
+		pictures[StringName("willow_tree_%d" % number)] = with_wood(Art.picture("willow_tree"), WILLOWS_AROUND[number % 2])
+		pictures[StringName("reed_%d" % number)] = Art.picture("reed_%d" % (number % 2 + 1))
+		pictures[StringName("lily_%d" % number)] = Art.picture("lily_%d" % (number % 2 + 1))
 	for id: String in PLAIN:
 		pictures[StringName(id)] = Art.picture(id)
 	_scenery = SpriteSheet.new(pictures)
@@ -54,7 +64,8 @@ static func trees() -> SpriteSheet:
 	var kinds: Dictionary = AreaList.content("forest").trees
 	var pictures: Dictionary = {}
 	for kind: String in kinds:
-		var whole := with_wood(colored("oak_tree", kinds[kind].leaves), kinds[kind].wood)
+		var own: String = kinds[kind].get("picture", "")
+		var whole := Art.picture("%s_tree" % own) if own != "" else with_wood(colored("oak_tree", kinds[kind].leaves), kinds[kind].wood)
 		var image := whole.get_image()
 		var foot := Vector2(image.get_width() / 2.0, image.get_height() - 2.0)
 		if kind == ForestRules.FALLEN:
@@ -62,8 +73,11 @@ static func trees() -> SpriteSheet:
 			pictures[of(kind, "big")] = turned(image, image.get_size() / 2.0, PI / 2.0, LYING_SIZE, LYING_SIZE / 2.0)
 			continue
 		pictures[of(kind, "big")] = whole
-		pictures[of(kind, "young")] = with_wood(colored("oak_tree_young", kinds[kind].leaves), kinds[kind].wood)
-		pictures[of(kind, "stump")] = with_wood(Art.picture("oak_tree_stump"), kinds[kind].wood)
+		pictures[of(kind, "young")] = Art.picture("%s_young" % own) if own != "" else with_wood(colored("oak_tree_young", kinds[kind].leaves), kinds[kind].wood)
+		pictures[of(kind, "stump")] = Art.picture("%s_stump" % own) if own != "" else with_wood(Art.picture("oak_tree_stump"), kinds[kind].wood)
+		for number: int in BENT.size() if kinds[kind].has("beats") else 0:
+			for side: int in [-1, 1]:
+				pictures[of(kind, bent_name(number + 1, side))] = bent(image, BENT[number] * side)
 		for number: int in FALLS.size():
 			for side: int in [-1, 1]:
 				pictures[of(kind, falling(number, side))] = turned(image, foot, deg_to_rad(FALLS[number] * side), FALL_SIZE,
@@ -92,6 +106,22 @@ static func with_wood(picture: Texture2D, wood: Dictionary) -> Texture2D:
 	for from: String in wood:
 		colors[Color(from)] = Color(wood[from])
 	return picture if colors.is_empty() else Recolor.made(picture, colors)
+
+
+## far: 1 for a little, up to how many there are in BENT.
+static func bent_name(far: int, side: int) -> String:
+	return "bent_%d_%s" % [far, "right" if side > 0 else "left"]
+
+
+## Every row goes further to the side the higher it is, so the foot stays where it is.
+static func bent(image: Image, far: int) -> ImageTexture:
+	var most := absi(far)
+	var found := Image.create_empty(image.get_width() + most * 2, image.get_height(), false, Image.FORMAT_RGBA8)
+	image.convert(Image.FORMAT_RGBA8)
+	for y: int in image.get_height():
+		var high := 1.0 - float(y) / image.get_height()
+		found.blit_rect(image, Rect2i(0, y, image.get_width(), 1), Vector2i(most + roundi(far * pow(high, 1.4)), y))
+	return ImageTexture.create_from_image(found)
 
 
 static func falling(number: int, side: int) -> String:

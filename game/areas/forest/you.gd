@@ -116,8 +116,9 @@ func pass_time(delta: float) -> void:
 	struck_for += delta
 	_pick(delta)
 	if is_walking():
-		_walked_for += delta * pace
-		_walk(float(AreaList.content("forest").walk_speed) * pace * delta)
+		var here := pace * _rules.pace_at(at)
+		_walked_for += delta * here
+		_walk(float(AreaList.content("forest").walk_speed) * here * delta)
 	elif is_chopping:
 		if not _rules.is_standing(tree):
 			_stop()
@@ -168,7 +169,7 @@ func _start_chopping() -> void:
 		return
 	faces_right = _rules.trees[tree].foot.x > at.x
 	is_chopping = true
-	swing.start()
+	swing.start(_rules.tree_data(tree).get("beats", [1.0]))
 	arrived.emit(tree)
 
 

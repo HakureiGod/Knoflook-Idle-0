@@ -22,14 +22,26 @@ var _tool := SurfaceTool.new()
 
 ## Every look of it, for the light.
 var looks: Array[ShaderMaterial] = [_land_look]
+var _water_look: ShaderMaterial
 
 
-## colors: other greens for this place, {from: to} as hex.
-func _init(map: GroundMap, colors := {}) -> void:
+## How far the water lies below the land, in metres.
+var _low := WATER_DEPTH
+
+
+## colors: other greens for this place, {from: to} as hex. other_from: from this column on it has other_colors.
+func _init(map: GroundMap, colors := {}, other_colors := {}, other_from := 0, low := WATER_DEPTH) -> void:
 	_map = map
-	_picture = GroundPicture.new(map, colors)
+	_low = low
+	_picture = GroundPicture.new(map, colors, other_colors, other_from)
 	_add_land()
 	_add_water()
+
+
+## The colours of shallow and deep water.
+func set_water(shallow: Vector3, deep: Vector3) -> void:
+	_water_look.set_shader_parameter("shallow", shallow)
+	_water_look.set_shader_parameter("water", deep)
 
 
 ## The shadows of everything that stands still.
@@ -42,16 +54,16 @@ func set_shadows(shadows: GroundShadows) -> void:
 func set_feet(feet: PackedVector2Array) -> void:
 	var all := feet.duplicate()
 	all.resize(MOST_WORKERS)
-	_land_look.set_shader_parameter("feet", all)
-	_land_look.set_shader_parameter("feet_count", mini(feet.size(), MOST_WORKERS))
+	for look: ShaderMaterial in looks:
+		look.set_shader_parameter("feet", all)
+		look.set_shader_parameter("feet_count", mini(feet.size(), MOST_WORKERS))
 
 
 func _add_land() -> void:
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for row: int in _map.rows:
 		for column: int in _map.columns:
-			var ground := _map.ground_at(column, row)
-			if ground == GroundMap.WATER:
+			if _map.is_wet(column, row):
 				_add_banks(column, row)
 				continue
 			_flat(Rect2(column, row, 1.0, 1.0), _picture.square(column, row))
@@ -65,33 +77,38 @@ func _add_land() -> void:
 func _add_banks(column: int, row: int) -> void:
 	var left := float(column)
 	var back := float(row)
-	if _map.ground_at(column, row - 1) != GroundMap.WATER:
-		_wall(Vector2(left, back), Vector2(left + 1.0, back), WATER_DEPTH, _picture.bank())
-	if _map.ground_at(column - 1, row) != GroundMap.WATER:
-		_wall(Vector2(left, back + 1.0), Vector2(left, back), WATER_DEPTH, _picture.bank())
-	if _map.ground_at(column + 1, row) != GroundMap.WATER:
-		_wall(Vector2(left + 1.0, back), Vector2(left + 1.0, back + 1.0), WATER_DEPTH, _picture.bank())
+	var bank := _picture.bank(column)
+	bank.size.y *= _low / WATER_DEPTH
+	if not _map.is_wet(column, row - 1):
+		_wall(Vector2(left, back), Vector2(left + 1.0, back), _low, bank)
+	if not _map.is_wet(column - 1, row):
+		_wall(Vector2(left, back + 1.0), Vector2(left, back), _low, bank)
+	if not _map.is_wet(column + 1, row):
+		_wall(Vector2(left + 1.0, back), Vector2(left + 1.0, back + 1.0), _low, bank)
 
 
 func _add_field_around() -> void:
-	var grass := _picture.plain_grass()
-	var wide := _map.columns + FIELD_AROUND * 2.0
-	_flat(Rect2(-FIELD_AROUND, -FIELD_AROUND, wide, FIELD_AROUND), grass)
-	_flat(Rect2(-FIELD_AROUND, _map.rows, wide, FIELD_AROUND), grass)
+	var grass := _picture.plain_grass(0)
+	var other := _picture.plain_grass(_map.columns - 1)
+	var turns := float(_picture.other_from if _picture.other_from > 0 else _map.columns)
+	for z: float in [-FIELD_AROUND, float(_map.rows)]:
+		_flat(Rect2(-FIELD_AROUND, z, FIELD_AROUND + turns, FIELD_AROUND), grass)
+		_flat(Rect2(turns, z, _map.columns - turns + FIELD_AROUND, FIELD_AROUND), other)
 	_flat(Rect2(-FIELD_AROUND, 0.0, FIELD_AROUND, _map.rows), grass)
-	_flat(Rect2(_map.columns, 0.0, FIELD_AROUND, _map.rows), grass)
+	_flat(Rect2(_map.columns, 0.0, FIELD_AROUND, _map.rows), other)
 
 
 func _add_water() -> void:
 	var distance := _map.shore_distance()
-	var depth := Image.create_empty(_map.columns, _map.rows, false, Image.FORMAT_R8)
+	var depth := Image.create_empty(_map.columns, _map.rows, false, Image.FORMAT_RGB8)
 	var wet := Rect2i()
 	for row: int in _map.rows:
 		for column: int in _map.columns:
-			if _map.ground_at(column, row) != GroundMap.WATER:
+			if not _map.is_wet(column, row):
+				depth.set_pixel(column, row, Color(0.0, 0.0, 1.0))
 				continue
 			var deep := maxi(0, distance[row * _map.columns + column] - 1) / DEEPEST
-			depth.set_pixel(column, row, Color(minf(1.0, deep), 0.0, 0.0))
+			depth.set_pixel(column, row, Color(minf(1.0, deep), 1.0 if _map.ground_at(column, row) == GroundMap.SHALLOW else 0.0, 0.0))
 			var here := Rect2i(column, row, 1, 1)
 			wet = wet.merge(here) if wet.has_area() else here
 	if not wet.has_area():
@@ -102,8 +119,9 @@ func _add_water() -> void:
 	look.shader = WATER_SHADER
 	look.set_shader_parameter("depth_map", ImageTexture.create_from_image(depth))
 	looks.append(look)
+	_water_look = look
 	look.set_shader_parameter("map_size", Vector2(_map.columns, _map.rows))
-	_show(_tool.commit(), look, -WATER_DEPTH)
+	_show(_tool.commit(), look, -_low)
 
 
 func _show(mesh: Mesh, look: ShaderMaterial, height: float) -> void:

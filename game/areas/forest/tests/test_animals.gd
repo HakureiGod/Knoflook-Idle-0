@@ -20,6 +20,8 @@ func _open_paths(forest: ForestRules) -> void:
 	for tree: int in forest.trees.size():
 		if forest.is_fallen(tree):
 			forest.chop(tree, 999.0)
+	forest.bridge.left = 0.1
+	forest.bridge.run(0.2)
 
 
 ## Walks up to the animal. careful: stands still when it looks. Returns if you got the gift.

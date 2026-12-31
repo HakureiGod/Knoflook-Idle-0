@@ -6,6 +6,7 @@ const STEP := 0.5
 ## How close you come to the middle of something solid, in metres.
 const ROOM := 0.62
 const LIGHT_GRASS := ","
+const OPEN: Array[String] = [LIGHT_GRASS, GroundMap.SHALLOW, GroundMap.BRIDGE]
 const NEAREST := 14  # steps to look around for a free place
 
 var _grid := AStarGrid2D.new()
@@ -109,10 +110,10 @@ func _is_free(map: GroundMap, at: Vector2) -> bool:
 	var square := Vector2i(at.floor())
 	if map.ground_at(square.x, square.y) == GroundMap.WATER or not Rect2(1.0, 1.0, map.columns - 2.0, map.rows - 2.0).has_point(at):
 		return false
-	# Only on the light grass and right beside it, so you never get lost behind the trees.
+	# Only on the light grass, in shallow water and right beside it, so you never get lost behind the trees.
 	var is_light := false
 	for side: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-		is_light = is_light or map.ground_at(square.x + side.x, square.y + side.y) == LIGHT_GRASS
+		is_light = is_light or map.ground_at(square.x + side.x, square.y + side.y) in OPEN
 	if not is_light:
 		return false
 	for y: int in range(-1, 2):

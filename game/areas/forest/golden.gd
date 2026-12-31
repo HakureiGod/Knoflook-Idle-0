@@ -49,7 +49,7 @@ func start(you: Vector2) -> bool:
 		if way.is_empty() or not way[-1].is_equal_approx(goal):
 			continue
 		var far := ForestPaths.length(you, way)
-		if far > best:
+		if far > best and far <= float(_content.longest):
 			best = far
 			_way = way
 	if best < STEP:

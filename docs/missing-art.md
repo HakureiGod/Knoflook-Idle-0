@@ -45,7 +45,11 @@ In the game: **Your art** on the start screen.
 
 | What | Now |
 | --- | --- |
-| Willow marsh: its own tree | The oak, recoloured |
+| Willow: big, young, stump | A placeholder of 46 x 56, 24 x 29 and 20 x 15 (sheet `marsh.png`) |
+| Silver willow: big, young, stump | The same in other colours (sheet `marsh.png`) |
+| Willow and silver willow logs and planks | The oak ones in other colours (sheet `marsh.png`) |
+| Reed (2), water lily pads (2) | A placeholder of 14 x 22 and 15 x 7 (sheet `marsh.png`) |
+| The bridge: a plank from above (2) and a post | A placeholder of 8 x 34 and 7 x 19 (sheet `marsh.png`) |
 | Rabbit, pheasant, deer, hedgehog, fox, golden deer: eating (2), looking up, running (2) | A placeholder, from 18 to 34 wide (sheet `animals.png`) |
 | Feather, antler, quill, clover | A placeholder of about 12 x 12 (sheet `animals.png`) |
 | The cart of the merchant, with a bell, wheels turning (2) | A placeholder of 48 x 36 (sheet `trader.png`); he himself is yours |

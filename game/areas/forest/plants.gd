@@ -8,7 +8,7 @@ signal picked(plant: Dictionary, count: int)
 
 const APART := 3.0  # metres
 const TRIES := 40
-const TREES: Array[String] = ["o", "T", "D"]
+const TREES: Array[String] = ["o", "w", "T", "D", "W", "V"]
 const HIDDEN := 3  # metres behind a tree where you see nothing
 
 ## {kind, at: in metres}
@@ -71,6 +71,8 @@ func most() -> int:
 
 ## You can walk there now.
 func is_reached(at: Vector2) -> bool:
+	if at.x > ForestBridge.place().x:
+		return _rules.bridge.is_whole
 	for path: Dictionary in AreaList.content("forest").closed_paths:
 		if at.y < float(path.at[1]) + 1.5 and not _rules.is_path_open(path.id):
 			return false

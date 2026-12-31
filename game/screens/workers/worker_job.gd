@@ -65,6 +65,8 @@ func _add_orders() -> void:
 	for clearing: Dictionary in _forest.clearings():
 		var is_open := _forest.is_clearing_open(clearing.id)
 		_choice(places, clearing.name if is_open else "Closed", order.clearing == clearing.id, _tell.bind("clearing", clearing.id)).disabled = not is_open
+		if not is_open:
+			break  # what lies behind it, you find out later
 	var all := _forest.kinds_in(order.clearing)
 	if all.size() > 1:
 		WorkersList.add_text(self, "Which trees", WorkersList.NAME_COLOR)

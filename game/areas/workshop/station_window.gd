@@ -13,7 +13,8 @@ var _title := ""
 ## A line about your skill, or null.
 var _skill: Label
 var _chosen := ""
-var _kinds := HBoxContainer.new()
+## Three in a row, so they fit on a narrow phone.
+var _kinds := GridContainer.new()
 var _name: Label
 var _cost := HBoxContainer.new()
 var _about: Label
@@ -32,7 +33,10 @@ func _init(rules: WorkshopRules, station: WorkshopStation, title: String, take_o
 	if station is WorkshopSawmill:
 		_skill = add_text("")
 		_skill.add_theme_color_override("font_color", HEAD_COLOR)
-	_kinds.add_theme_constant_override("separation", 2 * pixel)
+	_kinds.columns = 3 if station.makes().size() > 4 else station.makes().size()
+	_kinds.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for way: String in ["h_separation", "v_separation"]:
+		_kinds.add_theme_constant_override(way, 2 * pixel)
 	lines.add_child(_kinds)
 	_name = add_text("")
 	_name.add_theme_color_override("font_color", HEAD_COLOR)
@@ -42,7 +46,7 @@ func _init(rules: WorkshopRules, station: WorkshopStation, title: String, take_o
 	_about.add_theme_color_override("font_color", SOFT_COLOR)
 	var row := HBoxContainer.new()
 	lines.add_child(row)
-	for box: HBoxContainer in [_kinds, _cost, row]:
+	for box: HBoxContainer in [_cost, row]:
 		box.alignment = BoxContainer.ALIGNMENT_CENTER
 	for count: int in COUNTS + [station.most()]:
 		var add := Button.new()

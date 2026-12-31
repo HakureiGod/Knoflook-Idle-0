@@ -9,6 +9,9 @@ const FALL_FOR := 0.85  # seconds
 const LIES_FOR := 0.28
 const SHAKE_FOR := 0.22
 const POP_FOR := 0.3
+## A willow swings back and forth after a hit.
+const BENDS_FOR := 1.3
+const BENDS := 1.7  # per second
 const PIXEL := 1.0 / 16.0
 const OUT_OF_SIGHT := Vector3(-500.0, 0.0, -500.0)
 const VIEW_SPEED := 5.0
@@ -40,6 +43,8 @@ var places: ForestPlaces
 var merchant: ForestMerchantShow
 var animals: ForestAnimalShow
 var light: ForestLight
+var bridge: ForestBridgeShow
+var mist: ForestMist
 ## For each tree: {falls_for, side, shakes_for, pops_for}. A tree that doesn't fall has a falls_for of -1.
 var _moves: Array[Dictionary] = []
 
@@ -48,9 +53,12 @@ func _init(rules: ForestRules, you: ForestYou) -> void:
 	_rules = rules
 	_you = you
 	light = ForestLight.new(rules)
-	_ground = Ground.new(rules.map, _look.ground)
+	var marsh: Dictionary = AreaList.content("forest").marsh
+	_ground = Ground.new(rules.map, _look.ground, _look.marsh_ground, int(marsh.from), float(marsh.water_low))
+	_ground.set_water(ForestDay.to_vector(marsh.water), ForestDay.to_vector(marsh.deep))
+	mist = ForestMist.new(_look.mist)
 	add_child(_ground)
-	_still = Scenery.new(rules.map).items
+	_still = Scenery.new(rules.map, float(marsh.water_low)).items
 	_add_scenery()
 	_trees = SpriteBatch.new(ForestPictures.trees(), rules.trees.size(), SWAY)
 	for tree: Dictionary in rules.trees:
@@ -68,6 +76,8 @@ func _init(rules: ForestRules, you: ForestYou) -> void:
 	add_child(plants)
 	places = ForestPlaces.new(rules, light.add)
 	add_child(places)
+	bridge = ForestBridgeShow.new(rules.bridge, light.add)
+	add_child(bridge)
 	merchant = ForestMerchantShow.new(rules, light.add)
 	add_child(merchant)
 	animals = ForestAnimalShow.new(rules, light.add)
@@ -105,7 +115,7 @@ func take_sled() -> void:
 func pass_time(delta: float) -> void:
 	for number: int in _moves.size():
 		_show_tree(number, delta)
-	_people.move(0, Vector3(_you.at.x, _you.hop(), _you.at.y))
+	_people.move(0, Vector3(_you.at.x, _you.hop() - _rules.depth_at(_you.at), _you.at.y))
 	_people.show_picture(0, ForestPictures.pose_name(_pose(), _you.faces_right))
 	crew.pass_time(delta)
 	camp.pass_time(delta)
@@ -113,6 +123,8 @@ func pass_time(delta: float) -> void:
 	plants.pass_time(delta)
 	places.pass_time(delta)
 	merchant.pass_time(delta)
+	bridge.pass_time(delta)
+	mist.pass_time(delta)
 	animals.pass_time(delta)
 	var feet := PackedVector2Array([_you.at])
 	if sled:
@@ -199,6 +211,11 @@ func _show_tree(number: int, delta: float) -> void:
 			var share := minf(1.0, move.falls_for / FALL_FOR)  # slowly at first
 			var step := mini(ForestPictures.FALLS.size() - 1, floori(pow(share, 2.4) * ForestPictures.FALLS.size()))
 			picture = ForestPictures.falling(step, move.side)
+	elif tree.stage == ForestRules.Stage.BIG and _rules.tree_data(number).has("beats") and move.shakes_for < BENDS_FOR:
+		var bend: float = cos(move.shakes_for * TAU * BENDS) * (1.0 - move.shakes_for / BENDS_FOR)
+		var far := ceili((absf(bend) - 0.12) * ForestPictures.BENT.size())
+		if far > 0:
+			picture = ForestPictures.bent_name(far, move.side if bend > 0.0 else -move.side)
 	elif move.shakes_for < SHAKE_FOR and tree.stage == ForestRules.Stage.BIG:
 		var share: float = move.shakes_for / SHAKE_FOR
 		place.x += roundf(sin(share * PI * 3.0) * 2.0 * (1.0 - share)) * PIXEL
@@ -251,7 +268,8 @@ func _add_scenery() -> void:
 		for item: Dictionary in standing:
 			var picture := StringName(item.picture)
 			if not sheet.has(picture):  # it comes in more than one green
-				picture = StringName("%s_%d" % [item.picture, luck.randi() % _look.leaves.size()])
+				var is_marsh: bool = item.foot.x >= float(AreaList.content("forest").marsh.from)
+				picture = StringName("%s_%d" % [item.picture, luck.randi() % _look.leaves.size() + (_look.leaves.size() if is_marsh else 0)])
 			batch.add(picture, item.foot)
 		add_child(batch)
 		light.add(batch.look())

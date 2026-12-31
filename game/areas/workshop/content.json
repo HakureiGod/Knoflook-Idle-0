@@ -8,7 +8,9 @@
       "oak_plank": {"needs": {"oak_log": 2}, "seconds": 15, "experience": 4},
       "oak_beam": {"needs": {"oak_plank": 4}, "seconds": 45, "experience": 14, "level": 3},
       "blue_oak_plank": {"needs": {"blue_oak_log": 2}, "seconds": 30, "experience": 10, "level": 5},
-      "blue_oak_beam": {"needs": {"blue_oak_plank": 4}, "seconds": 90, "experience": 32, "level": 8}
+      "blue_oak_beam": {"needs": {"blue_oak_plank": 4}, "seconds": 90, "experience": 32, "level": 8},
+      "willow_plank": {"needs": {"willow_log": 2}, "seconds": 40, "experience": 16, "level": 6},
+      "silver_willow_plank": {"needs": {"silver_willow_log": 2}, "seconds": 70, "experience": 28, "level": 9}
     }
   },
   "bars": {
@@ -113,6 +115,8 @@
     "oak_beam": {"name": "Oak beam", "picture": "oak_beam", "sells_for": 45, "locked": true},
     "blue_oak_plank": {"name": "Blue oak plank", "picture": "blue_oak_plank", "sells_for": 26, "locked": true},
     "blue_oak_beam": {"name": "Blue oak beam", "picture": "blue_oak_beam", "sells_for": 115, "locked": true},
+    "willow_plank": {"name": "Willow plank", "picture": "willow_plank", "sells_for": 46, "locked": true},
+    "silver_willow_plank": {"name": "Silver willow plank", "picture": "silver_willow_plank", "sells_for": 86, "locked": true},
     "copper_bar": {"name": "Copper bar", "picture": "bar_copper", "sells_for": 18, "locked": true},
     "bronze_bar": {"name": "Bronze bar", "picture": "bar_bronze", "sells_for": 36, "locked": true},
     "iron_bar": {"name": "Iron bar", "picture": "bar_iron", "sells_for": 70, "locked": true},

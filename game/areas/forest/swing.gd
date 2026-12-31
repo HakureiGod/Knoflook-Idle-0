@@ -11,6 +11,10 @@ signal too_early
 var row := 0
 
 var _content: Dictionary
+## How long each swing takes next to a plain one, over and over: the rhythm of this tree.
+var beats: Array = [1.0]
+
+var _beat := 0
 var _up_for := 0.0
 var _was_early := false
 
@@ -20,14 +24,30 @@ func _init(content: Dictionary) -> void:
 
 
 ## Starts the axe at the bottom. The row stays, so you can take it along to the next tree.
-func start() -> void:
+func start(rhythm := beats) -> void:
+	beats = rhythm
+	_beat = 0
+	_lift()
+
+
+func _lift() -> void:
 	_up_for = 0.0
 	_was_early = false
 
 
+func _next() -> void:
+	_beat = (_beat + 1) % beats.size()
+	_lift()
+
+
+## How long this swing takes.
+func seconds() -> float:
+	return float(_content.seconds) * float(beats[_beat])
+
+
 ## How far this swing is, 0 to 1.
 func share() -> float:
-	return _up_for / float(_content.seconds)
+	return _up_for / seconds()
 
 
 func is_flashing() -> bool:
@@ -43,7 +63,7 @@ func pass_time(delta: float) -> void:
 	_up_for += delta
 	if share() >= 1.0:
 		row = 0
-		start()
+		_next()
 		struck.emit(1.0, false, false)
 
 
@@ -59,5 +79,5 @@ func tap() -> void:
 	var times := float(_content.big) if is_big else float(_content.good) + (row - 1) * float(_content.more_each)
 	if is_big:
 		row = 0
-	start()
+	_next()
 	struck.emit(times, true, is_big)
