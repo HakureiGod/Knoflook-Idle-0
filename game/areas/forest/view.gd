@@ -57,6 +57,7 @@ func set_rules(area_rules: AreaRules) -> void:
 	_signs = ForestSigns.new(rules, _world, _effects)
 	_places = ForestVisits.new(rules, _world)
 	_news = ForestNews.new(self, rules, _you, _effects)
+	add_child(_news)
 	_hit_for.resize(rules.trees.size())
 	_hit_for.fill(BAR_FOR)
 	_last_by.resize(rules.trees.size())
@@ -234,7 +235,9 @@ func _call(delta: float) -> void:
 
 func _on_turned(is_night: bool) -> void:
 	if is_visible_in_tree():
-		noted.emit("It gets dark" if is_night else "A new day")
+		noted.emit("It gets dark" if is_night else "The merchant is coming")
+	if not is_night:
+		Sounds.play("bell", 0.6 if is_visible_in_tree() else 0.2)
 
 
 func _on_took(plant: Dictionary, count: int) -> void:
@@ -299,6 +302,7 @@ func _draw_over() -> void:
 	_signs.draw_trees(_over, _hit_for, BAR_FOR)
 	_signs.draw_camp(_over)
 	_world.places.draw(_over, _world, _effects)
+	_world.merchant.draw(_over, _world, _effects)
 	_world.plants.draw(_over, _world)
 	_world.animals.draw(_over, _world)
 	_effects.draw(_over)

@@ -57,7 +57,7 @@ func _is_free(map: GroundMap, column: int, row: int) -> bool:
 			if map.thing_at(column + x, row + y) in TREES:
 				return false
 	var at := Vector2(column + 0.5, row + 0.6)
-	for area: Rect2 in _rules.built_on():
+	for area: Rect2 in _rules.built_on() + [ForestMerchant.area()]:
 		if area.grow(1.3).has_point(at):
 			return false
 	return true

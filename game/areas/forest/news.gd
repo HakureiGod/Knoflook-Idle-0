@@ -1,6 +1,7 @@
 class_name ForestNews
-extends RefCounted
-## What you hear, feel and read when you meet an animal, follow the golden deer or search a ruin.
+extends Node
+## What you hear, feel and read when you meet an animal, follow the golden deer or search a ruin. A node of the view, so
+## it stops listening when the view goes.
 
 const GOOD := Color("ffd23f")
 const SOFT := Color("aab4c8")
@@ -19,18 +20,32 @@ func _init(view: ForestView, rules: ForestRules, you: ForestYou, effects: Forest
 	_you = you
 	_effects = effects
 	rules.animals.came.connect(_on_came)
-	rules.animals.startled.connect(func() -> void:
-		Sounds.play("startle", 0.5)
-		Input.vibrate_handheld(40))
-	rules.animals.fled.connect(func() -> void: _view.noted.emit("Scared! Stand still when it looks"))
+	rules.animals.startled.connect(_on_startled)
+	rules.animals.fled.connect(_say.bind("Scared! Stand still when it looks"))
 	rules.animals.gave.connect(_on_gave)
-	rules.golden.came.connect(func() -> void:
-		Sounds.play("golden")
-		Input.vibrate_handheld(120)
-		_view.noted.emit("A golden deer! Follow it"))
-	rules.golden.ran.connect(func() -> void: Sounds.play("golden", 0.35))
-	rules.golden.gave_up.connect(func() -> void: _view.noted.emit("The golden deer is gone. It comes back"))
+	rules.golden.came.connect(_on_golden_came)
+	rules.golden.ran.connect(_on_golden_ran)
+	rules.golden.gave_up.connect(_say.bind("The golden deer is gone. It comes back"))
 	rules.golden.arrived.connect(_on_arrived)
+
+
+func _say(text: String) -> void:
+	_view.noted.emit(text)
+
+
+func _on_startled() -> void:
+	Sounds.play("startle", 0.5)
+	Input.vibrate_handheld(40)
+
+
+func _on_golden_came() -> void:
+	Sounds.play("golden")
+	Input.vibrate_handheld(120)
+	_say("A golden deer! Follow it")
+
+
+func _on_golden_ran() -> void:
+	Sounds.play("golden", 0.35)
 
 
 ## You come close to an animal for the first time.

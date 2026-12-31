@@ -48,6 +48,7 @@ In the game: **Your art** on the start screen.
 | Willow marsh: its own tree | The oak, recoloured |
 | Rabbit, pheasant, deer, hedgehog, fox, golden deer: eating (2), looking up, running (2) | A placeholder, from 18 to 34 wide (sheet `animals.png`) |
 | Feather, antler, quill, clover | A placeholder of about 12 x 12 (sheet `animals.png`) |
+| The cart of the merchant, with a bell, wheels turning (2) | A placeholder of 48 x 36 (sheet `trader.png`); he himself is yours |
 | Six old notes | A placeholder of 16 x 15 (sheet `animals.png`) |
 | The broken shrine | Made from your column by a script; the whole one and the ruin are yours |
 | Logs, planks and beams | A placeholder; the oak log is 15 x 9 (sheet `forest.png`) |

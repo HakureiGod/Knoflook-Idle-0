@@ -122,6 +122,16 @@ func test_the_golden_deer() -> void:
 	check(loaded.area("forest").golden.open_chest().is_empty(), "only once")
 
 
+func test_the_news_stops_with_the_view() -> void:
+	var forest: ForestRules = _game().area("forest")
+	var news := ForestNews.new(null, forest, ForestYou.new(forest), null)
+	check_equal(forest.animals.came.get_connections().size(), 1, "it listens")
+	news.free()
+	for heard: Signal in [forest.animals.came, forest.animals.startled, forest.animals.fled, forest.animals.gave, forest.golden.came,
+			forest.golden.ran, forest.golden.gave_up, forest.golden.arrived]:
+		check(heard.get_connections().is_empty(), "%s: nobody listens anymore" % heard.get_name())
+
+
 func test_never_two_at_once() -> void:
 	var forest: ForestRules = _game().area("forest")
 	var you := ForestYou.new(forest)

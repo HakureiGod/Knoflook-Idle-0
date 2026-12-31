@@ -132,7 +132,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Next event"
+text = "Event"
 
 [node name="Waits" type="Button" parent="Middle/Lines/EventRow"]
 unique_name_in_owner = true
@@ -261,11 +261,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Speed"
 
+[node name="Merchant" type="Button" parent="Middle/Lines/EndRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Trader"
+
 [node name="StartOver" type="Button" parent="Middle/Lines/EndRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Start over"
+text = "Restart"
 
 [node name="TicketRow" type="HBoxContainer" parent="Middle/Lines"]
 layout_mode = 2

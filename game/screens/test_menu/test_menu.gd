@@ -131,6 +131,10 @@ func _ready() -> void:
 		var day: ForestDay = Session.game.area("forest").day
 		day.run(maxf(0.0, day.seconds_to_turn() - 65.0))
 		_message.text = "It gets %s in a minute" % ("light" if day.is_night() else "dark"))
+	%Merchant.pressed.connect(func() -> void:
+		var day: ForestDay = Session.game.area("forest").day
+		day.run(day.length() - day.time)
+		_message.text = "A new morning, with other things to swap")
 	%Plants.pressed.connect(func() -> void:
 		for kind: String in AreaList.content("forest").plants.kinds:
 			Session.game.bag.add(kind, 8)
@@ -243,7 +247,7 @@ func _process(delta: float) -> void:
 	if _sure_left > 0.0:
 		_sure_left -= delta
 		if _sure_left <= 0.0:
-			_start_over.text = "Start over"
+			_start_over.text = "Restart"
 
 
 ## The first tap asks, the second one within a few seconds does it.
@@ -253,6 +257,6 @@ func _ask_start_over() -> void:
 		_start_over.text = "Sure? Tap again"
 		return
 	_sure_left = 0.0
-	_start_over.text = "Start over"
+	_start_over.text = "Restart"
 	Session.start_over()
 	_message.text = "A new game"

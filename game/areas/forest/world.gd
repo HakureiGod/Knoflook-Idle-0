@@ -37,6 +37,7 @@ var camp: ForestCamp
 var fire: ForestFire
 var plants: ForestPlantShow
 var places: ForestPlaces
+var merchant: ForestMerchantShow
 var animals: ForestAnimalShow
 var light: ForestLight
 ## For each tree: {falls_for, side, shakes_for, pops_for}. A tree that doesn't fall has a falls_for of -1.
@@ -67,6 +68,8 @@ func _init(rules: ForestRules, you: ForestYou) -> void:
 	add_child(plants)
 	places = ForestPlaces.new(rules, light.add)
 	add_child(places)
+	merchant = ForestMerchantShow.new(rules, light.add)
+	add_child(merchant)
 	animals = ForestAnimalShow.new(rules, light.add)
 	add_child(animals)
 	take_sled()
@@ -109,6 +112,7 @@ func pass_time(delta: float) -> void:
 	fire.pass_time(delta)
 	plants.pass_time(delta)
 	places.pass_time(delta)
+	merchant.pass_time(delta)
 	animals.pass_time(delta)
 	var feet := PackedVector2Array([_you.at])
 	if sled:
@@ -117,6 +121,8 @@ func pass_time(delta: float) -> void:
 	for animal: Dictionary in [_rules.animals.now, _rules.golden.now]:
 		if not animal.is_empty():
 			feet.append(animal.at)
+	if merchant.is_shown():
+		feet.append(merchant.middle() + Vector2(ForestMerchantShow.PERSON_AT, 0.0))
 	_ground.set_feet(feet + crew.feet())
 	light.pass_time(delta, _you.at, _focus)
 	_focus = _focus.lerp(_kept_inside(_you.at), 1.0 - exp(-VIEW_SPEED * delta))

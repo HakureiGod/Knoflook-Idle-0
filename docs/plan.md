@@ -721,9 +721,13 @@ Chosen by Dennis on 27 December 2026:
     more ore, twice the animals and rare plants, or Workers 15% faster. They only help while you play.
   - Two new sets in the book, hidden until the first find: six Forest friends (50% more rare plants) and six Old notes that
     tell a story (chop 10% harder).
-- **Part 3: the travelling merchant.** He comes to your camp with his cart every morning of the game, a bell rings, and he
+- **Part 3, built (0.3.14-alpha): the travelling merchant.** He comes to your camp with his cart every morning of the game, a bell rings, and he
   leaves when it gets dark. Three swaps, such as 40 oak logs for 3 amber, and one special thing for gold, such as a find you
   miss. Others each visit.
+  - How it became: his cart rolls out of the wood to the left of the campfire, and the bell rings, softly when you are
+    somewhere else. A game day has 13 minutes of light, so that is how long he stays. Each swap can be done three times a
+    day, and at least one is something you have. There are 16 swaps; one of them needs Woodcutting 7.
+  - Special: a find for your book (3000 gold, most often), a Worker ticket (6000), 15 dynamite or 5 goldleaves (1000).
 
 ### Fishing
 

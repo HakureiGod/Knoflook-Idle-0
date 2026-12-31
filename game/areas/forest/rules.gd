@@ -35,6 +35,7 @@ var animals: ForestAnimals
 var golden: ForestGolden
 var ruins: ForestRuins
 var shrine: ForestShrine
+var merchant: ForestMerchant
 var helpers: ForestHelpers
 ## The tree you chop or walk to, or -1.
 var your_tree := -1
@@ -69,6 +70,9 @@ func set_up() -> void:
 	animals = ForestAnimals.new(self)
 	ruins = ForestRuins.new(self)
 	shrine = ForestShrine.new(self)
+	merchant = ForestMerchant.new(self)
+	merchant.unpack()
+	day.turned.connect(func(_is_night: bool) -> void: _make_room())
 	if base:
 		base.built.connect(_on_built)
 
@@ -104,7 +108,14 @@ func paths() -> ForestPaths:
 				_paths.close(_fallen_area(number), is_standing(number))
 		for area: Rect2 in built_on():
 			_paths.close(area, true)
+		_make_room()
 	return _paths
+
+
+## The merchant stands there by day only.
+func _make_room() -> void:
+	if _paths:
+		_paths.close(ForestMerchant.area(), not day.is_night())
 
 
 ## Where the buildings, the campfire and the ruins stand: nobody walks there.
@@ -334,7 +345,7 @@ func run(seconds: float) -> void:
 
 
 ## {trees: {id: [stage, health, grows_in]} of the ones that are not whole, sharpened, you, day: seconds since the morning,
-## plants, ruins, shrine, golden: the golden deer}
+## plants, ruins, shrine, golden: the golden deer, merchant}
 func to_data() -> Dictionary:
 	var changed := {}
 	for tree: Dictionary in trees:
@@ -344,7 +355,8 @@ func to_data() -> Dictionary:
 			changed[tree.id] = [tree.stage, tree.health, tree.grows_in]
 	return {"trees": changed, "sharpened": axe.sharpened, "you": [you_at.x, you_at.y],
 		"day": day.time, "plants": plants.to_data(),
-		"ruins": ruins.to_data(), "shrine": shrine.to_data(), "golden": golden.to_data()}
+		"ruins": ruins.to_data(), "shrine": shrine.to_data(), "golden": golden.to_data(),
+		"merchant": merchant.to_data()}
 
 
 func from_data(data: Dictionary) -> void:
@@ -366,3 +378,4 @@ func from_data(data: Dictionary) -> void:
 	ruins.from_data(data.get("ruins", {}))
 	shrine.from_data(data.get("shrine", {}))
 	golden.from_data(data.get("golden", {}))
+	merchant.from_data(data.get("merchant", {}))

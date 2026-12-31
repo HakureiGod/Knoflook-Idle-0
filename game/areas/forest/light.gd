@@ -82,6 +82,8 @@ func _burning(you: Vector2, middle: Vector2) -> Array[Dictionary]:
 	for golden: Dictionary in [_rules.golden.now, _rules.golden.chest]:
 		if not golden.is_empty():
 			found.append({"kind": golden.get("kind", ForestPlaces.CHEST), "at": golden.at})
+	if _rules.merchant.away_share() < 1.0:
+		found.append({"kind": "merchant", "at": ForestMerchant.place() - Vector2(ForestMerchantShow.FAR * _rules.merchant.away_share(), 0.0)})
 	for plant: Dictionary in _rules.plants.all:
 		if _lamps.has(plant.kind):
 			found.append({"kind": plant.kind, "at": plant.at})
